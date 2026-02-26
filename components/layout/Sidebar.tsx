@@ -14,7 +14,7 @@ import Logo from "../common/logo";
 
 export default function Sidebar() {
   return (
-    <div className="w-53 flex-col shrink-0 fixed h-screen pb-2 lg:flex justify-between hidden border-e border-border">
+    <div className="hidden lg:flex w-53 shrink-0 fixed h-screen pb-2 justify-between border-e border-border">
       <div className="fixed bottom-0 top-0 w-53  flex flex-col">
         <div className="px-4 pl-2 pt-2">
           <Logo />
