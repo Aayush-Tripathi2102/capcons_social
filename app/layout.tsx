@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import {
@@ -19,9 +19,25 @@ const interTight = Inter_Tight({
   subsets: ["latin"],
 });
 
+const META_THEME_COLORS = {
+  light: "#ffffff",
+  dark: "#09090b",
+};
+
 export const metadata: Metadata = {
-  title: "Capcons Dashboard",
-  description: "Multi-tenant dashboard for capcons.ai",
+  title: "Capcons",
+  description:
+    "Capcons is a modern web application focused on performance, accessibility, and seamless user experience",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  maximumScale: 1.0,
+  initialScale: 1.0,
+  userScalable: false,
+  colorScheme: "light dark",
+  themeColor: META_THEME_COLORS.light,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -31,7 +47,6 @@ export default async function RootLayout({
 }>) {
   const queryClient = new QueryClient();
 
-  // Prefetch critical data for SSR/Hydration
   await Promise.all([
     queryClient.prefetchQuery({
       queryKey: ["user"],

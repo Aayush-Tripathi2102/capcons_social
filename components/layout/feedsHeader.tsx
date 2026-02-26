@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Group, GroupSeparator } from "@/components/ui/group";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import Link from "next/link";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export function FeedsHeader() {
   return (
@@ -37,6 +38,7 @@ export function FeedsHeader() {
           <button className="p-2 rounded-full hover:bg-muted">
             <Sparkles className="w-5 h-5" />
           </button>
+          <ModeToggle />
           <button className="p-2 rounded-full hover:bg-muted">
             <Settings className="w-5 h-5" />
           </button>
