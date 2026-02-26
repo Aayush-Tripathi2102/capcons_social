@@ -21,55 +21,72 @@ export function DocComponent({ doc }: { doc: MediaDoc }) {
   const Icon = iconMap[doc.type?.toUpperCase() ?? ""] ?? File;
 
   return (
-    <div className="mt-3 rounded-2xl border border-border bg-muted/30 flex overflow-hidden">
-      {doc.preview ? (
-        <img
-          src={doc.preview}
-          alt="Doc preview"
-          className="w-16 object-cover shrink-0"
-        />
-      ) : (
-        <div className="w-16 flex items-center justify-center bg-muted shrink-0">
-          <Icon className="h-7 w-7 text-muted-foreground" />
-        </div>
-      )}
-      <div className="flex-1 p-3 min-w-0">
-        <p className="text-sm font-medium truncate">{doc.name}</p>
-        <div className="flex items-center gap-2 mt-0.5">
-          {doc.type && (
-            <span className="text-xs text-muted-foreground uppercase font-mono">
-              {doc.type}
-            </span>
-          )}
-          {doc.size && (
-            <span className="text-xs text-muted-foreground">· {doc.size}</span>
-          )}
-          {doc.pages && (
-            <span className="text-xs text-muted-foreground">
-              · {doc.pages} pages
-            </span>
-          )}
-        </div>
+    <div className="mt-3 rounded-2xl border border-border bg-muted/30 flex flex-col md:grid md:grid-cols-[4rem_1fr_3rem] overflow-hidden w-full max-w-full group">
+      {/* Preview Section */}
+      <div className="w-full aspect-video md:w-16 md:h-18 md:aspect-square bg-muted shrink-0 relative overflow-hidden border-b md:border-b-0 md:border-r border-border">
+        {doc.preview ? (
+          <img
+            src={doc.preview}
+            alt="Doc preview"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-muted/50">
+            <Icon className="w-6 h-6 md:w-8 md:h-8 text-muted-foreground/50" />
+          </div>
+        )}
       </div>
-      <div className="flex flex-col items-center justify-center gap-2 px-3">
-        <Link
-          href={doc.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-blue-500 transition-colors text-muted-foreground"
-          aria-label="Download"
-        >
-          <Download className="h-4 w-4" />
-        </Link>
-        <Link
-          href={doc.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-blue-500 transition-colors text-muted-foreground"
-          aria-label="Open"
-        >
-          <ExternalLink className="h-4 w-4" />
-        </Link>
+
+      {/* Content wrapper - uses md:contents to let children participate in the parent grid on desktop */}
+      <div className="p-4 md:p-0 flex items-center justify-between md:contents min-w-0">
+        {/* Info Area */}
+        <div className="p-0 md:p-3 flex-1 min-w-0 flex flex-col justify-center overflow-hidden">
+          <p
+            className="text-[0.875rem] font-semibold truncate block w-full text-foreground"
+            title={doc.name}
+          >
+            {doc.name}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-1 overflow-hidden">
+            {doc.type && (
+              <span className="text-[0.625rem] px-2 py-0.5 rounded-lg bg-secondary text-secondary-foreground uppercase font-bold tracking-wider">
+                {doc.type}
+              </span>
+            )}
+            {doc.size && (
+              <span className="text-[0.625rem] text-muted-foreground font-medium">
+                {doc.size}
+              </span>
+            )}
+            {doc.pages && (
+              <span className="text-[0.625rem] text-muted-foreground font-medium">
+                · {doc.pages} pages
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Action Area */}
+        <div className="flex flex-row md:flex-col items-center justify-center gap-2 shrink-0 md:p-0 md:border-l border-border md:bg-muted/20 md:h-full">
+          <Link
+            href={doc.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary/10 hover:text-primary transition-all text-muted-foreground"
+            aria-label="Download"
+          >
+            <Download className="w-4 h-4" />
+          </Link>
+          <Link
+            href={doc.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary/10 hover:text-primary transition-all text-muted-foreground"
+            aria-label="Open"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );

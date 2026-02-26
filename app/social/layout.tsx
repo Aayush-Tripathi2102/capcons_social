@@ -10,8 +10,8 @@ export default function layout({ children }: { children: React.ReactNode }) {
         <div className=" md:ml-53 border! border-border! flex-1 min-h-svh flex flex-row">
           {children}
         </div>
-        <MobileNavigation />
       </div>
+      <MobileNavigation />
     </div>
   );
 }

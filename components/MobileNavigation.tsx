@@ -33,7 +33,7 @@ export const MobileNavigation = () => {
   return (
     <nav
       className={cn(
-        "fixed bottom-0 z-50 sm:hidden inset-x-0 justify-between shadow-sm safe-area-bottom",
+        "fixed bottom-0 z-999 sm:hidden inset-x-0 justify-between shadow-sm safe-area-bottom",
       )}
       style={{ willChange: "transform", transform: "translateZ(0)" }}
     >

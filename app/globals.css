@@ -315,7 +315,6 @@
     font-size: var(--text-base);
     line-height: var(--leading-normal);
     min-height: 100svh;
-    contain: paint;
   }
 
   @media (prefers-reduced-motion: no-preference) {

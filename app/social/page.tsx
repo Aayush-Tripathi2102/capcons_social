@@ -14,9 +14,7 @@ export default function page() {
         <FeedsHeader />
         <MinimalExample />
         {postsData.map((post, i) => (
-          //   <Link href={`/post/${i}`}>
           <XPost key={i} data={post} />
-          //   </Link>
         ))}
       </div>
       <div className="w-80 hidden md:block shrink-0  float-right  h-screen">
