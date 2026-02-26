@@ -1,0 +1,116 @@
+// hooks/api/profile/types.ts
+import type { TApiBaseResponse } from "@/hooks/api/shared/types";
+
+/* -------------------------------------------------------------------------- */
+/*                               Request DTOs                                 */
+/* -------------------------------------------------------------------------- */
+
+export type TUpdateProfileDTO = {
+  name?: string;
+  username?: string;
+  pronouns?: string;
+  gender?: string;
+  bio?: string;
+  story?: string;
+  category?: string;
+  designation?: string;
+  business_url?: string;
+  youtube?: string;
+  instagram?: string;
+  xlink?: string;
+  education?: {
+    degree_name?: string;
+    university?: string;
+    start_year?: number;
+    end_year?: number;
+  };
+  experience?: {
+    company?: string;
+    company_role?: string;
+    start_year?: number;
+    end_year?: number;
+    is_current?: boolean;
+  };
+};
+
+export type TUpdatePfpDTO = {
+  img_url: string;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                               Response Types                               */
+/* -------------------------------------------------------------------------- */
+
+export type TProfile = {
+  _id: string;
+  name: string;
+  userslug: string;
+  description?: string;
+  pfp_url: string;
+  friend_count: number;
+  circle_count: number;
+  story?: string;
+  category?: string;
+  designation?: string;
+  business_url?: string;
+  youtube?: string;
+  instagram?: string;
+  xlink?: string;
+  education?: {
+    degree_name: string;
+    university: string;
+    start_year: number;
+    end_year: number;
+  };
+  experience?: {
+    company: string;
+    company_role: string;
+    start_year: number;
+    end_year: number;
+    is_current: boolean;
+  };
+  pronouns?: string;
+  gender?: string;
+};
+
+export type TProfileResponse = TApiBaseResponse & {
+  data: TProfile;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                               UI TYPES                                     */
+/* -------------------------------------------------------------------------- */
+
+export type TProfileUI = {
+  id: string;
+  name: string;
+  username: string;
+  bio: string;
+  profile_picture: string;
+  posts_count: number;
+  followers_count: number;
+  following_count: number;
+  slug: string;
+  pronouns?: string;
+  gender?: string;
+  story?: string;
+  category?: string;
+  designation?: string;
+  business_url?: string;
+  youtube?: string;
+  instagram?: string;
+  xlink?: string;
+  education?: {
+    degree_name: string;
+    university: string;
+    start_year: number;
+    end_year: number;
+  };
+  experience?: {
+    company: string;
+    company_role: string;
+    start_year: number;
+    end_year: number;
+    is_current: boolean;
+  };
+};

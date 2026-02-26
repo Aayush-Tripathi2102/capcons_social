@@ -1,0 +1,175 @@
+// hooks/api/feed/types.ts
+import type { TApiBaseResponse } from "@/hooks/api/shared/types";
+
+/* -------------------------------------------------------------------------- */
+/*                               Request DTOs                                 */
+/* -------------------------------------------------------------------------- */
+
+export type TGetFeedDTO = {
+  page?: number;
+  length?: number;
+};
+
+export type TUploadedFile = {
+  key: string;
+  url: string;
+  name: string;
+  size: number;
+  type: string;
+  path: string;
+};
+
+export type TPollOptionPayload = {
+  id: string;
+  text: string;
+  votes: number;
+};
+
+export type TPollPayload = {
+  question: string;
+  options: TPollOptionPayload[];
+  expires_at: string;
+  is_active: boolean;
+};
+
+export type TCreatePostDTO = {
+  circle_id: string;
+  author_id: string;
+  author_type: "circle" | "user";
+  content: string;
+  links?: string[];
+  tags?: string[];
+  reshare_pid?: string;
+  media?: TUploadedFile[];
+  is_poll?: boolean;
+  poll?: TPollPayload;
+};
+
+export type TLikeFeedDTO = {
+  target_id: string;
+  target_type: string;
+};
+
+export type TBookmarkFeedDTO = {
+  source_id: string;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                               Response Types                               */
+/* -------------------------------------------------------------------------- */
+
+export type TReply = {
+  reply_id: string;
+  author_id: string;
+  text: string;
+  created_at: string | Date;
+};
+
+export type TComment = {
+  comment_id: string;
+  author_id: string;
+  text: string;
+  created_at: string | Date;
+  replies?: TReply[];
+};
+
+export type TPollOption = {
+  id: string;
+  text: string;
+  votes: number;
+};
+
+export type TPoll = {
+  question: string;
+  options: TPollOption[];
+  total_vote: number;
+  expires_at: string;
+  is_active: boolean;
+};
+
+export type TPostContent = {
+  content?: string;
+  object_links?: string[];
+  likes?: number;
+  author_name?: string;
+  author_slug?: string;
+  author_pfp?: string;
+  circle_id?: string;
+  reshare_pid?: string;
+  shares?: number;
+  tags?: string[];
+};
+
+export type TBlogContent = {
+  title: string;
+  content: string;
+  images?: string[];
+  summary?: string;
+  author_name?: string;
+  author_slug?: string;
+  author_pfp?: string;
+  circle_id?: string;
+  reshare_pid?: string;
+  shares?: number;
+  tags?: string[];
+};
+
+export type TProductContent = {
+  name: string;
+  price: number;
+  images: string[];
+  description: string;
+  currency?: string;
+  author_name?: string;
+  author_slug?: string;
+  author_pfp?: string;
+  circle_id?: string;
+  reshare_pid?: string;
+  shares?: number;
+  tags?: string[];
+};
+
+export type TEventContent = {
+  title: string;
+  event_date: string;
+  location: string;
+  details: string;
+  cover_image?: string;
+  author_name?: string;
+  author_slug?: string;
+  author_pfp?: string;
+  circle_id?: string;
+  reshare_pid?: string;
+  shares?: number;
+  tags?: string[];
+};
+
+export type TFeedItemContent = TPostContent | TBlogContent | TProductContent | TEventContent;
+
+export type TFeedItem = {
+  source_type: "post" | "blog" | "product" | "event";
+  source_id: string;
+  likes_count: number;
+  comment_count: number;
+  shares: number;
+  content: TFeedItemContent;
+  comments?: TComment[];
+  _id: string;
+  author_id: string;
+  author_type: string;
+  circle_id?: string;
+  created_at: Date;
+  edited_at?: Date;
+  reshare_pid?: string;
+  tags?: string[];
+  image?: string;
+  is_liked?: boolean;
+  is_bookmarked?: boolean;
+  is_poll?: boolean;
+  poll?: TPoll;
+};
+
+export type TFeedResponse = {
+  items: TFeedItem[];
+  total: number;
+};

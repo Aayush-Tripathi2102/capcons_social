@@ -1,0 +1,87 @@
+"use client";
+import React, { isValidElement } from "react";
+import { Button } from "../ui/button";
+import { cn } from "@/lib/utils";
+import { IconType } from "react-icons";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Loader2 } from "lucide-react";
+
+export default function SidebarItem({
+  href = "",
+  icon,
+  rightIcon,
+  badge,
+  loading = false,
+  children,
+  border = false,
+  variant = "default",
+}: {
+  href?: string;
+  icon?: IconType | React.ReactNode;
+  rightIcon?: IconType | React.ReactNode;
+  badge?: React.ReactNode;
+  loading?: boolean;
+  children?: React.ReactNode;
+  border?: boolean;
+  variant?: "secondary" | "default";
+}) {
+  const pathname = usePathname();
+  const isActive =
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
+
+  const LeftComponent = typeof icon === "function" ? icon : null;
+  const RightComponent = typeof rightIcon === "function" ? rightIcon : null;
+
+  return (
+    <Link
+      href={href}
+      className={`${border ? "border-l border-zinc-300 px-1" : null}`}
+    >
+      <div className="flex gap-1 items-center">
+        <Button
+          type="button"
+          variant={isActive ? "outline" : "ghost"}
+          className={cn(
+            "flex items-center justify-between w-full font-normal text-foreground/90 ml-1",
+            isActive &&
+              `border-none shadow-none ${
+                variant === "secondary" ? "bg-secondary" : "bg-white/50"
+              }`,
+          )}
+        >
+          <span className="flex items-center gap-2 font-medium">
+            {LeftComponent && (
+              <LeftComponent className="-ms-1 opacity-60" size={16} />
+            )}
+            {isValidElement(icon) && !LeftComponent && icon}
+
+            {children}
+          </span>
+
+          <span className="flex items-center gap-2">
+            {loading && (
+              <Loader2 className="animate-spin opacity-70" size={16} />
+            )}
+
+            {!loading && RightComponent && (
+              <RightComponent className="-me-1 opacity-60" size={16} />
+            )}
+            {!loading &&
+              isValidElement(rightIcon) &&
+              !RightComponent &&
+              rightIcon}
+
+            {badge && (
+              <span className="text-xs bg-muted px-2 py-0.5 rounded-full opacity-80">
+                {badge}
+              </span>
+            )}
+          </span>
+        </Button>
+      </div>
+    </Link>
+  );
+}

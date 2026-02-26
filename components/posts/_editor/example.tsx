@@ -1,0 +1,66 @@
+"use client";
+
+/**
+ * PostCreator Usage Example
+ *
+ * This file shows multiple usage patterns for the PostCreator component:
+ * 1. Minimal usage (just drop it in)
+ * 2. With custom mention/hashtag search
+ * 3. Headless usage via usePostCreator hook
+ * 4. Fully customized composite usage
+ */
+
+import { PostCreator } from "@/components/posts/_editor/post-creator";
+import type {
+  PostCreatorSubmitData,
+  MentionItem,
+  HashtagItem,
+} from "@/components/posts/_editor/types";
+
+// ─── 1. Minimal Usage ─────────────────────────────────────────────────────────
+
+export function MinimalExample() {
+  return (
+    <PostCreator
+      userName="Jane Doe"
+      avatarUrl="https://api.dicebear.com/8.x/avataaars/svg?seed=Jane"
+      onSubmit={(data) => {
+        console.log("Post submitted:", data);
+      }}
+    />
+  );
+}
+
+// ─── 2. Twitter-style with API search ─────────────────────────────────────────
+
+async function searchUsers(query: string): Promise<MentionItem[]> {
+  // Replace with real API call
+  const res = await fetch(`/api/users/search?q=${encodeURIComponent(query)}`);
+  return res.json();
+}
+
+async function searchHashtags(query: string): Promise<HashtagItem[]> {
+  const res = await fetch(
+    `/api/hashtags/search?q=${encodeURIComponent(query)}`,
+  );
+  return res.json();
+}
+
+// ─── 5. Full demo page ────────────────────────────────────────────────────────
+
+export default function PostCreatorDemoPage() {
+  return (
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12 px-4">
+      <div className="max-w-2xl mx-auto space-y-8">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+            PostCreator Component
+          </h1>
+          <p className="text-sm text-zinc-500">
+            Universal social media post creator with TipTap editor
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  /* ─── Brand ──────────────────────────────── */
+  --color-brand:           #1D9BF0;
+  --color-brand-hover:     #1A8CD8;
+  --color-brand-muted:     color-mix(in srgb, #1D9BF0 8%, transparent);
+
+  /* ─── Surfaces ───────────────────────────── */
+  --color-bg-primary:      #000000;
+  --color-bg-secondary:    #16181C;
+  --color-bg-elevated:     #1E2328;
+
+  /* ─── Borders ────────────────────────────── */
+  --color-border:          #2F3336;
+
+  /* ─── Text ───────────────────────────────── */
+  --color-text-primary:    #E7E9EA;
+  --color-text-secondary:  #71767B;
+  --color-text-link:       #1D9BF0;
+
+  /* ─── Semantic ───────────────────────────── */
+  --color-verified-blue:   #1D9BF0;
+  --color-verified-gold:   #FFD400;
+  --color-danger:          #F4212E;
+  --color-success:         #00BA7C;
+
+  /* ─── Sizing (rem ONLY) ──────────────────── */
+  --size-cover-mobile:     9.375rem;   /* 150px */
+  --size-cover-desktop:    12.5rem;    /* 200px */
+  --size-avatar-xl:        8rem;       /* 128px */
+  --size-avatar-lg:        3rem;       /* 48px  */
+  --size-avatar-md:        2.5rem;     /* 40px  */
+  --size-avatar-sm:        2rem;       /* 32px  */
+  --size-touch-min:        2.75rem;    /* 44px  */
+  --size-column-max:       37.5rem;    /* 600px */
+  --size-nav-height:       3.3125rem;  /* 53px  */
+
+  /* ─── Typography ─────────────────────────── */
+  --font-sans: "TwitterChirp", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* ─── Radii ──────────────────────────────── */
+  --radius-full: 9999rem;
+}
+
+@keyframes shimmer {
+  from { background-position: -37.5rem 0; }
+  to   { background-position:  37.5rem 0; }
+}
+
+@keyframes heartPop {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.3); }
+}

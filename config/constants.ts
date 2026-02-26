@@ -1,0 +1,154 @@
+// config/constants.ts
+
+export const COOKIE_NAMES = {
+  ACCESS_TOKEN: "access_token",
+  REFRESH_TOKEN: "refresh_token",
+  SESSION: "_capcons_cookie",
+} as const;
+
+export const API_ROOTS = {
+  AI: "https://v2.api.capcons.ai",
+} as const;
+
+export const API_URL =
+  process.env.NODE_ENV === "production"
+    ? API_ROOTS.AI
+    : `${API_ROOTS.AI}/stage`;
+
+export const LocalStorageKey = {
+  CURRENT_ACTIVE_CIRCLE: "current-active-circle",
+  CURRENT_ACTIVE_CIRCLE_USERID: "current-active-circle-userid",
+  CURRENT_ACTIVE_CIRCLE_USEREMAIL: "current-active-circle-useremail",
+  CURRENT_ACTIVE_CIRCLE_USERUSERNAME: "current-active-circle-userusername",
+  CURRENT_ACTIVE_USER_WORKSPACES_INFO: "current-active-user-workspaces-info",
+} as const;
+
+export type TCircleInfoStatus = "INVALID" | "NO_DATA" | "VALID";
+
+// API endpoint path constants — categorized by service/prefix
+export const API_ENDPOINTS = {
+  // CORE / DIRECT SERVICES
+  auth: {
+    login: "/auth/login",
+    register: "/auth/register",
+    verify: "/auth/verify",
+    roleList: "auth/role-list/user",
+    forgetPassword: "/auth/forget-password",
+    resetPassword: "/auth/reset-password",
+    resendOtp: "/auth/resend-otp",
+    roles: "/auth/roles",
+    roleDetail: (id: string) => `/auth/roles/${id}`,
+    provision: "/auth/provision-with-role",
+    userDetails: "/auth/user-details",
+  },
+  profile: {
+    self: "/users/profile/self",
+    update: "/users/profile",
+    updatePfp: "/profile/pfpimage",
+    interests: "/users/profile/interest",
+  },
+  circles: {
+    roles: "auth/role-list/user",
+    mini: (ids: string) => `circles/circlelist/mini?circles=${ids}`,
+    profile: (id: string) => `circles/${id}/profilepage`,
+    section: (id: string, section: string) => `circles/${id}/section/${section}`,
+    create: () => "circles/circle",
+    genres: () => "utils/genres",
+    members: (id: string) => `circles/${id}/member-details`,
+  },
+  feed: {
+    list: (start: number, limit: number) => `/feed/feed?start=${start}&limit=${limit}`,
+    post: "/ugc/post/",
+    votePoll: "/ugc/post/poll/vote",
+  },
+  engagement: {
+    like: "/engagement/like",
+    unlike: "/engagement/unlike",
+    bookmark: (id: string) => `users/bookmark/${id}`,
+    unbookmark: (id: string) => `users/unbookmark/${id}`,
+    getComments: "/engagement/comment/entity",
+    comment: "/engagement/comment",
+  },
+  blog: {
+    list: (circleId: string) => `/blogs/mblog/list/${circleId}`,
+    detail: (slug: string) => `/blogs/mblog/${slug}`,
+    base: "/blogs/mblog",
+  },
+  // Prefix categorization
+  ugc: {
+    base: "/ugc/post/",
+    hashtags: "/ugc/post/hashtags",
+  },
+  users: {
+    taggable: "/users/taggable",
+    interests: "/users/profile/interest",
+  },
+
+  // E-COMMERCE & ORDERS
+  ecommerce: {
+    products: (circleId: string) => `/product/products/circle/${circleId}`,
+    productsStats: (circleId: string) => `product/stats/${circleId}`,
+    orders: (circleId: string) => `orders/orders/${circleId}`,
+    orderDetail: (orderId: string) => `orders/order/${orderId}`,
+    orderStats: "orders/stats",
+    orderCancellation: "orders/stats/cancellation",
+    orderCoupons: "orders/stats/coupons",
+    orderProducts: "orders/stats/products",
+    returnReq: (circleId: string) => `orders/return-req/${circleId}`,
+    refund: "orders/createRefund",
+    returnConclude: "orders/returnRequest/conclude",
+    shippingPush: "shipping/pushOrder",
+    orderSearch: "elastic-search/orders/search",
+    abandonedCarts: (circleId: string) => `orders/abandoned-carts/${circleId}`,
+    abandonedUpdate: (orderId: string) => `orders/abandoned-cart/${orderId}`,
+    coupons: (circleId: string) => `orders/promotions?circleId=${circleId}`,
+    couponsMini: (circleId: string) => `orders/promotions/mini?circleId=${circleId}`,
+    generatePromo: () => "orders/promocode/generate-unique",
+    customers: (circleId: string) => `customers/${circleId}`,
+    customerDetail: (id: string) => `customers/customer/${id}`,
+    updateProductBool: "product/products/bool",
+    updateMultiVariants: "product/multivariants",
+    productsExcel: "product/product/excel",
+    productCategoryUpdate: (slug: string) => `product/products/category/${slug}`,
+  },
+
+  // UTILS & SHARED
+  utils: {
+    events: "/utils/event/list",
+    eventHighlight: "/utils/event/highlight",
+    eventDetail: (id: string) => `/utils/event/${id}`,
+    eventBase: "/utils/event",
+    interests: "/utils/interests",
+    promoStats: (circleId: string) => `utils/promoStats/${circleId}`,
+    faqs: "/utils/faqs",
+    faqCategories: "/utils/faq/categories",
+    faqDetail: (id: string) => `/faq/${id}`,
+    faqBase: "/faq",
+    faqCategory: "/utils/faq/category",
+    upload: "utils/upload/awsMulti",
+    categories: (circleId: string) => `utils/categories?circle_id=${circleId}`,
+    categoryDetail: (slug: string) => `utils/category/${slug}`,
+    categoryBase: (id: string) => `utils/category/${id}`,
+    contactUs: "/utils/contactus/list",
+    jobs: (circleId: string) => `/utils/jobs?circleId=${circleId}`,
+    jobBase: "/utils/job",
+    jobDetail: (id: string) => `/utils/job/${id}`,
+    promoExport: "/utils/promo/export",
+  },
+
+  // INTEGRATIONS & TAX & EXPORTS
+  integrations: {
+    enabled: (circleId: string) => `circles/${circleId}/integration-enabled`,
+    data: (circleId: string) => `circles/${circleId}/integration-data/all`,
+  },
+  tax: {
+    hsnList: (circleId: string) => `/orders/tax/hsn-list/${circleId}`,
+    hsnDetail: (id: string) => `/orders/tax/hsn-list/${id}`,
+    sellerConfig: (circleId: string) => `/orders/tax/seller-config/${circleId}`,
+    sellerConfigDetail: (id: string) => `/orders/tax/seller-config/${id}`,
+  },
+  exports: {
+    orders: "orders/excelexport",
+    products: (circleId: string) => `product/product/excel/${circleId}`,
+  },
+} as const;
