@@ -50,7 +50,7 @@ async function searchHashtags(query: string): Promise<HashtagItem[]> {
 
 export default function PostCreatorDemoPage() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12 px-4">
+    <div className="min-h-svh bg-zinc-50 dark:bg-zinc-950 py-12 px-4">
       <div className="max-w-2xl mx-auto space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">

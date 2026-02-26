@@ -4,7 +4,7 @@ export default function AuthRootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <main className="min-h-screen bg-zinc-50 dark:bg-background  flex items-center justify-center">
+    <main className="min-h-svh bg-zinc-50 dark:bg-background  flex items-center justify-center">
       {children}
     </main>
   );

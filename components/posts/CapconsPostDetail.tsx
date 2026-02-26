@@ -1352,7 +1352,7 @@ export function XPostDetail({
       ref={scrollRef}
       className={cn(
         "flex flex-col bg-card text-foreground",
-        modal ? "h-full overflow-y-auto" : "min-h-screen",
+        modal ? "h-full overflow-y-auto" : "min-h-svh",
         className,
       )}
     >

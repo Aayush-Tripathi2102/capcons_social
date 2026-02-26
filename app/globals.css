@@ -54,8 +54,8 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   @keyframes skeleton {
-  to {
-    background-position: -200% 0;
+    to {
+      background-position: -200% 0;
     }
   }
 }
@@ -68,26 +68,30 @@
   --card-foreground: var(--color-neutral-800);
   --popover: var(--color-white);
   --popover-foreground: var(--color-neutral-800);
-  --primary: #39089D;
+  --primary: #39089d;
   --primary-foreground: var(--color-neutral-50);
   --secondary: --alpha(var(--color-black) / 4%);
   --secondary-foreground: var(--color-neutral-800);
   --muted: --alpha(var(--color-black) / 4%);
-  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-black));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--color-neutral-500) 90%,
+    var(--color-black)
+  );
   --accent: --alpha(var(--color-black) / 4%);
   --accent-foreground: var(--color-neutral-800);
   --destructive: var(--color-red-500);
   --border: --alpha(var(--color-black) / 8%);
   --input: --alpha(var(--color-black) / 10%);
-  --ring: #39089D;
-  --chart-1: #39089D;
+  --ring: #39089d;
+  --chart-1: #39089d;
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: #39089D;
+  --sidebar-primary: #39089d;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
@@ -103,7 +107,11 @@
 }
 
 .dark {
-  --background: color-mix(in srgb, var(--color-neutral-950) 95%, var(--color-white));
+  --background: color-mix(
+    in srgb,
+    var(--color-neutral-950) 95%,
+    var(--color-white)
+  );
   --foreground: var(--color-neutral-100);
   --card: color-mix(in srgb, var(--background) 98%, var(--color-white));
   --card-foreground: var(--color-neutral-100);
@@ -114,10 +122,18 @@
   --secondary: --alpha(var(--color-white) / 4%);
   --secondary-foreground: var(--color-neutral-100);
   --muted: --alpha(var(--color-white) / 4%);
-  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-white));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--color-neutral-500) 90%,
+    var(--color-white)
+  );
   --accent: --alpha(var(--color-white) / 4%);
   --accent-foreground: var(--color-neutral-100);
-  --destructive: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
+  --destructive: color-mix(
+    in srgb,
+    var(--color-red-500) 90%,
+    var(--color-white)
+  );
   --border: --alpha(var(--color-white) / 6%);
   --input: --alpha(var(--color-white) / 8%);
   --ring: #3a3ac0;
@@ -144,22 +160,146 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+
+    --text-xs: clamp(
+      0.6875rem,
+      0.6629rem + 0.1228vi,
+      0.75rem
+    ); /* 11px → 12px */
+    --text-sm: clamp(
+      0.8125rem,
+      0.7756rem + 0.1845vi,
+      0.875rem
+    ); /* 13px → 14px */
+    --text-base: clamp(0.9375rem, 0.9006rem + 0.1845vi, 1rem); /* 15px → 16px */
+    --text-md: clamp(1rem, 0.9508rem + 0.246vi, 1.125rem); /* 16px → 18px */
+    --text-lg: clamp(1.125rem, 1.0635rem + 0.3075vi, 1.25rem); /* 18px → 20px */
+    --text-xl: clamp(1.25rem, 1.1393rem + 0.5535vi, 1.5rem); /* 20px → 24px */
+    --text-2xl: clamp(1.5rem, 1.3401rem + 0.7995vi, 1.875rem); /* 24px → 30px */
+    --text-3xl: clamp(1.75rem, 1.5285rem + 1.1075vi, 2.25rem); /* 28px → 36px */
+    --text-4xl: clamp(2rem, 1.6923rem + 1.5385vi, 2.75rem); /* 32px → 44px */
+    --text-5xl: clamp(2.5rem, 2.0616rem + 2.192vi, 3.5rem); /* 40px → 56px */
+    --text-6xl: clamp(3rem, 2.3385rem + 3.3075vi, 4.5rem); /* 48px → 72px */
+    --text-7xl: clamp(3.5rem, 2.6154rem + 4.423vi, 5.5rem); /* 56px → 88px */
+    --text-8xl: clamp(4rem, 2.8923rem + 5.5385vi, 6.5rem); /* 64px → 104px */
+    --text-9xl: clamp(5rem, 3.5385rem + 7.2308vi, 8rem); /* 80px → 128px */
+
+    --space-1: clamp(0.25rem, 0.2rem + 0.25vi, 0.375rem);
+    --space-2: clamp(0.5rem, 0.4rem + 0.5vi, 0.75rem);
+    --space-3: clamp(0.75rem, 0.6rem + 0.75vi, 1rem);
+    --space-4: clamp(1rem, 0.8rem + 1vi, 1.5rem);
+    --space-5: clamp(1.25rem, 1rem + 1.25vi, 1.875rem);
+    --space-6: clamp(1.5rem, 1.2rem + 1.5vi, 2.25rem);
+    --space-8: clamp(2rem, 1.6rem + 2vi, 3rem);
+    --space-10: clamp(2.5rem, 2rem + 2.5vi, 3.75rem);
+    --space-12: clamp(3rem, 2.4rem + 3vi, 4.5rem);
+    --space-16: clamp(4rem, 3.2rem + 4vi, 6rem);
+    --space-20: clamp(5rem, 4rem + 5vi, 7.5rem);
+    --space-24: clamp(6rem, 4.8rem + 6vi, 9rem);
+    --space-32: clamp(8rem, 6.4rem + 8vi, 12rem);
+
+    --leading-none: 1;
+    --leading-tight: 1.2;
+    --leading-snug: 1.35;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.65;
+    --leading-loose: 1.8;
+
+    --tracking-tighter: -0.04em;
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0em;
+    --tracking-wide: 0.02em;
+    --tracking-wider: 0.05em;
+    --tracking-widest: 0.1em;
+
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1280px;
+    --container-2xl: 1440px;
+
+    --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+    --duration-slower: 600ms;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 200ms var(--ease-out) both fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 300ms var(--ease-out) both fade-in;
+  }
+
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   html {
     overflow-y: scroll;
     overflow-x: hidden;
     overscroll-behavior-y: none;
 
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 100%;
+    line-height: var(--leading-normal);
 
     -ms-text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-
     tab-size: 4;
+
     font-family: var(--font-geist-sans);
-    font-feature-settings: normal;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1,
+      "ss01" 1;
     font-variation-settings: normal;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+
+    /* ── Tap / Touch ── */
+    -webkit-tap-highlight-color: transparent;
+    /*
+     * Removes the blue tap flash on links/buttons on iOS.
+     * Only remove this if you're providing your own focus styles.
+     */
+
+    /* ── Misc ── */
+    tab-size: 4;
+    color-scheme: light dark;
+    /*
+     * Repeated on :root and html intentionally.
+     * :root ensures CSS variable context.
+     * html ensures native browser UI (scrollbars, inputs) follow the scheme.
+     */
   }
 
   *,
@@ -167,12 +307,146 @@
   *::after {
     box-sizing: border-box;
     text-underline-position: from-font;
-
     @apply border-border outline-ring/50;
   }
 
   body {
     @apply bg-background text-foreground;
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    min-height: 100svh;
+    contain: paint;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      interpolate-size: allow-keywords;
+      /*
+       * Without this, height: auto cannot be animated.
+       * With this, you can now write:
+       *
+       *   .accordion { height: 0; overflow: hidden; transition: height 300ms; }
+       *   .accordion[open] { height: auto; }
+       *
+       * And it animates smoothly. Set it once here; forget about it forever.
+       * It's inheritable, so every element on the page benefits.
+       */
+
+      scroll-behavior: smooth;
+      /*
+       * Smooth-scrolls anchor links (#section) and programmatic scrollIntoView().
+       * MUST be inside this prefers-reduced-motion query.
+       * Outside of it, smooth scrolling causes motion sickness for users
+       * with vestibular disorders who've explicitly disabled motion.
+       */
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Disable MPA page transitions for reduced motion users */
+    ::view-transition-group(*),
+    ::view-transition-image-pair(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+
+  @media print {
+    *,
+    *::before,
+    *::after {
+      color: black !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    a,
+    a:visited {
+      text-decoration: underline;
+    }
+    img {
+      page-break-inside: avoid;
+    }
+    h2,
+    h3 {
+      page-break-after: avoid;
+    }
+  }
+
+  @media (forced-colors: active) {
+    * {
+      forced-color-adjust: auto;
+    }
+  }
+
+  h1 {
+    font-size: var(--text-5xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  h2 {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  h3 {
+    font-size: var(--text-3xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+  }
+  h4 {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-snug);
+  }
+  h5 {
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+  }
+  h6 {
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+  }
+  p {
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+  small {
+    font-size: var(--text-sm);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+    max-width: 72ch;
+  }
+
+  img,
+  video,
+  svg,
+  canvas {
+    max-width: 100%;
+    height: auto;
+    display: block;
   }
 
   * {
@@ -181,24 +455,20 @@
   }
 
   ::-webkit-scrollbar {
-    width: 0.5rem;
+    width: 0.375rem;
     height: 0;
   }
-
   ::-webkit-scrollbar-track {
     background: transparent;
   }
-
   ::-webkit-scrollbar-thumb {
     background-color: var(--color-border);
     border-radius: var(--radius-md);
     border: 2px solid var(--color-background);
   }
-
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-muted-foreground);
   }
-
   ::-webkit-scrollbar-button {
     display: none;
   }
@@ -206,5 +476,22 @@
   ::selection {
     color: white;
     background: var(--color-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

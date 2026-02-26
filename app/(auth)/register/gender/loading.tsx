@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function GenderSelectSkeleton() {
   return (
-    <div className="flex min-h-screen flex-col items-start justify-center px-16 py-12">
+    <div className="flex min-h-svh flex-col items-start justify-center px-16 py-12">
       <div className="mb-8 flex flex-col gap-2">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-4 w-72" />

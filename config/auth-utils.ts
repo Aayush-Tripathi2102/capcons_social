@@ -23,16 +23,29 @@ export const setAuthCookie = (
   name: string,
   value: string,
 ) => {
-  const isLocal = process.env.NODE_ENV !== "production";
+  const isProd = process.env.NODE_ENV === "production";
+  const isVercel = process.env.VERCEL === "1";
 
-  console.log(`[Auth] Setting cookie: ${name} (local: ${isLocal})`);
+  // Only set the .capcons.com domain if we are on a production-like environment
+  // and NOT on localhost or a Vercel preview URL.
+  // By default, leaving domain as 'undefined' is the safest for both localhost and Vercel previews.
+  const isDedicatedDomain =
+    isProd && isVercel && !process.env.NEXT_PUBLIC_IS_PREVIEW;
+  const domain = isDedicatedDomain ? DOMAIN_CONFIG.PROD : undefined;
+
+  const secure = isProd;
+  const sameSite = isProd ? "none" : "lax";
+
+  console.log(
+    `[Auth] Setting cookie: ${name} (domain: ${domain}, secure: ${secure}, env: ${process.env.NODE_ENV})`,
+  );
 
   response.cookies.set(name, value, {
     httpOnly: true,
-    secure: !isLocal,
-    sameSite: isLocal ? "lax" : "none",
+    secure,
+    sameSite,
     path: "/",
-    domain: isLocal ? undefined : DOMAIN_CONFIG.PROD,
+    domain,
     maxAge: name === COOKIE_NAMES.REFRESH_TOKEN ? 7 * 24 * 60 * 60 : 15 * 60,
   });
 };

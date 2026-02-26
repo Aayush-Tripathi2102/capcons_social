@@ -118,7 +118,7 @@ export default function GenderSelect() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col items-start justify-center  px-16 py-12">
+    <div className="flex min-h-svh flex-col items-start justify-center  px-16 py-12">
       <div className="mb-8 flex flex-col gap-1">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Select your Gender

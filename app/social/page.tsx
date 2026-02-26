@@ -10,7 +10,7 @@ import { MinimalExample } from "@/components/posts/_editor/example";
 export default function page() {
   return (
     <>
-      <div className="flex-1 w-full min-h-screen">
+      <div className="flex-1 w-full min-h-svh">
         <FeedsHeader />
         <MinimalExample />
         {postsData.map((post, i) => (

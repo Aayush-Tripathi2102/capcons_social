@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAMES, APP_ROUTES, AUTH_MESSAGES } from "@/config/constants";
 
 /**
- * Next.js 16 Proxy Function (replacing middleware.ts)
+ * Next.js 16 Proxy Function
  * This handles optimistic route guarding and silent server-side session restoration.
  */
-export async function proxy(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   const isAuthRoute =
@@ -64,6 +64,8 @@ export async function proxy(req: NextRequest) {
 
   return NextResponse.next();
 }
+
+export default middleware;
 
 export const config = {
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
