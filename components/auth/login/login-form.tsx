@@ -5,6 +5,7 @@ import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { apiRequest as api } from "@/config/clientConfig";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,8 +36,29 @@ export function LoginForm() {
       onSubmit: loginSchema,
     },
     onSubmit: async ({ value }) => {
-      // TODO: call your auth API here
-      console.log("Login:", value);
+      try {
+        const response = await api.post(
+          "/auth/login",
+          {
+            credential: value.emailOrUsername,
+            password: value.password,
+            country_code: "",
+            circle_id: "",
+            remember_me: "yes",
+          },
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          },
+        );
+
+        if (response.data.success) {
+          window.location.href = "/social";
+        }
+      } catch (error: any) {
+        console.error("Login failed:", error.response?.data || error.message);
+      }
     },
   });
 

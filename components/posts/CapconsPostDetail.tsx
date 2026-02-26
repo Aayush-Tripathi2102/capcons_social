@@ -6,7 +6,6 @@ import {
   Heart,
   MessageCircle,
   Repeat2,
-  Share,
   Bookmark,
   MoreHorizontal,
   Play,
@@ -33,17 +32,14 @@ import {
   BellOff,
   Copy,
   Upload,
-  ThumbsUp,
-  ThumbsDown,
   Smile,
   Image,
   ListOrdered,
   MapPinIcon,
   CalendarDays,
   X,
-  Check,
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import type {
   XPostProps,
   PostMediaType,
@@ -56,54 +52,10 @@ import type {
   MediaLocation,
   MediaEvent,
   BlogPost,
-  ThreadItem,
-  PollOption,
-} from "@/components/posts/CapconsPost";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Reply type (a reply is essentially a mini post)
-// ─────────────────────────────────────────────────────────────────────────────
-
-export interface Reply {
-  id: string;
-  author: string;
-  username: string;
-  avatar: string;
-  verified?: boolean;
-  verifiedType?: "blue" | "gold" | "gray";
-  content: string;
-  time: string;
-  likes: string;
-  retweets?: string;
-  replies?: string;
-  /** Whether a thread of replies hangs below this reply */
-  hasThread?: boolean;
-  /** Sub-replies (one level deep, like X's "Show more replies") */
-  subReplies?: Omit<Reply, "subReplies">[];
-  /** Whether the post author replied here */
-  isAuthorReply?: boolean;
-  media?: XPostProps["data"]["media"];
-  mediaType?: PostMediaType;
-}
-
-export type ReplySortOrder = "relevant" | "newest" | "liked";
-
-export interface XPostDetailProps {
-  /** The focal post data — same shape as XPostProps["data"] */
-  post: XPostProps["data"];
-  /** Replies to display */
-  replies?: Reply[];
-  /** Called when the back button is pressed */
-  onBack?: () => void;
-  /** Current user avatar letter (for the reply composer) */
-  currentUserAvatar?: string;
-  /** Optional class for the root container */
-  className?: string;
-  /** Whether to show inside a modal/drawer (adds fixed overlay) */
-  modal?: boolean;
-  /** Modal close handler */
-  onClose?: () => void;
-}
+  Reply,
+  ReplySortOrder,
+  XPostDetailProps,
+} from "./_components/type";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared verified badge
@@ -204,7 +156,7 @@ function FocalImageBlock({ images }: { images: MediaImage[] }) {
       </div>
       {selected !== null && (
         <div
-          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center"
+          className="fixed inset-0 z-100 bg-black/90 flex items-center justify-center"
           onClick={() => setSelected(null)}
         >
           <button
@@ -285,7 +237,7 @@ function FocalVideoBlock({ video }: { video: MediaVideo }) {
           )}
         </button>
       </div>
-      <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-3 py-2 bg-gradient-to-t from-black/60 to-transparent">
+      <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-3 py-2 bg-linear-to-t from-black/60 to-transparent">
         <div className="flex items-center gap-2">
           {video.duration && (
             <span className="text-white text-xs">{video.duration}</span>
@@ -413,7 +365,7 @@ function FocalLinkBlock({ link }: { link: MediaLink }) {
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-3 rounded-2xl border border-border overflow-hidden flex flex-col hover:border-blue-400 transition-colors block"
+      className="mt-3 rounded-2xl border border-border overflow-hidden flex flex-col hover:border-blue-400 transition-colors"
     >
       {link.thumbnail && (
         <img
@@ -445,20 +397,28 @@ function FocalLinkBlock({ link }: { link: MediaLink }) {
 }
 
 function FocalPollBlock({ poll }: { poll: MediaPoll }) {
-  const [voted, setVoted] = useState(poll.voted ?? false);
-  const [votedIdx, setVotedIdx] = useState<number | undefined>(
-    poll.votedOption,
+  const [voted, setVoted] = useState(poll.isVoted ?? false);
+  const [votedId, setVotedId] = useState<string | undefined | null>(
+    poll.votedOptionId,
   );
   return (
     <div className="mt-3 space-y-2">
       {poll.options.map((opt, i) => {
-        const isVoted = votedIdx === i;
+        const isVoted = votedId === opt.id;
+        const percent = Math.round(
+          (opt.votes /
+            Math.max(
+              1,
+              poll.options.reduce((acc, o) => acc + o.votes, 0),
+            )) *
+            100,
+        );
         return (
           <button
             key={i}
             onClick={() => {
               if (!voted) {
-                setVotedIdx(i);
+                setVotedId(opt.id);
                 setVoted(true);
               }
             }}
@@ -466,11 +426,8 @@ function FocalPollBlock({ poll }: { poll: MediaPoll }) {
           >
             {voted && (
               <div
-                className={cn(
-                  "absolute inset-0 rounded-full",
-                  opt.winner ? "bg-primary/20" : "bg-muted",
-                )}
-                style={{ width: `${opt.percent}%` }}
+                className={cn("absolute inset-0 rounded-full", "bg-muted")}
+                style={{ width: `${percent}%` }}
               />
             )}
             <div className="absolute inset-0 flex items-center justify-between px-4">
@@ -480,11 +437,11 @@ function FocalPollBlock({ poll }: { poll: MediaPoll }) {
                   isVoted && voted && "text-primary",
                 )}
               >
-                {opt.label}
+                {opt.name}
               </span>
               {voted && (
                 <span className="text-sm font-bold text-muted-foreground">
-                  {opt.percent}%
+                  {percent}%
                 </span>
               )}
             </div>
@@ -492,7 +449,7 @@ function FocalPollBlock({ poll }: { poll: MediaPoll }) {
         );
       })}
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span>{poll.totalVotes} votes</span>
+        <span>{poll.options.reduce((acc, o) => acc + o.votes, 0)} votes</span>
         {poll.endsIn && (
           <>
             <span>·</span>
@@ -653,7 +610,7 @@ function FocalEventBlock({ event }: { event: MediaEvent }) {
       {event.cover ? (
         <img src={event.cover} alt="" className="w-full h-36 object-cover" />
       ) : (
-        <div className="w-full h-36 bg-gradient-to-br from-primary/20 to-purple-500/20 flex items-center justify-center">
+        <div className="w-full h-36 bg-linear-to-br from-primary/20 to-purple-500/20 flex items-center justify-center">
           <span className="text-3xl">📅</span>
         </div>
       )}
@@ -1191,18 +1148,16 @@ function FocalPost({ post }: { post: XPostProps["data"] }) {
                   {
                     icon: UserMinus,
                     label: `Unfollow @${username}`,
-                    danger: false,
                   },
-                  { icon: BellOff, label: "Mute notifications", danger: false },
-                  { icon: Flag, label: "Report post", danger: true },
-                  { icon: Copy, label: "Copy link to post", danger: false },
-                ].map(({ icon: Icon, label, danger }) => (
+                  { icon: BellOff, label: "Mute notifications" },
+                  { icon: Flag, label: "Report post" },
+                  { icon: Copy, label: "Copy link to post" },
+                ].map(({ icon: Icon, label }) => (
                   <button
                     key={label}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted transition-colors text-left",
-                      danger && "text-red-500",
                     )}
                   >
                     <Icon className="h-4 w-4" /> {label}
@@ -1368,23 +1323,6 @@ function ReplySortBar({
 /**
  * XPostDetail — the full post detail / permalink page, modeled exactly after
  * X (Twitter)'s post detail UI.
- *
- * Sections (top → bottom):
- * 1. Sticky header (back button + "Post" title)
- * 2. Focal post (larger text, full timestamp, stats bar, action bar)
- * 3. Reply composer (with toolbar + char counter)
- * 4. Reply sort tabs (Top / Latest / Most liked)
- * 5. Replies list (with sub-reply expansion, author badge, context menus)
- *
- * Usage — as a page:
- * ```tsx
- * <XPostDetail post={myPost} replies={myReplies} onBack={() => router.back()} />
- * ```
- *
- * Usage — as a modal/drawer:
- * ```tsx
- * <XPostDetail post={myPost} replies={myReplies} modal onClose={() => setOpen(false)} />
- * ```
  */
 export function XPostDetail({
   post,

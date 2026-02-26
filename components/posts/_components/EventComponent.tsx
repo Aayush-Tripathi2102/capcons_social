@@ -1,5 +1,5 @@
 import { Clock, MapPin } from "lucide-react";
-import { MediaEvent } from "../CapconsPost";
+import { MediaEvent } from "./type";
 
 export function EventComponent({ event }: { event: MediaEvent }) {
   return (
@@ -11,7 +11,7 @@ export function EventComponent({ event }: { event: MediaEvent }) {
           className="w-full h-32 object-cover"
         />
       ) : (
-        <div className="w-full h-32 bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center">
+        <div className="w-full h-32 bg-linear-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center">
           <span className="text-2xl">📅</span>
         </div>
       )}

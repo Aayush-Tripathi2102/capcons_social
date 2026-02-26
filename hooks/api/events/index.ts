@@ -2,12 +2,12 @@
 
 export {
   useGetEvents,
-  eventsStandaloneKeys,
-  eventsQueryKeys,
+  useGetHighlightedEvents,
+  useGetEventById,
+  useCreateEvent,
+  useUpdateEvent,
+  useDeleteEvent,
+  eventQueryKeys,
 } from "./queries";
 
-export type {
-  TEvent,
-  TEventsResponse,
-  TEventUI,
-} from "./types";
+export type { TEvent, TEventListResponse as TEventsResponse } from "./types";

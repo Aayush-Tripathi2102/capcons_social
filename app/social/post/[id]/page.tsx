@@ -78,7 +78,7 @@ export default async function PostPage({ params }: PostPageProps) {
   return <PostDetailClient post={post} replies={replies} postIndex={index} />;
 }
 
-import type { Reply } from "@/components/posts/CapconsPostDetail";
+import type { Reply } from "@/components/posts/_components/type";
 import { postsData } from "@/lib/demo";
 import PostDetailClient from "@/components/posts/postDetailClient";
 

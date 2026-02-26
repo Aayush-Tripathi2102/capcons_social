@@ -1,8 +1,8 @@
 import React from "react";
-import { BlogPost } from "../CapconsPost";
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { BlogPost } from "./type";
 
 export function BlogComponent({ blog }: { blog: BlogPost }) {
   return (

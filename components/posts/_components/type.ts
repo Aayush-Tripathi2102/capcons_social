@@ -166,3 +166,48 @@ export interface XPostProps {
     bookmarks?: string;
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Reply type (a reply is essentially a mini post)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface Reply {
+  id: string;
+  author: string;
+  username: string;
+  avatar: string;
+  verified?: boolean;
+  verifiedType?: "blue" | "gold" | "gray";
+  content: string;
+  time: string;
+  likes: string;
+  retweets?: string;
+  replies?: string;
+  /** Whether a thread of replies hangs below this reply */
+  hasThread?: boolean;
+  /** Sub-replies (one level deep, like X's "Show more replies") */
+  subReplies?: Omit<Reply, "subReplies">[];
+  /** Whether the post author replied here */
+  isAuthorReply?: boolean;
+  media?: XPostProps["data"]["media"];
+  mediaType?: PostMediaType;
+}
+
+export type ReplySortOrder = "relevant" | "newest" | "liked";
+
+export interface XPostDetailProps {
+  /** The focal post data — same shape as XPostProps["data"] */
+  post: XPostProps["data"];
+  /** Replies to display */
+  replies?: Reply[];
+  /** Called when the back button is pressed */
+  onBack?: () => void;
+  /** Current user avatar letter (for the reply composer) */
+  currentUserAvatar?: string;
+  /** Optional class for the root container */
+  className?: string;
+  /** Whether to show inside a modal/drawer (adds fixed overlay) */
+  modal?: boolean;
+  /** Modal close handler */
+  onClose?: () => void;
+}

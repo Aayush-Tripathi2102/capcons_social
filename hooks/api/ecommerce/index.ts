@@ -2,12 +2,16 @@
 
 export {
   useGetProducts,
-  ecommerceStandaloneKeys,
-  ecommerceQueryKeys,
+  useGetProductDetail,
+  useUpdateProductBools,
+  useUpdateProductVariants,
+  useBulkInsertProducts,
+  productQueryKeys as ecommerceQueryKeys,
+  productQueryKeys,
 } from "./queries";
 
 export type {
   TProduct,
-  TProductsResponse,
+  TProductListResponse as TProductsResponse,
   TProductUI,
 } from "./types";

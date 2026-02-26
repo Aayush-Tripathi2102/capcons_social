@@ -51,13 +51,15 @@ export const API_ENDPOINTS = {
     roles: "auth/role-list/user",
     mini: (ids: string) => `circles/circlelist/mini?circles=${ids}`,
     profile: (id: string) => `circles/${id}/profilepage`,
-    section: (id: string, section: string) => `circles/${id}/section/${section}`,
+    section: (id: string, section: string) =>
+      `circles/${id}/section/${section}`,
     create: () => "circles/circle",
     genres: () => "utils/genres",
     members: (id: string) => `circles/${id}/member-details`,
   },
   feed: {
-    list: (start: number, limit: number) => `/feed/feed?start=${start}&limit=${limit}`,
+    list: (start: number, limit: number) =>
+      `/feed/feed?start=${start}&limit=${limit}`,
     post: "/ugc/post/",
     votePoll: "/ugc/post/poll/vote",
   },
@@ -102,14 +104,16 @@ export const API_ENDPOINTS = {
     abandonedCarts: (circleId: string) => `orders/abandoned-carts/${circleId}`,
     abandonedUpdate: (orderId: string) => `orders/abandoned-cart/${orderId}`,
     coupons: (circleId: string) => `orders/promotions?circleId=${circleId}`,
-    couponsMini: (circleId: string) => `orders/promotions/mini?circleId=${circleId}`,
+    couponsMini: (circleId: string) =>
+      `orders/promotions/mini?circleId=${circleId}`,
     generatePromo: () => "orders/promocode/generate-unique",
     customers: (circleId: string) => `customers/${circleId}`,
     customerDetail: (id: string) => `customers/customer/${id}`,
     updateProductBool: "product/products/bool",
     updateMultiVariants: "product/multivariants",
     productsExcel: "product/product/excel",
-    productCategoryUpdate: (slug: string) => `product/products/category/${slug}`,
+    productCategoryUpdate: (slug: string) =>
+      `product/products/category/${slug}`,
   },
 
   // UTILS & SHARED
@@ -151,4 +155,24 @@ export const API_ENDPOINTS = {
     orders: "orders/excelexport",
     products: (circleId: string) => `product/product/excel/${circleId}`,
   },
+} as const;
+
+export const DOMAIN_CONFIG = {
+  PROD: ".capcons.com",
+} as const;
+
+export const AUTH_MESSAGES = {
+  NO_REFRESH_TOKEN: "no_refresh_token",
+  REFRESH_EXPIRED: "refresh_expired",
+  REFRESH_FAILED: "refresh_failed",
+  INTERNAL_ERROR: "Internal Server Error",
+  LOGIN_ERROR: "Login Route Error",
+  SILENT_REFRESH_FAILED: "[Proxy] Silent refresh failed:",
+} as const;
+
+export const APP_ROUTES = {
+  LOGIN: "/login",
+  SIGNUP: "/signup",
+  MARKETING: "/",
+  HOME: "/social",
 } as const;

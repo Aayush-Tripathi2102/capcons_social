@@ -23,25 +23,25 @@ export default function Sidebar() {
         <div className="flex flex-col gap-2 mt-6 px-3 flex-1 overflow-y-auto">
           <SidebarItem
             variant="secondary"
-            href="/"
+            href="/social"
             icon={<HomeIcon className=" size-5 text-foreground" />}
           >
             Home
           </SidebarItem>
           <SidebarItem
-            href="/profile"
+            href="/social/profile"
             icon={<UserIcon className=" size-5 text-foreground" />}
           >
             Profile
           </SidebarItem>
           <SidebarItem
-            href="/explore"
+            href="/social/explore"
             icon={<GlobeAltIcon className=" size-5 text-foreground" />}
           >
             Explore
           </SidebarItem>
           <SidebarItem
-            href="/bookmarks"
+            href="/social/bookmarks"
             icon={<BookmarkIcon className=" size-5 text-foreground" />}
           >
             Bookmarks
@@ -53,13 +53,13 @@ export default function Sidebar() {
             Creator Studio
           </SidebarItem>
           <SidebarItem
-            href="/settings"
+            href="/social/settings"
             icon={<Cog6ToothIcon className=" size-5 text-foreground" />}
           >
             Settings
           </SidebarItem>
           <SidebarItem
-            href="/help"
+            href="/social/help"
             icon={
               <QuestionMarkCircleIcon className=" size-5 text-foreground" />
             }

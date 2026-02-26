@@ -5,6 +5,7 @@ import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { apiRequest as api } from "@/config/clientConfig";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,8 +48,23 @@ export default function SignUpPage() {
       onSubmit: signupSchema,
     },
     onSubmit: async ({ value }) => {
-      // TODO: call your register API here
-      console.log("Sign up:", value);
+      try {
+        const response = await api.post("/auth/register", {
+          email: value.emailOrPhone.includes("@")
+            ? value.emailOrPhone
+            : undefined,
+          phone: !value.emailOrPhone.includes("@")
+            ? value.emailOrPhone
+            : undefined,
+          password: value.password,
+        });
+
+        if (response.data.success) {
+          window.location.href = "/";
+        }
+      } catch (error: any) {
+        console.error("Signup failed:", error.response?.data || error.message);
+      }
     },
   });
 

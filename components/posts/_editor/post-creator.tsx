@@ -377,7 +377,7 @@ export function PostCreator({
           size="md"
           username={userName}
         />
-        <div className="flex items-center gap-0.5 px-3 py-1.5 border-b border-zinc-100 dark:border-zinc-800/80 flex-wrap">
+        <div className="flex items-center gap-0.5 px-3 py-1.5  flex-wrap">
           {formattingActions.map((action, idx) => {
             if ("isDivider" in action && action.isDivider) {
               return (
@@ -545,7 +545,7 @@ export function PostCreator({
             onClick={handleOnSubmit}
             disabled={!actualCanSubmit}
             size={"sm"}
-            className="rounded-full"
+            className="rounded-full text-white"
           >
             {isSubmitting ? <Spinner /> : <Send className="size-3.5" />}
             {isSubmitting ? "Posting…" : "Post"}

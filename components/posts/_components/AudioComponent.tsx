@@ -10,7 +10,7 @@ import React, {
 import { motion, AnimatePresence } from "motion/react";
 import { Download, Music2, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MediaAudio } from "../CapconsPost";
+import { MediaAudio } from "./type";
 
 function formatSeconds(secs: number): string {
   if (!Number.isFinite(secs) || secs < 0) return "0:00";

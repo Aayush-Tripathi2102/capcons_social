@@ -33,7 +33,7 @@ export function HomeSidebar() {
           </InputGroupAddon>
         </InputGroup>
 
-        <Link href="/profile">
+        <Link href="/social/profile">
           <Button
             aria-label="Profile"
             size="icon"

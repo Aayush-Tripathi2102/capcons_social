@@ -1,4 +1,4 @@
-import { XPostProps, PostMediaType } from "../CapconsPost";
+import { XPostProps, PostMediaType } from "./type";
 import { AudioComponent } from "./AudioComponent";
 import { BlogComponent } from "./BlogComponent";
 import { DocComponent } from "./DocumentComponent";
