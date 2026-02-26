@@ -7,7 +7,7 @@ export default function layout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-svh items-center justify-center">
       <div className=" max-w-300  mx-auto min-h-svh flex flex-row w-full">
         <Sidebar />
-        <div className=" md:ml-53 border! border-border! flex-1 min-h-svh flex flex-row">
+        <div className=" lg:ml-53 border! border-border! flex-1 min-h-svh flex flex-row">
           {children}
         </div>
       </div>
