@@ -1,6 +1,31 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: [
+    "metascraper",
+    "metascraper-author",
+    "metascraper-date",
+    "metascraper-description",
+    "metascraper-image",
+    "metascraper-lang",
+    "metascraper-logo",
+    "metascraper-media-provider",
+    "metascraper-publisher",
+    "metascraper-title",
+    "metascraper-url",
+    "metascraper-audio",
+    "metascraper-video",
+    "metascraper-iframe",
+    "metascraper-youtube",
+    "metascraper-spotify",
+    "metascraper-soundcloud",
+    "metascraper-x",
+    "metascraper-tiktok",
+    "metascraper-amazon",
+    "@metascraper/helpers",
+    "re2",
+    "url-regex-safe",
+  ],
   images: {
     remotePatterns: [
       {
@@ -10,10 +35,11 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "api.dicebear.com",
-      },{
+      },
+      {
         protocol: "https",
         hostname: "picsum.photos",
-      }
+      },
     ],
   },
 };

@@ -22,7 +22,7 @@ export default function WhatShouldWeCallYouPage() {
   });
 
   return (
-    <main className="flex min-h-svh items-center justify-center px-4">
+    <main className="grid grid-cols-1 max-w-sm w-full  gap-6 px-6 py-8">
       <section className="flex w-full max-w-md flex-col items-center gap-8 py-16">
         <div className="flex flex-col items-center gap-1.5 text-center">
           <h1 className="text-base font-medium leading-tight tracking-tight text-foreground">

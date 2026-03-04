@@ -5,11 +5,19 @@ import { z } from "zod";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SmartContactInput } from "@/components/EmailPhoneInput";
 import { Field, FieldError } from "@/components/ui/field";
 
 const forgotSchema = z.object({
-  emailOrPhone: z.string().min(1, "Email or phone number is required"),
+  emailOrPhone: z.union([
+    z.string().min(1, "Email or phone number is required"),
+    z.object({
+      value: z.string().min(1, "Email or phone is required"),
+      mode: z.enum(["email", "phone"]),
+      phone: z.string().optional(),
+      dialCode: z.string().optional(),
+    }),
+  ]),
 });
 
 type ForgotValues = z.infer<typeof forgotSchema>;
@@ -51,24 +59,27 @@ export default function ForgotPasswordPage() {
         <form.Field name="emailOrPhone">
           {(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
+              field.state.meta.isTouched && field.state.meta.errors.length > 0;
             return (
               <Field data-invalid={isInvalid}>
-                <Input
+                <SmartContactInput
                   id={field.name}
                   name={field.name}
-                  type="text"
                   value={field.state.value}
                   onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
+                  onChange={(val) => field.handleChange(val)}
                   placeholder="Email or Phone Number"
                   autoComplete="email"
                   className="bg-white"
-                  aria-invalid={isInvalid}
+                  aria-invalid={isInvalid ? "true" : undefined}
                   size="lg"
                 />
                 {isInvalid && (
-                  <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
+                  <FieldError>
+                    {typeof field.state.meta.errors[0]?.message === "string"
+                      ? field.state.meta.errors[0]?.message
+                      : "Email or phone is required"}
+                  </FieldError>
                 )}
               </Field>
             );

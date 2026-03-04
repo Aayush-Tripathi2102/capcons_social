@@ -54,7 +54,6 @@ async function proxy(req: NextRequest, { path }: { path: string[] }) {
     const headers = new Headers(req.headers);
     headers.delete("host");
     headers.delete("connection");
-    // Authorization header mapping if needed, though we primarily use cookies
 
     const body = ["GET", "HEAD"].includes(req.method)
       ? undefined
@@ -75,14 +74,12 @@ async function proxy(req: NextRequest, { path }: { path: string[] }) {
       statusText: response.statusText,
     });
 
-    // Copy original headers except set-cookie
     response.headers.forEach((value, key) => {
       if (key.toLowerCase() !== "set-cookie") {
         clientResponse.headers.set(key, value);
       }
     });
 
-    // Handle Set-Cookie re-issuance (for token rotation if it happens here)
     const setCookies = response.headers.getSetCookie();
     setCookies.forEach((cookieStr) => {
       const parts = cookieStr.split(";").map((p) => p.trim());

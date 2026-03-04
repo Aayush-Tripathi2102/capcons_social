@@ -32,7 +32,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const { username } = await params;
   const queryClient = new QueryClient();
 
-  // Prefetch profile data in RSC - eliminates client-side waterfall
   await queryClient.prefetchQuery({
     queryKey: queryKeys.profile(username),
     queryFn: () => fetchProfile(username),
@@ -43,8 +42,8 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       <Profile username={username}>
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileCover />
-          <div className="px-[1rem]">
-            <div className="flex items-end justify-between -mt-[4rem] mb-[0.75rem]">
+          <div className="px-4">
+            <div className="flex items-end justify-between -mt-16 mb-3">
               <ProfileAvatar size="xl" />
               <ProfileActions />
             </div>

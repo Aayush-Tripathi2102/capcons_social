@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { apiRequest as api } from "@/config/clientConfig";
+import { SmartContactInput } from "@/components/EmailPhoneInput";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,10 +19,19 @@ import { Field, FieldError } from "@/components/ui/field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { StorytaleLogo } from "../login/storytale-logo";
+import { Spinner } from "@/components/ui/spinner";
 
 const signupSchema = z
   .object({
-    emailOrPhone: z.string().min(1, "Email or phone number is required"),
+    emailOrPhone: z.union([
+      z.string().min(1, "Email or phone number is required"),
+      z.object({
+        value: z.string().min(1, "Email or phone is required"),
+        mode: z.enum(["email", "phone"]),
+        phone: z.string().optional(),
+        dialCode: z.string().optional(),
+      }),
+    ]),
     password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string().min(1, "Please confirm your password"),
     marketing: z.boolean(),
@@ -36,6 +46,7 @@ type SignupValues = z.infer<typeof signupSchema>;
 export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm({
     defaultValues: {
@@ -47,29 +58,57 @@ export default function SignUpPage() {
     validators: {
       onSubmit: signupSchema,
     },
-    onSubmit: async ({ value }) => {
-      try {
-        const response = await api.post("/auth/register", {
-          email: value.emailOrPhone.includes("@")
-            ? value.emailOrPhone
-            : undefined,
-          phone: !value.emailOrPhone.includes("@")
-            ? value.emailOrPhone
-            : undefined,
-          password: value.password,
-        });
+    onSubmit: ({ value }) => {
+      startTransition(async () => {
+        try {
+          const isPhone =
+            typeof value.emailOrPhone !== "string" &&
+            value.emailOrPhone.mode === "phone";
 
-        if (response.data.success) {
-          window.location.href = "/";
+          const email =
+            typeof value.emailOrPhone === "string"
+              ? value.emailOrPhone.includes("@")
+                ? value.emailOrPhone
+                : undefined
+              : value.emailOrPhone.mode === "email"
+                ? value.emailOrPhone.value
+                : undefined;
+
+          const phone = isPhone
+            ? (value.emailOrPhone as any).value
+            : typeof value.emailOrPhone === "string" &&
+                !value.emailOrPhone.includes("@")
+              ? value.emailOrPhone
+              : undefined;
+
+          const country_code =
+            typeof value.emailOrPhone !== "string" &&
+            value.emailOrPhone.dialCode
+              ? value.emailOrPhone.dialCode
+              : "";
+
+          const response = await api.post("/auth/register", {
+            email,
+            phone,
+            country_code,
+            password: value.password,
+          });
+
+          if (response.data.success) {
+            window.location.href = "/";
+          }
+        } catch (error: any) {
+          console.error(
+            "Signup failed:",
+            error.response?.data || error.message,
+          );
         }
-      } catch (error: any) {
-        console.error("Signup failed:", error.response?.data || error.message);
-      }
+      });
     },
   });
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-6 px-6 py-8">
+    <div className="grid grid-cols-1 max-w-sm w-full  gap-6 px-6 py-8">
       <StorytaleLogo />
       <div className="flex flex-col gap-1">
         <h1 className="text-base font-medium leading-tight text-foreground">
@@ -96,30 +135,25 @@ export default function SignUpPage() {
               field.state.meta.errors.length > 0;
             return (
               <Field data-invalid={isInvalid}>
-                <Input
+                <SmartContactInput
                   id={field.name}
                   name={field.name}
-                  type="text"
                   value={field.state.value}
                   onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
+                  onChange={(val) => field.handleChange(val)}
                   placeholder="Enter Email or Phone Number"
                   autoComplete="email"
                   className="bg-white text-xs!"
-                  aria-invalid={
-                    field.state.meta.isTouched &&
-                    field.state.meta.errors.length > 0
-                      ? "true"
-                      : undefined
-                  }
+                  aria-invalid={isInvalid ? "true" : undefined}
                   size="lg"
                 />
-                {field.state.meta.isTouched &&
-                  field.state.meta.errors.length > 0 && (
-                    <FieldError>
-                      {field.state.meta.errors[0]?.message}
-                    </FieldError>
-                  )}
+                {isInvalid && (
+                  <FieldError>
+                    {typeof field.state.meta.errors[0]?.message === "string"
+                      ? field.state.meta.errors[0]?.message
+                      : "Email or phone is required"}
+                  </FieldError>
+                )}
               </Field>
             );
           }}
@@ -272,10 +306,11 @@ export default function SignUpPage() {
           {([canSubmit, isSubmitting]) => (
             <Button
               type="submit"
-              disabled={!canSubmit || isSubmitting}
+              disabled={!canSubmit || isSubmitting || isPending}
               className="text-white"
             >
-              {isSubmitting ? "Signing Up…" : "Sign Up"}
+              {isPending && <Spinner />}{" "}
+              {isSubmitting || isPending ? "Signing Up…" : "Sign Up"}
             </Button>
           )}
         </form.Subscribe>

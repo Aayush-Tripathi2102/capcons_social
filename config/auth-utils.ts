@@ -35,10 +35,6 @@ export const setAuthCookie = (
   const sameSite = domain ? "none" : "lax";
   const secure = isProd; // Always secure in production
 
-  console.log(
-    `[Auth] Setting cookie: ${name} (domain: ${domain}, secure: ${secure}, sameSite: ${sameSite})`,
-  );
-
   response.cookies.set(name, value, {
     httpOnly: true,
     secure,
@@ -57,7 +53,6 @@ export const handleAuthResponse = (
   backendResponse: Response,
   data: any,
 ) => {
-  // 1. Extract from Set-Cookie headers
   const setCookies = backendResponse.headers.getSetCookie();
   if (setCookies.length > 0) {
     setCookies.forEach((cookieStr) => {
@@ -76,7 +71,6 @@ export const handleAuthResponse = (
     });
   }
 
-  // 2. Extract from response body (Dev/Stage fallback)
   const accessToken = getRawToken(data?.access_token);
   const refreshToken = getRawToken(data?.refresh_token || data?.refresh);
 

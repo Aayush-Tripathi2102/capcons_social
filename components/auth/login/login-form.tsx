@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
 import { apiRequest as api } from "@/config/clientConfig";
 
 import { Button } from "@/components/ui/button";
@@ -16,9 +16,19 @@ import {
 } from "@/components/ui/input-group";
 import { Field, FieldError } from "@/components/ui/field";
 import { StorytaleLogo } from "./storytale-logo";
+import { Spinner } from "@/components/ui/spinner";
+import { SmartContactInput } from "@/components/EmailPhoneInput";
 
 const loginSchema = z.object({
-  emailOrUsername: z.string().min(1, "Email or username is required"),
+  emailOrUsername: z.union([
+    z.string().min(1, "Email or username is required"),
+    z.object({
+      value: z.string().min(1, "Email or phone is required"),
+      mode: z.enum(["email", "phone"]),
+      phone: z.string().optional(),
+      dialCode: z.string().optional(),
+    }),
+  ]),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -26,44 +36,62 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm({
     defaultValues: {
       emailOrUsername: "",
       password: "",
-    } satisfies LoginValues,
+    } as LoginValues,
     validators: {
       onSubmit: loginSchema,
     },
-    onSubmit: async ({ value }) => {
-      try {
-        const response = await api.post(
-          "/auth/login",
-          {
-            credential: value.emailOrUsername,
-            password: value.password,
-            country_code: "",
-            circle_id: "",
-            remember_me: "yes",
-          },
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          },
-        );
+    onSubmit: ({ value }) => {
+      startTransition(async () => {
+        try {
+          const isPhone =
+            typeof value.emailOrUsername !== "string" &&
+            value.emailOrUsername.mode === "phone";
 
-        if (response.data.success) {
-          window.location.href = "/social";
+          const credential =
+            typeof value.emailOrUsername === "string"
+              ? value.emailOrUsername
+              : value.emailOrUsername.value;
+
+          const country_code =
+            typeof value.emailOrUsername !== "string" &&
+            value.emailOrUsername.dialCode
+              ? value.emailOrUsername.dialCode
+              : "";
+
+          const response = await api.post(
+            "/auth/login",
+            {
+              credential,
+              password: value.password,
+              country_code,
+              circle_id: "",
+              remember_me: "yes",
+            },
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            },
+          );
+
+          if (response.data.success) {
+            window.location.href = "/social";
+          }
+        } catch (error: any) {
+          console.error("Login failed:", error.response?.data || error.message);
         }
-      } catch (error: any) {
-        console.error("Login failed:", error.response?.data || error.message);
-      }
+      });
     },
   });
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-6 px-6 py-8">
+    <div className="grid grid-cols-1 max-w-sm w-full  gap-6 px-6 py-8">
       <StorytaleLogo />
 
       <div className="flex flex-col gap-1">
@@ -87,16 +115,15 @@ export function LoginForm() {
         <form.Field name="emailOrUsername">
           {(field) => (
             <Field>
-              <Input
+              <SmartContactInput
                 id={field.name}
                 name={field.name}
-                type="text"
                 value={field.state.value}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
+                onChange={(value) => field.handleChange(value)}
                 placeholder="Email or username"
                 autoComplete="username"
-                className={"bg-white"}
+                className="bg-white"
                 aria-invalid={
                   field.state.meta.isTouched &&
                   field.state.meta.errors.length > 0
@@ -105,7 +132,11 @@ export function LoginForm() {
               />
               {field.state.meta.isTouched &&
                 field.state.meta.errors.length > 0 && (
-                  <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
+                  <FieldError>
+                    {typeof field.state.meta.errors[0]?.message === "string"
+                      ? field.state.meta.errors[0]?.message
+                      : "Login credential is required"}
+                  </FieldError>
                 )}
             </Field>
           )}
@@ -166,9 +197,10 @@ export function LoginForm() {
             <Button
               className=" text-white"
               type="submit"
-              disabled={!canSubmit || isSubmitting}
+              disabled={!canSubmit || isSubmitting || isPending}
             >
-              {isSubmitting ? "Logging in…" : "Log in"}
+              {isPending && <Spinner />}{" "}
+              {isSubmitting || isPending ? "Logging in…" : "Log in"}
             </Button>
           )}
         </form.Subscribe>

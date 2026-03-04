@@ -1,4 +1,3 @@
-// hooks/api/onboarding/types.ts
 import type { TApiBaseResponse } from "@/hooks/api/shared/types";
 
 export type TInterest = {

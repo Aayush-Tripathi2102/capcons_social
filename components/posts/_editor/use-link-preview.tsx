@@ -50,12 +50,21 @@ const URL_REGEX =
 
 const metaCache = new Map<string, LinkPreviewData | null>();
 
+// Client-side fetch timeout — must be slightly longer than the server's 10s
+// global deadline so the server always responds first (with a fallback if
+// needed) rather than the client just hanging with no resolution.
+const FETCH_TIMEOUT_MS = 12_000;
+
 export function useLinkPreview(editor: Editor | null) {
   const [preview, setPreview] = useState<LinkPreviewData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+
   const lastUrl = useRef<string | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Track the in-flight AbortController so we can cancel stale requests
+  // when a new URL is detected before the previous fetch completes.
+  const abortCtrl = useRef<AbortController | null>(null);
 
   const fetchPreview = useCallback(async (url: string) => {
     if (lastUrl.current === url) return;
@@ -68,28 +77,57 @@ export function useLinkPreview(editor: Editor | null) {
       return;
     }
 
+    // Cancel any previous in-flight request before starting a new one.
+    // Without this, a slow previous request could resolve after the new one
+    // and overwrite the correct preview with stale data.
+    abortCtrl.current?.abort();
+    const ctrl = new AbortController();
+    abortCtrl.current = ctrl;
+
+    // Hard client-side timeout — prevents the loading spinner from hanging
+    // forever if the server is unresponsive or the network stalls.
+    const timeoutId = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+
     setIsLoading(true);
     try {
-      const res = await fetch(`/api/metadata?url=${encodeURIComponent(url)}`);
+      const res = await fetch(
+        `/api/metadata?url=${encodeURIComponent(url)}`,
+        { signal: ctrl.signal },
+      );
+      clearTimeout(timeoutId);
+
       if (!res.ok) throw new Error("Failed");
       const data: LinkPreviewData = await res.json();
       metaCache.set(url, data);
       setPreview(data._blocked || !data.title ? null : data);
-    } catch {
+    } catch (err) {
+      clearTimeout(timeoutId);
+      // AbortError means either our timeout fired or we cancelled the request
+      // ourselves (new URL arrived). In both cases we don't want to cache null
+      // or clear a preview that might already be showing for a newer URL.
+      if ((err as Error).name === "AbortError") return;
       metaCache.set(url, null);
       setPreview(null);
     } finally {
-      setIsLoading(false);
+      // Only clear loading state if this request is still the current one.
+      // If a newer fetchPreview() call has already started, leave its loading
+      // state alone.
+      if (lastUrl.current === url) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   const dismiss = useCallback(() => {
+    abortCtrl.current?.abort();
     setIsDismissed(true);
     setPreview(null);
+    setIsLoading(false);
     lastUrl.current = null;
   }, []);
 
   const reset = useCallback(() => {
+    abortCtrl.current?.abort();
     setPreview(null);
     setIsDismissed(false);
     setIsLoading(false);
@@ -109,6 +147,8 @@ export function useLinkPreview(editor: Editor | null) {
         const first = urls?.[0] ?? null;
 
         if (!first) {
+          // Cancel any in-flight request — the URL was deleted
+          abortCtrl.current?.abort();
           setPreview(null);
           setIsLoading(false);
           lastUrl.current = null;
@@ -127,6 +167,14 @@ export function useLinkPreview(editor: Editor | null) {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
   }, [editor, fetchPreview, isDismissed]);
+
+  // Abort any pending fetch when the component unmounts to prevent
+  // setState calls on an unmounted component.
+  useEffect(() => {
+    return () => {
+      abortCtrl.current?.abort();
+    };
+  }, []);
 
   return { preview, isLoading, isDismissed, dismiss, reset };
 }

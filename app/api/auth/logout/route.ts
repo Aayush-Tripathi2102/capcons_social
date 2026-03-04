@@ -9,7 +9,6 @@ export async function POST(req: NextRequest) {
     const isProd = process.env.NODE_ENV === "production";
     const cookieStore = await cookies();
 
-    // Call backend logout to invalidate session if needed
     await fetch(`${API_URL}/auth/logout`, {
       method: "POST",
       headers: {
@@ -30,7 +29,6 @@ export async function POST(req: NextRequest) {
       cookieOptions.domain = PROD_DOMAIN;
     }
 
-    // Clear all auth cookies
     [
       COOKIE_NAMES.ACCESS_TOKEN,
       COOKIE_NAMES.REFRESH_TOKEN,
@@ -41,6 +39,6 @@ export async function POST(req: NextRequest) {
 
     return clientResponse;
   } catch (error: any) {
-    return NextResponse.json({ success: true }); // Always return success on logout
+    return NextResponse.json({ success: true }); 
   }
 }

@@ -15,7 +15,7 @@ export default function Logo({}: Props) {
         priority
         alt="Capcons"
       />
-      <span className=" font-bold text-xl tracking-tighter">CapCons.</span>
+      <span className=" font-bold text-lg tracking-tighter">CapCons.</span>
     </Link>
   );
 }

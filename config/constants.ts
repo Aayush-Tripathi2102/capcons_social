@@ -172,7 +172,35 @@ export const AUTH_MESSAGES = {
 
 export const APP_ROUTES = {
   LOGIN: "/login",
-  SIGNUP: "/signup",
+  SIGNUP: "/register",
   MARKETING: "/",
   HOME: "/social",
+  USERNAME: "/register/username",
+  GENDER: "/register/gender",
+  VERIFY: "/verify",
+  FORGET_PASSWORD: "/forget-password",
+  RESET_PASSWORD: "/reset-password",
 } as const;
+
+export const PROTECTED_ROUTES = [APP_ROUTES.HOME] as const;
+
+export const PUBLIC_ROUTES = [
+  APP_ROUTES.MARKETING,
+  APP_ROUTES.LOGIN,
+  APP_ROUTES.SIGNUP,
+  APP_ROUTES.VERIFY,
+  APP_ROUTES.FORGET_PASSWORD,
+  APP_ROUTES.RESET_PASSWORD,
+  APP_ROUTES.USERNAME,
+  APP_ROUTES.GENDER,
+] as const;
+
+export const AUTH_ROUTES = [
+  APP_ROUTES.LOGIN,
+  APP_ROUTES.SIGNUP,
+  APP_ROUTES.VERIFY,
+  APP_ROUTES.FORGET_PASSWORD,
+  APP_ROUTES.RESET_PASSWORD,
+  APP_ROUTES.USERNAME,
+  APP_ROUTES.GENDER,
+] as const;

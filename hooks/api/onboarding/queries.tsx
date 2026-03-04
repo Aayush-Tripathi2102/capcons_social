@@ -1,4 +1,3 @@
-// hooks/api/onboarding/queries.tsx
 import {
   useMutation,
   useQueryClient,
