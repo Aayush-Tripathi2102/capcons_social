@@ -5,6 +5,8 @@ export {
   useRegister,
   useVerify,
   useResetPassword,
+  useResendOtp,
+  useLogout,
 } from "./queries";
 
 export type {

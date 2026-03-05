@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { OTPInput, type SlotProps } from "input-otp";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { useResendOtp, useVerify } from "@/hooks/api";
 
 function Slot({ char, hasFakeCaret, isActive }: SlotProps) {
   return (
@@ -33,13 +34,17 @@ function Slot({ char, hasFakeCaret, isActive }: SlotProps) {
 }
 
 const otpSchema = z.object({
-  otp: z.string().length(4, "Please enter the 4-digit code"),
+  otp: z.string().length(6, "Please enter the 6-digit code"),
 });
 
 type OtpValues = z.infer<typeof otpSchema>;
 
 export default function VerifyOtpPage() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { mutateAsync: verifyUserAsync, isPending } = useVerify();
+  const { mutateAsync: resendOtpAsync, isPending: isResendPending } =
+    useResendOtp();
+  const [isVerifyPending, startTransition] = useTransition();
 
   const form = useForm({
     defaultValues: {
@@ -49,7 +54,11 @@ export default function VerifyOtpPage() {
       onSubmit: otpSchema,
     },
     onSubmit: async ({ value }) => {
-      console.log("OTP submitted:", value);
+      startTransition(async () => {
+        await verifyUserAsync({
+          code: value.otp,
+        });
+      });
     },
   });
 
@@ -60,7 +69,7 @@ export default function VerifyOtpPage() {
           Enter Verification Code
         </h1>
         <p className="text-sm text-muted-foreground">
-          We&apos;ve sent a 4-digit code to your email or phone. Enter it below
+          We&apos;ve sent a 6-digit code to your email or phone. Enter it below
           to continue.
         </p>
       </div>
@@ -79,38 +88,27 @@ export default function VerifyOtpPage() {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isVerifyPending || isResendPending || isPending}
+                data-invalid={isInvalid}
+              >
                 <OTPInput
                   ref={inputRef}
                   id={field.name}
                   containerClassName="flex items-center gap-3 w-full has-disabled:opacity-50"
-                  maxLength={4}
+                  maxLength={6}
                   value={field.state.value}
                   onChange={(val) => field.handleChange(val)}
                   onBlur={field.handleBlur}
                   onComplete={() => form.handleSubmit()}
                   render={({ slots }) => (
-                    <div className="flex  w-full ">
+                    <div className="grid w-full grid-cols-6 gap-3">
                       {slots.map((slot, idx) => (
-                        <div
-                          key={String(idx)}
-                          className="grid grid-cols-2 flex-1"
-                        >
-                          <Slot {...slot} />
-                          {idx !== slots.length - 1 && (
-                            <div
-                              className={cn(
-                                " flex justify-center items-center",
-                                idx === slots.length - 1 && "hidden",
-                              )}
-                            >
-                              <div className=" size-1 w-2 rounded-full bg-input" />
-                            </div>
-                          )}
-                        </div>
+                        <Slot key={idx} {...slot} />
                       ))}
                     </div>
                   )}
+                  disabled={isVerifyPending || isResendPending || isPending}
                 />
                 {isInvalid && (
                   <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
@@ -124,11 +122,15 @@ export default function VerifyOtpPage() {
           {([canSubmit, isSubmitting]) => (
             <Button
               type="submit"
-              disabled={!canSubmit || isSubmitting}
+              disabled={
+                !canSubmit || isSubmitting || isPending || isResendPending
+              }
               className="text-white text-sm!"
               size="lg"
             >
-              {isSubmitting ? "Verifying…" : "Verify Code"}
+              {isSubmitting || isPending || isResendPending
+                ? "Verifying…"
+                : "Verify Code"}
             </Button>
           )}
         </form.Subscribe>
@@ -139,17 +141,15 @@ export default function VerifyOtpPage() {
           Didn&apos;t receive a code?{" "}
           <button
             type="button"
-            className="font-medium text-foreground hover:underline"
-            onClick={() => {
-              console.log("Resend OTP");
-            }}
+            className="font-medium text-foreground hover:underline cursor-pointer"
+            onClick={() => resendOtpAsync()}
           >
             Resend
           </button>
         </p>
         <Link
           href="/forgot-password"
-          className="text-sm text-foreground hover:underline"
+          className="text-sm text-foreground hover:underline cursor-pointer"
         >
           Back
         </Link>

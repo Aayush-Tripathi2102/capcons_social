@@ -43,10 +43,6 @@ async function proxy(req: NextRequest, { path }: { path: string[] }) {
   const url = new URL(`${API_URL}/${targetPath}${req.nextUrl.search}`);
   const isProd = process.env.NODE_ENV === "production";
 
-  console.log("Target URL:", url.toString());
-  console.log("Request Method:", req.method);
-  console.log("Request Headers:", Object.fromEntries(req.headers));
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
 

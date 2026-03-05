@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button";
 import { SmartContactInput } from "@/components/EmailPhoneInput";
 import { Field, FieldError } from "@/components/ui/field";
 
+import { useForgetPassword } from "@/hooks/api/auth/queries";
+import { useRouter } from "next/navigation";
+import { APP_ROUTES } from "@/config/constants";
+import { createNotification } from "@/components/notifications/notifications";
+
 const forgotSchema = z.object({
   emailOrPhone: z.union([
     z.string().min(1, "Email or phone number is required"),
@@ -23,6 +28,9 @@ const forgotSchema = z.object({
 type ForgotValues = z.infer<typeof forgotSchema>;
 
 export default function ForgotPasswordPage() {
+  const router = useRouter();
+  const { mutateAsync: forgetPassword } = useForgetPassword();
+
   const form = useForm({
     defaultValues: {
       emailOrPhone: "",
@@ -31,8 +39,50 @@ export default function ForgotPasswordPage() {
       onSubmit: forgotSchema,
     },
     onSubmit: async ({ value }) => {
-      // TODO: trigger OTP send API
-      console.log("Forgot password:", value);
+      try {
+        const payload: any = { credential: "" };
+        const mode =
+          typeof value.emailOrPhone === "string"
+            ? "email"
+            : value.emailOrPhone.mode;
+
+        if (mode === "email") {
+          payload.credential =
+            typeof value.emailOrPhone === "string"
+              ? value.emailOrPhone
+              : value.emailOrPhone.value;
+        } else if (mode === "phone" && typeof value.emailOrPhone !== "string") {
+          payload.credential = value.emailOrPhone.phone;
+          payload.country_code = value.emailOrPhone.dialCode;
+        }
+
+        const res = await forgetPassword(payload);
+
+        createNotification({
+          type: "success",
+          title: "Reset code sent",
+          text: "Please check your email/phone for the reset code.",
+        });
+
+        // Redirect to verify page with appropriate query params
+        const queryParams = new URLSearchParams({
+          request_id: res.request_id,
+          credential: payload.credential,
+          method: mode,
+          password_reset: "yes",
+        });
+
+        router.push(`${APP_ROUTES.VERIFY}?${queryParams.toString()}`);
+      } catch (error: any) {
+        createNotification({
+          type: "error",
+          title: "Failed to send reset code",
+          text:
+            error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong. Please try again.",
+        });
+      }
     },
   });
 

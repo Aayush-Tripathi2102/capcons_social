@@ -16,21 +16,29 @@ export const localStorageService = {
   },
   getActiveUserUsername: (): string | null => {
     if (typeof window === "undefined") return null;
-    return localStorage.getItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERUSERNAME);
+    return localStorage.getItem(
+      LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERUSERNAME,
+    );
   },
-   setActiveUserId(userId: string) {
+  setActiveUserId(userId: string) {
     if (typeof window === "undefined") return;
     localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID, userId);
   },
 
   setActiveUserEmail(useremail: string) {
     if (typeof window === "undefined") return;
-    localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USEREMAIL, useremail);
+    localStorage.setItem(
+      LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USEREMAIL,
+      useremail,
+    );
   },
 
   setActiveUserUsername(username: string) {
     if (typeof window === "undefined") return;
-    localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERUSERNAME, username);
+    localStorage.setItem(
+      LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERUSERNAME,
+      username,
+    );
   },
 
   clearActiveUserId() {
@@ -38,10 +46,15 @@ export const localStorageService = {
     localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID);
   },
 
-    getActiveUserEmail() {
+  clearActiveWorkspaceId() {
+    if (typeof window === "undefined") return;
+    localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE);
+  },
+
+  getActiveUserEmail() {
     if (typeof window === "undefined") return null;
     return localStorage.getItem(
-      LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USEREMAIL
+      LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USEREMAIL,
     );
   },
   /* ----------------------- CLEAR ALL ----------------------- */

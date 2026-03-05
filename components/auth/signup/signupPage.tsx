@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { apiRequest as api } from "@/config/clientConfig";
 import { SmartContactInput } from "@/components/EmailPhoneInput";
 
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,7 @@ export default function SignUpPage() {
     useRegister();
   const [isPending, startTransition] = useTransition();
 
+  const router = useRouter();
   const form = useForm({
     defaultValues: {
       name: "",
@@ -87,6 +88,8 @@ export default function SignUpPage() {
               : "";
 
           let phone: string | undefined;
+          let method: "email" | "phone" = "email";
+
           if (isPhone) {
             const rawPhone =
               typeof value.emailOrPhone !== "string"
@@ -96,20 +99,37 @@ export default function SignUpPage() {
             phone = rawPhone
               ? rawPhone.replace(/^\+/, "").slice(country_code.length)
               : undefined;
+            method = "phone";
           } else if (
             typeof value.emailOrPhone === "string" &&
             !value.emailOrPhone.includes("@")
           ) {
             phone = value.emailOrPhone;
+            method = "phone";
           }
 
-          await registerUserMutation({
-            circle_id: CAPCONS_CIRCLE_ID,
-            credential: email || phone || "",
-            country_code,
-            password: value.password,
-            name: value.name,
-          });
+          const credential = email || phone || "";
+
+          await registerUserMutation(
+            {
+              circle_id: CAPCONS_CIRCLE_ID,
+              credential,
+              country_code,
+              password: value.password,
+              name: value.name,
+            },
+            {
+              onSuccess: (data) => {
+                const params = new URLSearchParams({
+                  request_id: data.request_id,
+                  credential,
+                  method,
+                  password_reset: "no",
+                });
+                router.push(`/verify?${params.toString()}`);
+              },
+            },
+          );
         } catch (error: any) {
           console.error(
             "Signup failed:",
@@ -147,7 +167,10 @@ export default function SignUpPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isPending || isRegisterPending}
+                data-invalid={isInvalid}
+              >
                 <Input
                   id={field.name}
                   name={field.name}
@@ -159,6 +182,7 @@ export default function SignUpPage() {
                   className="bg-white text-xs!"
                   aria-invalid={isInvalid ? "true" : undefined}
                   size="lg"
+                  disabled={isPending || isRegisterPending}
                 />
                 {isInvalid && (
                   <FieldError>
@@ -178,7 +202,10 @@ export default function SignUpPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isPending || isRegisterPending}
+                data-invalid={isInvalid}
+              >
                 <SmartContactInput
                   id={field.name}
                   name={field.name}
@@ -190,6 +217,7 @@ export default function SignUpPage() {
                   className="bg-white text-xs!"
                   aria-invalid={isInvalid ? "true" : undefined}
                   size="lg"
+                  disabled={isPending || isRegisterPending}
                 />
                 {isInvalid && (
                   <FieldError>
@@ -208,7 +236,10 @@ export default function SignUpPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isPending || isRegisterPending}
+                data-invalid={isInvalid}
+              >
                 <InputGroup>
                   <InputGroupInput
                     id={field.name}
@@ -227,6 +258,7 @@ export default function SignUpPage() {
                         : undefined
                     }
                     size="lg"
+                    disabled={isPending || isRegisterPending}
                   />
                   <InputGroupAddon align="inline-end">
                     <Button
@@ -237,6 +269,7 @@ export default function SignUpPage() {
                         showPassword ? "Hide password" : "Show password"
                       }
                       onClick={() => setShowPassword((v) => !v)}
+                      disabled={isPending || isRegisterPending}
                     >
                       {showPassword ? (
                         <EyeOffIcon size={15} aria-hidden="true" />
@@ -263,7 +296,10 @@ export default function SignUpPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isPending || isRegisterPending}
+                data-invalid={isInvalid}
+              >
                 <InputGroup>
                   <InputGroupInput
                     id={field.name}
@@ -282,6 +318,7 @@ export default function SignUpPage() {
                         : undefined
                     }
                     size="lg"
+                    disabled={isPending || isRegisterPending}
                   />
                   <InputGroupAddon align="inline-end">
                     <Button
@@ -292,6 +329,7 @@ export default function SignUpPage() {
                         showConfirmPassword ? "Hide password" : "Show password"
                       }
                       onClick={() => setShowConfirmPassword((v) => !v)}
+                      disabled={isPending || isRegisterPending}
                     >
                       {showConfirmPassword ? (
                         <EyeOffIcon size={15} aria-hidden="true" />
@@ -318,7 +356,11 @@ export default function SignUpPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid} className={"flex gap-2 flex-row"}>
+              <Field
+                disabled={isPending || isRegisterPending}
+                data-invalid={isInvalid}
+                className={"flex gap-2 flex-row"}
+              >
                 <Checkbox
                   id={field.name}
                   checked={field.state.value}
@@ -332,6 +374,7 @@ export default function SignUpPage() {
                       : undefined
                   }
                   className="mt-0.5"
+                  disabled={isPending || isRegisterPending}
                 />
                 <Label
                   htmlFor={field.name}

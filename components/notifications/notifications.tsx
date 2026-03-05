@@ -75,7 +75,7 @@ const NotificationContent = (
   const { icon: Icon, color, defaultTitle, defaultText } = typeConfig[type];
 
   return (
-    <div className="bg-background border border-border rounded-xl p-3 shadow-lg sm:min-w-[400px] relative">
+    <div className="bg-background border border-border rounded-xl p-3 shadow-lg sm:min-w-100 relative">
       <button
         onClick={() => toast.dismiss(t)}
         className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"

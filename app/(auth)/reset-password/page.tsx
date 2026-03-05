@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Field, FieldError } from "@/components/ui/field";
+import { useResetPassword } from "@/hooks/api/auth/queries";
 
 const resetSchema = z
   .object({
@@ -29,6 +30,9 @@ type ResetValues = z.infer<typeof resetSchema>;
 export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const { mutateAsync: resetPassword, isPending: isResetPending } =
+    useResetPassword();
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm({
     defaultValues: {
@@ -39,8 +43,11 @@ export default function ResetPasswordPage() {
       onSubmit: resetSchema,
     },
     onSubmit: async ({ value }) => {
-      // TODO: call reset password API
-      console.log("Reset password:", value);
+      startTransition(async () => {
+        await resetPassword({
+          new_password: value.password,
+        });
+      });
     },
   });
 
@@ -71,7 +78,10 @@ export default function ResetPasswordPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isPending || isResetPending}
+                data-invalid={isInvalid}
+              >
                 <InputGroup>
                   <InputGroupInput
                     id={field.name}
@@ -127,7 +137,10 @@ export default function ResetPasswordPage() {
               (field.state.meta.isTouched || form.state.isSubmitted) &&
               field.state.meta.errors.length > 0;
             return (
-              <Field data-invalid={isInvalid}>
+              <Field
+                disabled={isPending || isResetPending}
+                data-invalid={isInvalid}
+              >
                 <InputGroup>
                   <InputGroupInput
                     id={field.name}
@@ -146,6 +159,7 @@ export default function ResetPasswordPage() {
                         : undefined
                     }
                     size="lg"
+                    disabled={isPending || isResetPending}
                   />
                   <InputGroupAddon align="inline-end">
                     <Button
@@ -156,6 +170,7 @@ export default function ResetPasswordPage() {
                         showConfirmPassword ? "Hide password" : "Show password"
                       }
                       onClick={() => setShowConfirmPassword((v) => !v)}
+                      disabled={isPending || isResetPending}
                     >
                       {showConfirmPassword ? (
                         <EyeOffIcon size={15} aria-hidden="true" />
@@ -180,10 +195,14 @@ export default function ResetPasswordPage() {
           {([canSubmit, isSubmitting]) => (
             <Button
               type="submit"
-              disabled={!canSubmit || isSubmitting}
+              disabled={
+                !canSubmit || isSubmitting || isPending || isResetPending
+              }
               className="text-white"
             >
-              {isSubmitting ? "Resetting…" : "Reset Password"}
+              {isSubmitting || isPending || isResetPending
+                ? "Resetting…"
+                : "Reset Password"}
             </Button>
           )}
         </form.Subscribe>

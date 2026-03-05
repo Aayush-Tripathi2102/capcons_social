@@ -18,6 +18,7 @@ export type TLoginDTO = {
   password: string;
   circle_id?: string;
   country_code?: string;
+  remember_me?: "yes" | "no";
 };
 
 export type TVerifyDTO = {
@@ -25,7 +26,7 @@ export type TVerifyDTO = {
   code: string;
   request_id: string;
   method: string;
-  password_reset: boolean;
+  password_reset: "yes" | "no";
 };
 
 export type TForgetPasswordDTO = {
@@ -41,6 +42,7 @@ export type TResetPasswordDTO = {
 
 export type TResendOtpDTO = {
   request_id: string;
+  circle_id: string;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -54,16 +56,12 @@ export type TRegisterResponse = TApiBaseResponse & {
 };
 
 export type TLoginResponse = TApiBaseResponse & {
-  data: {
-    role: string;
-    credential: string;
-    is_new_user: boolean;
-    message: string;
-    request_id: string;
-    is_verified?: boolean;
-    twoFactorRequired?: boolean;
-    user_id: string;
-  };
+  role: string;
+  success: boolean;
+  request_id: string;
+  is_verified?: boolean;
+  twoFactorRequired?: boolean;
+  user_id: string;
 };
 
 export type TVerifyResponse = TApiBaseResponse & {

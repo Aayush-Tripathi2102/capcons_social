@@ -24,7 +24,7 @@ export class PermissionDeniedError extends Error {
   requiredPermission?: string;
   constructor(
     message = "You do not have permission to access this resource",
-    requiredPermission?: string
+    requiredPermission?: string,
   ) {
     super(message);
     this.name = "PermissionDeniedError";
@@ -87,5 +87,23 @@ export class NetworkError extends Error {
   constructor(message = "No internet connection") {
     super(message);
     this.name = "NetworkError";
+  }
+}
+
+/** Thrown when a resource (e.g. user) already exists (409 Conflict). */
+export class UserConflictError extends Error {
+  status = 409;
+  constructor(message = "User already exists") {
+    super(message);
+    this.name = "UserConflictError";
+  }
+}
+
+/** Thrown specifically when a user is not found (404). */
+export class UserNotFoundError extends Error {
+  status = 404;
+  constructor(message = "User not found") {
+    super(message);
+    this.name = "UserNotFoundError";
   }
 }

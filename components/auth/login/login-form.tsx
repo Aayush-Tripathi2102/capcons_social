@@ -4,20 +4,21 @@ import { useState, useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import Link from "next/link";
-import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
-import { apiRequest as api } from "@/config/clientConfig";
-
+import { useRouter } from "next/navigation";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Field, FieldError } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { StorytaleLogo } from "./storytale-logo";
 import { Spinner } from "@/components/ui/spinner";
 import { SmartContactInput } from "@/components/EmailPhoneInput";
+import { useLogin } from "@/hooks/api";
 
 const loginSchema = z.object({
   emailOrUsername: z.union([
@@ -30,18 +31,22 @@ const loginSchema = z.object({
     }),
   ]),
   password: z.string().min(1, "Password is required"),
+  rememberMe: z.boolean(),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const { mutateAsync: loginUserAsync, isPending: isLoginPending } = useLogin();
 
   const form = useForm({
     defaultValues: {
       emailOrUsername: "",
       password: "",
+      rememberMe: true,
     } as LoginValues,
     validators: {
       onSubmit: loginSchema,
@@ -49,14 +54,18 @@ export function LoginForm() {
     onSubmit: ({ value }) => {
       startTransition(async () => {
         try {
-          const isPhone =
-            typeof value.emailOrUsername !== "string" &&
-            value.emailOrUsername.mode === "phone";
-
           const credential =
             typeof value.emailOrUsername === "string"
               ? value.emailOrUsername
               : value.emailOrUsername.value;
+
+          const method: "email" | "phone" =
+            typeof value.emailOrUsername !== "string" &&
+            value.emailOrUsername.mode === "phone"
+              ? "phone"
+              : credential.includes("@")
+                ? "email"
+                : "phone";
 
           const country_code =
             typeof value.emailOrUsername !== "string" &&
@@ -64,25 +73,29 @@ export function LoginForm() {
               ? value.emailOrUsername.dialCode
               : "";
 
-          const response = await api.post(
-            "/auth/login",
+          await loginUserAsync(
             {
               credential,
               password: value.password,
               country_code,
-              circle_id: "",
-              remember_me: "yes",
+              remember_me: value.rememberMe ? "yes" : "no",
             },
             {
-              headers: {
-                "Content-Type": "multipart/form-data",
+              onSuccess: (data) => {
+                if (data.is_verified === false) {
+                  const params = new URLSearchParams({
+                    request_id: data.request_id,
+                    credential,
+                    method,
+                    password_reset: "no",
+                  });
+                  router.push(`/verify?${params.toString()}`);
+                } else {
+                  router.push("/social");
+                }
               },
             },
           );
-
-          if (response.data.success) {
-            window.location.href = "/social";
-          }
         } catch (error: any) {
           console.error("Login failed:", error.response?.data || error.message);
         }
@@ -114,7 +127,7 @@ export function LoginForm() {
       >
         <form.Field name="emailOrUsername">
           {(field) => (
-            <Field>
+            <Field disabled={isPending || isLoginPending}>
               <SmartContactInput
                 id={field.name}
                 name={field.name}
@@ -129,6 +142,7 @@ export function LoginForm() {
                   field.state.meta.errors.length > 0
                 }
                 size="lg"
+                disabled={isPending || isLoginPending}
               />
               {field.state.meta.isTouched &&
                 field.state.meta.errors.length > 0 && (
@@ -147,7 +161,7 @@ export function LoginForm() {
             const hasError =
               field.state.meta.isTouched && field.state.meta.errors.length > 0;
             return (
-              <Field>
+              <Field disabled={isPending || isLoginPending}>
                 <InputGroup>
                   <InputGroupInput
                     id={field.name}
@@ -192,15 +206,42 @@ export function LoginForm() {
           }}
         </form.Field>
 
+        <form.Field name="rememberMe">
+          {(field) => (
+            <Field
+              disabled={isPending || isLoginPending}
+              className="flex flex-row items-center gap-2"
+            >
+              <Checkbox
+                id={field.name}
+                checked={field.state.value}
+                onCheckedChange={(checked) =>
+                  field.handleChange(checked === true)
+                }
+              />
+              <Label
+                htmlFor={field.name}
+                className="cursor-pointer text-xs font-medium leading-snug text-muted-foreground"
+              >
+                Remember me
+              </Label>
+            </Field>
+          )}
+        </form.Field>
+
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button
               className=" text-white"
               type="submit"
-              disabled={!canSubmit || isSubmitting || isPending}
+              disabled={
+                !canSubmit || isSubmitting || isPending || isLoginPending
+              }
             >
-              {isPending && <Spinner />}{" "}
-              {isSubmitting || isPending ? "Logging in…" : "Log in"}
+              {isPending || (isLoginPending && <Spinner />)}{" "}
+              {isSubmitting || isPending || isLoginPending
+                ? "Logging in…"
+                : "Log in"}
             </Button>
           )}
         </form.Subscribe>
