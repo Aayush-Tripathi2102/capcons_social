@@ -333,6 +333,7 @@ export function SmartContactInput({
         onChange={handleChange}
         onBlur={onBlur}
         placeholder={placeholder ?? defaultPlaceholder}
+        className="bg-white text-xs!"
         disabled={disabled}
         size={size}
         aria-label={label}

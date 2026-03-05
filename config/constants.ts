@@ -15,6 +15,7 @@ export const API_URL =
     ? API_ROOTS.AI
     : `${API_ROOTS.AI}/stage`;
 
+export const CAPCONS_CIRCLE_ID = "674e9cf6477a49f180248d72";
 export const LocalStorageKey = {
   CURRENT_ACTIVE_CIRCLE: "current-active-circle",
   CURRENT_ACTIVE_CIRCLE_USERID: "current-active-circle-userid",

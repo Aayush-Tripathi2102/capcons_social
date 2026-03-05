@@ -20,9 +20,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { StorytaleLogo } from "../login/storytale-logo";
 import { Spinner } from "@/components/ui/spinner";
+import { useRegister } from "@/hooks/api";
+import { CAPCONS_CIRCLE_ID } from "@/config/constants";
 
 const signupSchema = z
   .object({
+    name: z.string().min(2, "Full name must be at least 2 characters"),
     emailOrPhone: z.union([
       z.string().min(1, "Email or phone number is required"),
       z.object({
@@ -46,10 +49,13 @@ type SignupValues = z.infer<typeof signupSchema>;
 export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const { mutateAsync: registerUserMutation, isPending: isRegisterPending } =
+    useRegister();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
     defaultValues: {
+      name: "",
       emailOrPhone: "",
       password: "",
       confirmPassword: "",
@@ -74,29 +80,36 @@ export default function SignUpPage() {
                 ? value.emailOrPhone.value
                 : undefined;
 
-          const phone = isPhone
-            ? (value.emailOrPhone as any).value
-            : typeof value.emailOrPhone === "string" &&
-                !value.emailOrPhone.includes("@")
-              ? value.emailOrPhone
-              : undefined;
-
           const country_code =
             typeof value.emailOrPhone !== "string" &&
             value.emailOrPhone.dialCode
               ? value.emailOrPhone.dialCode
               : "";
 
-          const response = await api.post("/auth/register", {
-            email,
-            phone,
+          let phone: string | undefined;
+          if (isPhone) {
+            const rawPhone =
+              typeof value.emailOrPhone !== "string"
+                ? (value.emailOrPhone as any).phone
+                : value.emailOrPhone;
+
+            phone = rawPhone
+              ? rawPhone.replace(/^\+/, "").slice(country_code.length)
+              : undefined;
+          } else if (
+            typeof value.emailOrPhone === "string" &&
+            !value.emailOrPhone.includes("@")
+          ) {
+            phone = value.emailOrPhone;
+          }
+
+          await registerUserMutation({
+            circle_id: CAPCONS_CIRCLE_ID,
+            credential: email || phone || "",
             country_code,
             password: value.password,
+            name: value.name,
           });
-
-          if (response.data.success) {
-            window.location.href = "/";
-          }
         } catch (error: any) {
           console.error(
             "Signup failed:",
@@ -128,6 +141,37 @@ export default function SignUpPage() {
         className="flex flex-col gap-3"
         noValidate
       >
+        <form.Field name="name">
+          {(field) => {
+            const isInvalid =
+              (field.state.meta.isTouched || form.state.isSubmitted) &&
+              field.state.meta.errors.length > 0;
+            return (
+              <Field data-invalid={isInvalid}>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  placeholder="Full Name"
+                  autoComplete="name"
+                  className="bg-white text-xs!"
+                  aria-invalid={isInvalid ? "true" : undefined}
+                  size="lg"
+                />
+                {isInvalid && (
+                  <FieldError>
+                    {typeof field.state.meta.errors[0]?.message === "string"
+                      ? field.state.meta.errors[0]?.message
+                      : "Full name is required"}
+                  </FieldError>
+                )}
+              </Field>
+            );
+          }}
+        </form.Field>
+
         <form.Field name="emailOrPhone">
           {(field) => {
             const isInvalid =
@@ -306,7 +350,9 @@ export default function SignUpPage() {
           {([canSubmit, isSubmitting]) => (
             <Button
               type="submit"
-              disabled={!canSubmit || isSubmitting || isPending}
+              disabled={
+                !canSubmit || isSubmitting || isPending || isRegisterPending
+              }
               className="text-white"
             >
               {isPending && <Spinner />}{" "}

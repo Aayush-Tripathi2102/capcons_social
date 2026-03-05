@@ -1,22 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { createQueryClient } from "@/hooks/reactQuery";
 import { getUser, getUserPermissions } from "@/config/auth-dal";
 import { RootProviders } from "@/components/providers/Provider";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  preload: true,
+  display: "swap",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  style: ["normal", "italic"],
 });
 
 const interTight = Inter_Tight({
   variable: "--font-inter-tight",
   subsets: ["latin"],
+  preload: true,
+  display: "swap",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  style: ["normal", "italic"],
 });
 
 const META_THEME_COLORS = {
@@ -45,7 +50,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const queryClient = new QueryClient();
+  const queryClient = createQueryClient();
 
   await Promise.all([
     queryClient.prefetchQuery({

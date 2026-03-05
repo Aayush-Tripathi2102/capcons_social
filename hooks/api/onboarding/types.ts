@@ -4,11 +4,13 @@ export type TInterest = {
   _id: string;
   name: string;
   slug: string;
-  icon?: string;
+  parent_slug: string;
+  type: string;
 };
 
 export type TInterestResponse = TApiBaseResponse & {
-  data: TInterest[];
+  interests: TInterest[];
+  total: number;
 };
 
 export type TSaveInterestsDTO = {

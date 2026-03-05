@@ -11,20 +11,24 @@ function resolveErrorMessage(error: unknown): string {
   return "An unexpected error occurred.";
 }
 
-export const queryClient = new QueryClient({
-  mutationCache: new MutationCache({
-    onError: (error) => {
-      createNotification({
-        type: "error",
-        title: "Something went wrong",
-        text: resolveErrorMessage(error),
-      });
+export const createQueryClient = () =>
+  new QueryClient({
+    mutationCache: new MutationCache({
+      onError: (error) => {
+        createNotification({
+          type: "error",
+          title: "Something went wrong",
+          text: resolveErrorMessage(error),
+        });
+      },
+    }),
+    defaultOptions: {
+      queries: {
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
+        retry: 1,
+      },
     },
-  }),
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
+  });
+
+export const queryClient = createQueryClient();

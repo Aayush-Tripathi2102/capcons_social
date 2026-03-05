@@ -8,8 +8,6 @@ import type { TApiBaseResponse } from "@/hooks/api/shared/types";
 export type TRegisterDTO = {
   circle_id: string;
   credential: string;
-  firstName?: string;
-  lastName?: string;
   name?: string;
   password: string;
   country_code: string;
@@ -52,6 +50,7 @@ export type TResendOtpDTO = {
 export type TRegisterResponse = TApiBaseResponse & {
   is_new_user: boolean;
   request_id: string;
+  user_id: string;
 };
 
 export type TLoginResponse = TApiBaseResponse & {

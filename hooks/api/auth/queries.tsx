@@ -51,9 +51,8 @@ export const registerFn = async (
   const formData = new FormData();
   formData.append("circle_id", payload.circle_id);
   formData.append("credential", payload.credential);
-  if (payload.firstName) formData.append("firstName", payload.firstName);
-  if (payload.lastName) formData.append("lastName", payload.lastName);
   formData.append("password", payload.password);
+  if (payload.name) formData.append("name", payload.name);
   if (payload.country_code)
     formData.append("country_code", payload.country_code);
 
