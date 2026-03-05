@@ -179,7 +179,7 @@ export const APP_ROUTES = {
   USERNAME: "/register/username",
   GENDER: "/register/gender",
   VERIFY: "/verify",
-  FORGET_PASSWORD: "/forget-password",
+  FORGET_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
 } as const;
 
