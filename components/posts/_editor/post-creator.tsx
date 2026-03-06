@@ -45,8 +45,11 @@ import { type Editor } from "@tiptap/react";
 import { Separator } from "@/components/ui/separator";
 import { PollComponent } from "../_components/PollComponent";
 import { PollOption } from "../_components/type";
-import { useLinkPreview } from "./use-link-preview";
-import { LinkPreviewCard, LinkPreviewSkeleton } from "./link-preview";
+import { useLinkPreview } from "./LinkPreview/useLinkPreview";
+import {
+  LinkPreviewCard,
+  LinkPreviewSkeleton,
+} from "./LinkPreview/LinkPreviewCard";
 
 function CharacterCountRing({
   count,

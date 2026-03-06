@@ -15,6 +15,7 @@ import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
 import { NestedMedia } from "./_components/NestedComponent";
 import { XPostProps } from "./_components/type";
+import { PostLinkPreview } from "./PostLinkPreview";
 
 function VerifiedBadge({ type = "blue" }: { type?: "blue" | "gold" | "gray" }) {
   const color =
@@ -124,6 +125,9 @@ export function XPost({ data }: XPostProps) {
           {content && (
             <p className="text-sm mt-1 whitespace-pre-wrap">{content}</p>
           )}
+
+          {/* Link Preview — only shown if no other rich media */}
+          {!media && content && <PostLinkPreview content={content} />}
 
           {media && (
             <>

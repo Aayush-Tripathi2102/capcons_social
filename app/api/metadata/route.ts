@@ -1,5 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const metascraper = require("metascraper")([
+  require("metascraper-audio")(),
+  require("metascraper-author")(),
+  require("metascraper-date")(),
+  require("metascraper-description")(),
+  require("metascraper-image")(),
+  require("metascraper-logo")(),
+  require("metascraper-logo-favicon")(),
+  require("metascraper-publisher")(),
+  require("metascraper-title")(),
+  require("metascraper-url")(),
+  require("metascraper-video")(),
+  require("metascraper-youtube")(),
+  require("metascraper-spotify")(),
+  require("metascraper-soundcloud")(),
+  require("metascraper-instagram")(),
+  require("metascraper-x")(),
+  require("metascraper-tiktok")(),
+  require("metascraper-telegram")(),
+]);
+
 function isBlockedUrl(url: string): boolean {
   try {
     const { hostname } = new URL(url);
@@ -21,103 +42,11 @@ function isBlockedUrl(url: string): boolean {
   }
 }
 
-const OEMBED_PROVIDERS = [
-  {
-    test: (u: string) => /youtube\.com\/(watch|shorts)|youtu\.be\//.test(u),
-    endpoint: (u: string) =>
-      `https://www.youtube.com/oembed?url=${encodeURIComponent(u)}&format=json`,
-  },
-  {
-    test: (u: string) => /vimeo\.com\/\d+/.test(u),
-    endpoint: (u: string) =>
-      `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(u)}`,
-  },
-  {
-    test: (u: string) => /(twitter\.com|x\.com)\/.+\/status\/\d+/.test(u),
-    endpoint: (u: string) =>
-      `https://publish.twitter.com/oembed?url=${encodeURIComponent(u)}&omit_script=true&hide_thread=true`,
-  },
-  {
-    test: (u: string) =>
-      /open\.spotify\.com\/(track|album|playlist|episode|show|artist)/.test(u),
-    endpoint: (u: string) =>
-      `https://open.spotify.com/oembed?url=${encodeURIComponent(u)}`,
-  },
-  {
-    test: (u: string) => /soundcloud\.com\//.test(u),
-    endpoint: (u: string) =>
-      `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(u)}`,
-  },
-  {
-    test: (u: string) => /tiktok\.com\/@.+\/video\//.test(u),
-    endpoint: (u: string) =>
-      `https://www.tiktok.com/oembed?url=${encodeURIComponent(u)}`,
-  },
-  {
-    test: (u: string) => /dailymotion\.com\/video\//.test(u),
-    endpoint: (u: string) =>
-      `https://www.dailymotion.com/services/oembed?url=${encodeURIComponent(u)}&format=json`,
-  },
-  {
-    test: (u: string) => /reddit\.com\/r\/.+\/comments\//.test(u),
-    endpoint: (u: string) =>
-      `https://www.reddit.com/oembed?url=${encodeURIComponent(u)}`,
-  },
-  {
-    test: (u: string) => /codepen\.io\/.+\/pen\//.test(u),
-    endpoint: (u: string) =>
-      `https://codepen.io/api/oembed?url=${encodeURIComponent(u)}&format=json`,
-  },
-];
-
-function resolveUrl(raw: string | undefined, base: string): string | undefined {
-  if (!raw) return undefined;
-  if (/^https?:\/\//.test(raw)) return raw;
-  try {
-    return new URL(raw, base).href;
-  } catch {
-    return raw;
-  }
-}
-
-function extractYouTubeId(url: string): string | null {
-  for (const re of [
-    /[?&]v=([a-zA-Z0-9_-]{11})/,
-    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
-    /\/shorts\/([a-zA-Z0-9_-]{11})/,
-    /\/embed\/([a-zA-Z0-9_-]{11})/,
-  ]) {
-    const m = url.match(re);
-    if (m?.[1]) return m[1];
-  }
-  return null;
-}
-
 function googleFavicon(domain: string) {
   return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 }
 
-async function fetchJson<T>(url: string, timeoutMs = 5000): Promise<T | null> {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      signal: ctrl.signal,
-      headers: { Accept: "application/json" },
-    });
-    clearTimeout(t);
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    clearTimeout(t);
-    return null;
-  }
-}
-
-async function fetchHtml(
-  url: string,
-  timeoutMs = 7000,
-): Promise<string | null> {
+async function safeFetch(url: string, timeoutMs: number = 8000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -125,317 +54,28 @@ async function fetchHtml(
       signal: ctrl.signal,
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
         Accept:
           "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Cache-Control": "no-cache",
-        "Sec-Fetch-Dest": "document",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Site": "none",
-        "Upgrade-Insecure-Requests": "1",
+        "Accept-Language": "en-US,en;q=0.5",
       },
-      redirect: "follow",
     });
     clearTimeout(t);
-    const ct = res.headers.get("content-type") ?? "";
-    if (!ct.includes("text/html")) return null;
-
-    const reader = res.body?.getReader();
-    if (!reader) return null;
-    let html = "";
-    let bytes = 0;
-    while (bytes < 200_000) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      html += new TextDecoder().decode(value);
-      bytes += value.byteLength;
-      if (html.includes("</head>")) {
-        reader.cancel();
-        break;
-      }
-    }
-    return html;
+    return res;
   } catch {
     clearTimeout(t);
     return null;
   }
 }
 
-function parseHtml(html: string, pageUrl: string) {
-  const metaMap = new Map<string, string>();
-  const metaRe = /<meta\s([^>]+?)\/?>/gi;
-  let tm: RegExpExecArray | null;
-  while ((tm = metaRe.exec(html)) !== null) {
-    const attrs = tm[1];
-    const keyM = attrs.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i);
-    const valM = attrs.match(/content\s*=\s*["']([^"']*?)["']/i);
-    if (keyM?.[1] && valM !== null) {
-      const k = keyM[1].toLowerCase().trim();
-      if (!metaMap.has(k) && valM[1] !== undefined)
-        metaMap.set(k, valM[1].trim());
-    }
-  }
-  const getMeta = (key: string): string | undefined =>
-    metaMap.get(key.toLowerCase()) ?? undefined;
-
-  const linkMap = new Map<string, string>();
-  const linkRe = /<link\s([^>]+?)\/?>/gi;
-  let lm: RegExpExecArray | null;
-  while ((lm = linkRe.exec(html)) !== null) {
-    const attrs = lm[1];
-    const relM = attrs.match(/rel\s*=\s*["']([^"']+)["']/i);
-    const hrefM = attrs.match(/href\s*=\s*["']([^"']+)["']/i);
-    if (relM?.[1] && hrefM?.[1]) {
-      const rel = relM[1].toLowerCase().trim();
-      if (!linkMap.has(rel)) linkMap.set(rel, hrefM[1].trim());
-    }
-  }
-  const getLinkHref = (rel: string): string | undefined => {
-    const v = linkMap.get(rel.toLowerCase());
-    return v ? resolveUrl(v, pageUrl) : undefined;
-  };
-
-  const rawTitle =
-    getMeta("og:title") ??
-    getMeta("twitter:title") ??
-    html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1]?.trim();
-  const isBot = !!(
-    rawTitle?.toLowerCase().includes("just a moment") ||
-    rawTitle?.toLowerCase().includes("please wait") ||
-    rawTitle?.toLowerCase().includes("attention required") ||
-    html.includes("cf-browser-verification") ||
-    html.includes("challenge-form") ||
-    html.includes("_cf_chl")
-  );
-
-  const oEmbedHref = (() => {
-    for (const re of [
-      /<link[^>]+type=["']application\/json\+oembed["'][^>]+href=["']([^"'<]+)["']/i,
-      /<link[^>]+href=["']([^"'<]+)["'][^>]+type=["']application\/json\+oembed["']/i,
-    ]) {
-      const m = html.match(re);
-      if (m?.[1]) return m[1];
-    }
-    return undefined;
-  })();
-
-  const image = resolveUrl(
-    getMeta("og:image") ??
-      getMeta("og:image:url") ??
-      getMeta("twitter:image") ??
-      getMeta("twitter:image:src"),
-    pageUrl,
-  );
-  const videoUrl = resolveUrl(
-    getMeta("og:video") ??
-      getMeta("og:video:url") ??
-      getMeta("og:video:secure_url"),
-    pageUrl,
-  );
-  const ogType = getMeta("og:type") ?? "website";
-  const twitterCard = getMeta("twitter:card") ?? "summary";
-
-  type CK = "large_image" | "summary" | "article" | "video" | "music" | "app";
-  let cardKind: CK = "summary";
-  if (twitterCard === "summary_large_image" || twitterCard === "player")
-    cardKind = "large_image";
-  if (twitterCard === "app") cardKind = "app";
-  if (videoUrl || ogType.startsWith("video")) cardKind = "video";
-  if (ogType.startsWith("music")) cardKind = "music";
-  if (ogType === "article" && cardKind === "summary") cardKind = "article";
-
-  const { hostname, origin } = new URL(pageUrl);
-  const favicon =
-    getLinkHref("apple-touch-icon") ??
-    getLinkHref("shortcut icon") ??
-    getLinkHref("icon") ??
-    `${origin}/favicon.ico`;
-
-  const labels: { label: string; value: string }[] = [];
-  for (let i = 1; i <= 4; i++) {
-    const l = getMeta(`twitter:label${i}`),
-      v = getMeta(`twitter:data${i}`);
-    if (l && v) labels.push({ label: l, value: v });
-  }
-
-  return {
-    isBot,
-    oEmbedHref,
-    meta: {
-      url: getMeta("og:url") ?? pageUrl,
-      title: isBot ? undefined : rawTitle,
-      description:
-        getMeta("og:description") ??
-        getMeta("twitter:description") ??
-        getMeta("description"),
-      image: isBot ? undefined : image,
-      imageAlt: getMeta("og:image:alt") ?? getMeta("twitter:image:alt"),
-      siteName: getMeta("og:site_name"),
-      favicon,
-      appleTouchIcon: getLinkHref("apple-touch-icon"),
-      twitterSite: getMeta("twitter:site"),
-      twitterCreator: getMeta("twitter:creator"),
-      cardKind,
-      twitterCard,
-      ogType,
-      videoUrl: isBot ? undefined : videoUrl,
-      themeColor: getMeta("theme-color") ?? getMeta("msapplication-TileColor"),
-      labels,
-      article:
-        ogType === "article"
-          ? {
-              author:
-                getMeta("article:author") ??
-                getMeta("author") ??
-                getMeta("twitter:creator"),
-              publishedTime: getMeta("article:published_time"),
-              section: getMeta("article:section"),
-              tag: getMeta("article:tag"),
-            }
-          : undefined,
-      music: ogType.startsWith("music")
-        ? {
-            musician: getMeta("music:musician"),
-            album: getMeta("music:album"),
-            duration: getMeta("music:duration"),
-          }
-        : undefined,
-      video:
-        ogType.startsWith("video") || !!videoUrl
-          ? {
-              director: getMeta("video:director"),
-              duration: getMeta("video:duration"),
-              videoUrl,
-            }
-          : undefined,
-      app:
-        twitterCard === "app"
-          ? {
-              appStoreUrl: getMeta("twitter:app:url:iphone"),
-              playStoreUrl: getMeta("twitter:app:url:googleplay"),
-              appName:
-                getMeta("twitter:app:name:iphone") ??
-                getMeta("twitter:app:name:googleplay"),
-            }
-          : undefined,
-    },
-  };
-}
-
-interface OEmbed {
-  type?: string;
-  title?: string;
-  author_name?: string;
-  author_url?: string;
-  provider_name?: string;
-  provider_url?: string;
-  thumbnail_url?: string;
-  html?: string;
-  width?: number;
-  height?: number;
-  url?: string;
-}
-
-function oEmbedToMeta(o: OEmbed, originalUrl: string) {
-  const isYT = /youtube|youtu\.be/i.test(originalUrl);
-  const isTW = /(twitter\.com|x\.com)\/.+\/status\//.test(originalUrl);
-  const ytId = isYT ? extractYouTubeId(originalUrl) : null;
-
-  let tweetText: string | undefined;
-  if (isTW && o.html) {
-    const m =
-      o.html.match(/<p[^>]*lang=[^>]*>([\s\S]*?)<\/p>/i) ??
-      o.html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-    if (m?.[1])
-      tweetText = m[1]
-        .replace(/<a[^>]*>.*?<\/a>/gi, "")
-        .replace(/<[^>]+>/g, "")
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&#39;/g, "'")
-        .replace(/&quot;/g, '"')
-        .trim();
-  }
-
-  const image = ytId
-    ? `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`
-    : o.thumbnail_url;
-
-  const type = o.type ?? "rich";
-  let cardKind: "large_image" | "summary" | "video" | "music" = "summary";
-  if (type === "video") cardKind = "video";
-  if (type === "photo") cardKind = "large_image";
-  const providerLower = o.provider_name?.toLowerCase() ?? "";
-  if (
-    providerLower.includes("spotify") ||
-    providerLower.includes("soundcloud") ||
-    providerLower.includes("music")
-  ) {
-    cardKind = "music";
-  }
-
-  const providerDomain = (() => {
-    try {
-      return new URL(o.provider_url ?? originalUrl).hostname;
-    } catch {
-      return "";
-    }
-  })();
-
-  return {
-    url: originalUrl,
-    title: isTW
-      ? o.author_name
-        ? `@${o.author_name}`
-        : (o.title ?? "")
-      : (o.title ?? ""),
-    description: isTW
-      ? tweetText
-      : o.author_name
-        ? `By ${o.author_name}`
-        : undefined,
-    image,
-    imageAlt: o.title,
-    siteName: o.provider_name ?? (isTW ? "X (Twitter)" : undefined),
-    favicon: providerDomain ? googleFavicon(providerDomain) : undefined,
-    appleTouchIcon: undefined,
-    twitterSite: undefined,
-    twitterCreator: o.author_url
-      ? `@${o.author_url.split("/").pop()}`
-      : undefined,
-    cardKind,
-    twitterCard: type === "video" ? "summary_large_image" : "summary",
-    ogType: type === "video" ? "video.other" : "website",
-    themeColor: undefined,
-    labels: [] as { label: string; value: string }[],
-    embedHtml: o.html,
-    authorName: o.author_name,
-    authorUrl: o.author_url,
-    providerName: o.provider_name,
-    youtubeId: ytId ?? undefined,
-    article: undefined,
-    music:
-      cardKind === "music"
-        ? { musician: o.author_name, album: undefined, duration: undefined }
-        : undefined,
-    video:
-      cardKind === "video"
-        ? { director: undefined, duration: undefined, videoUrl: undefined }
-        : undefined,
-    app: undefined,
-    videoUrl: undefined,
-    imageWidth: undefined,
-    imageHeight: undefined,
-    _blocked: false,
-  };
-}
-
 export async function GET(req: NextRequest) {
-  const rawUrl = new URL(req.url).searchParams.get("url");
+  setupCors(req);
+
+  let rawUrl = new URL(req.url).searchParams.get("url");
   if (!rawUrl)
     return NextResponse.json({ error: "Missing url" }, { status: 400 });
+
+  if (!rawUrl.startsWith("http")) rawUrl = `https://${rawUrl}`;
 
   let parsedUrl: URL;
   try {
@@ -448,61 +88,297 @@ export async function GET(req: NextRequest) {
   if (isBlockedUrl(rawUrl))
     return NextResponse.json({ error: "Blocked" }, { status: 403 });
 
-  const { hostname } = parsedUrl;
+  const { hostname, origin, pathname } = parsedUrl;
   const cache = "public, max-age=3600, s-maxage=3600";
   const shortCache = "public, max-age=300, s-maxage=300";
 
-  const provider = OEMBED_PROVIDERS.find((p) => p.test(rawUrl));
-  if (provider) {
-    const oembed = await fetchJson<OEmbed>(provider.endpoint(rawUrl));
-    if (oembed?.title || oembed?.author_name) {
-      return NextResponse.json(oEmbedToMeta(oembed, rawUrl), {
-        headers: { "Cache-Control": cache },
-      });
+  // Dedicated Handler for Twitter / X
+  if (
+    hostname === "twitter.com" ||
+    hostname === "x.com" ||
+    hostname === "www.twitter.com" ||
+    hostname === "www.x.com"
+  ) {
+    // Attempt to extract the username and tweet ID: /username/status/123456789
+    const match = pathname.match(/\/(.+)\/status\/(\d+)/);
+    if (match) {
+      const username = match[1];
+      const tweetId = match[2];
+      try {
+        const vxRes = await fetch(
+          `https://api.fxtwitter.com/${username}/status/${tweetId}`,
+        );
+        if (vxRes.ok) {
+          const vxData = await vxRes.json();
+          if (vxData.code === 200 && vxData.tweet) {
+            const tweet = vxData.tweet;
+            return NextResponse.json(
+              {
+                url: rawUrl,
+                title: tweet.author?.name
+                  ? `${tweet.author.name} (@${tweet.author.screen_name})`
+                  : "X (formerly Twitter)",
+                description: tweet.text,
+                image:
+                  tweet.media?.photos?.[0]?.url ||
+                  tweet.media?.video?.thumbnail_url ||
+                  null,
+                siteName: "X",
+                favicon: googleFavicon("x.com"),
+                authorName: tweet.author?.name,
+                date: tweet.created_at,
+                cardKind: "twitter",
+                _blocked: false,
+              },
+              { headers: { "Cache-Control": cache } },
+            );
+          }
+        }
+      } catch (err) {
+        console.error("Vxtwitter fetch failed", err);
+      }
     }
   }
 
-  const html = await fetchHtml(rawUrl);
+  // Dedicated Handler for YouTube via oEmbed
+  if (hostname.includes("youtube.com") || hostname.includes("youtu.be")) {
+    try {
+      const oembedRes = await fetch(
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(rawUrl)}&format=json`,
+      );
+      if (oembedRes.ok) {
+        const oembedData = await oembedRes.json();
+        return NextResponse.json(
+          {
+            url: rawUrl,
+            title: oembedData.title,
+            description: null, // oEmbed doesn't return description, but we have title and image
+            image:
+              oembedData.thumbnail_url?.replace("hqdefault", "maxresdefault") ||
+              oembedData.thumbnail_url,
+            siteName: "YouTube",
+            favicon: googleFavicon("youtube.com"),
+            authorName: oembedData.author_name,
+            cardKind: "youtube",
+            _blocked: false,
+          },
+          { headers: { "Cache-Control": cache } },
+        );
+      }
+    } catch (err) {
+      console.error("YouTube oEmbed fetch failed", err);
+    }
+  }
 
-  if (!html) {
+  // Handle redirects and resolve the final URL before fetching full content
+  let res = await safeFetch(rawUrl);
+
+  // If redirected, follow the chain to get the final metadata
+  if (res && res.redirected) {
+    rawUrl = res.url;
+    parsedUrl = new URL(rawUrl);
+  }
+
+  if (!res) {
     return NextResponse.json(
       {
         url: rawUrl,
-        title: hostname,
-        siteName: hostname,
+        title: hostname.replace(/^www\./, ""),
+        siteName: hostname.replace(/^www\./, ""),
         favicon: googleFavicon(hostname),
         cardKind: "summary",
-        twitterCard: "summary",
-        ogType: "website",
-        labels: [],
-        _blocked: false,
+        _blocked: true,
       },
       { headers: { "Cache-Control": shortCache } },
     );
   }
 
-  const { isBot, oEmbedHref, meta } = parseHtml(html, rawUrl);
-
-  if (isBot || !meta.title) {
-    if (oEmbedHref) {
-      const oembed = await fetchJson<OEmbed>(oEmbedHref);
-      if (oembed?.title || oembed?.author_name) {
-        return NextResponse.json(oEmbedToMeta(oembed, rawUrl), {
-          headers: { "Cache-Control": cache },
-        });
-      }
-    }
-
+  const contentType = res.headers.get("content-type") || "";
+  if (contentType.startsWith("image/")) {
+    return NextResponse.json(
+      {
+        cardKind: "direct_media",
+        mediaType: "image",
+        url: rawUrl,
+        image: rawUrl,
+      },
+      { headers: { "Cache-Control": cache } },
+    );
+  }
+  if (contentType.startsWith("video/")) {
+    return NextResponse.json(
+      {
+        cardKind: "direct_media",
+        mediaType: "video",
+        url: rawUrl,
+        videoUrl: rawUrl,
+      },
+      { headers: { "Cache-Control": cache } },
+    );
+  }
+  if (contentType.startsWith("audio/")) {
+    return NextResponse.json(
+      {
+        cardKind: "direct_media",
+        mediaType: "audio",
+        url: rawUrl,
+        audioUrl: rawUrl,
+      },
+      { headers: { "Cache-Control": cache } },
+    );
+  }
+  if (contentType === "application/pdf") {
     return NextResponse.json(
       {
         url: rawUrl,
-        title: null,
+        title: pathname.split("/").pop() || "PDF Document",
+        description: "PDF Document",
+        siteName: hostname.replace(/^www\./, ""),
+        favicon: googleFavicon(hostname),
+        cardKind: "article",
+        _blocked: false,
+      },
+      { headers: { "Cache-Control": cache } },
+    );
+  }
+  if (
+    contentType.includes("application/msword") ||
+    contentType.includes("application/vnd.openxmlformats-officedocument")
+  ) {
+    return NextResponse.json(
+      {
+        url: rawUrl,
+        title: pathname.split("/").pop() || "Document",
+        description: "Office Document",
+        siteName: hostname.replace(/^www\./, ""),
+        favicon: googleFavicon(hostname),
+        cardKind: "article",
+        _blocked: false,
+      },
+      { headers: { "Cache-Control": cache } },
+    );
+  }
+
+  let html = "";
+  try {
+    html = await res.text();
+  } catch (err) {
+    console.error("Failed to read html text:", err);
+    return NextResponse.json(
+      {
+        url: rawUrl,
+        title: hostname.replace(/^www\./, ""),
         siteName: hostname.replace(/^www\./, ""),
         favicon: googleFavicon(hostname),
         cardKind: "summary",
-        twitterCard: "summary",
-        ogType: "website",
-        labels: [],
+        _blocked: true,
+      },
+      { headers: { "Cache-Control": shortCache } },
+    );
+  }
+
+  let metadata: any = {};
+  try {
+    metadata = await metascraper({ html, url: res.url || rawUrl });
+  } catch (err) {
+    console.error("Metascraper parsing failed:", err);
+  }
+
+  // Domains where metascraper often finds incidental media (hero video, podcast audio etc.)
+  // and should never be elevated to "video" or "music" card.
+  const alwaysArticle = [
+    // Encyclopedia / reference
+    "wikipedia.org",
+    "wikimedia.org",
+    "wikidata.org",
+    "developer.mozilla.org",
+    "developer.chrome.com",
+    // Productivity / workspace
+    "notion.so",
+    "notion.site",
+    "linkedin.com",
+    "figma.com",
+    "miro.com",
+    "trello.com",
+    // Dev / code
+    "stackoverflow.com",
+    "stackexchange.com",
+    "npmjs.com",
+    "medium.com",
+    // Blocked / news that embed videos
+    "producthunt.com",
+    "nytimes.com",
+    "wsj.com",
+    "reuters.com",
+    "theguardian.com",
+    "washingtonpost.com",
+    "forbes.com",
+    "businessinsider.com",
+    "nbcnews.com",
+    "cnn.com",
+    // Shopping / review
+    "etsy.com",
+    "yelp.com",
+    "tripadvisor.com",
+    // Social (avoid misclassifying as video due to OG video tags)
+    "bsky.app",
+    "threads.net",
+    // Research
+    "paperswithcode.com",
+    // Learning
+    "udemy.com",
+    "coursera.org",
+    "edx.org",
+    // Music that shouldn't turn into video
+    "music.apple.com",
+  ];
+  const isAlwaysArticle = alwaysArticle.some((d) => hostname.includes(d));
+
+  let cardKind = "summary";
+  if (hostname.includes("youtube.com") || hostname.includes("youtu.be"))
+    cardKind = "youtube";
+  else if (hostname.includes("twitter.com") || hostname.includes("x.com"))
+    cardKind = "twitter";
+  else if (
+    hostname.includes("spotify.com") ||
+    hostname.includes("soundcloud.com")
+  )
+    cardKind = "music";
+  else if (hostname.includes("peerlist.io")) cardKind = "peerlist";
+  else if (hostname.includes("discord.com") || hostname.includes("discord.gg"))
+    cardKind = "discord";
+  else if (hostname.includes("slack.com")) cardKind = "slack";
+  else if (hostname.includes("instagram.com")) cardKind = "instagram";
+  else if (hostname.includes("tiktok.com")) cardKind = "video";
+  else if (
+    hostname.includes("apps.apple.com") ||
+    hostname.includes("play.google.com")
+  )
+    cardKind = "app";
+  // Only elevate to video/music if we're not on a domain that never produces those
+  else if (!isAlwaysArticle && metadata.video) cardKind = "video";
+  else if (!isAlwaysArticle && metadata.audio) cardKind = "music";
+  // Article: needs title + (image OR description)
+  else if (metadata.title && (metadata.image || metadata.description)) {
+    cardKind = "article";
+  }
+
+  const isBot = !!(
+    metadata.title?.toLowerCase().includes("just a moment") ||
+    metadata.title?.toLowerCase().includes("cloudflare") ||
+    metadata.title?.toLowerCase().includes("please wait") ||
+    metadata.title?.toLowerCase().includes("attention required") ||
+    metadata.title?.toLowerCase().includes("captcha")
+  );
+
+  if (isBot && !metadata.image) {
+    return NextResponse.json(
+      {
+        url: rawUrl,
+        title: hostname.replace(/^www\./, ""),
+        siteName: hostname.replace(/^www\./, ""),
+        favicon: googleFavicon(hostname),
+        cardKind,
         _blocked: true,
       },
       { headers: { "Cache-Control": shortCache } },
@@ -510,7 +386,22 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { ...meta, _blocked: false },
+    {
+      url: metadata.url || rawUrl,
+      title: metadata.title,
+      description: metadata.description,
+      image: metadata.image,
+      siteName: metadata.publisher || hostname.replace(/^www\./, ""),
+      favicon: metadata.logo || googleFavicon(hostname),
+      authorName: metadata.author,
+      date: metadata.date,
+      videoUrl: metadata.video,
+      audioUrl: metadata.audio,
+      cardKind,
+      _blocked: false,
+    },
     { headers: { "Cache-Control": cache } },
   );
 }
+
+function setupCors(req: NextRequest) {}

@@ -56,6 +56,7 @@ import type {
   ReplySortOrder,
   XPostDetailProps,
 } from "./_components/type";
+import { PostLinkPreview } from "./PostLinkPreview";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared verified badge
@@ -1196,6 +1197,9 @@ function FocalPost({ post }: { post: XPostProps["data"] }) {
           {content}
         </p>
       )}
+
+      {/* Link Preview — only when no rich media attached */}
+      {!media && content && <PostLinkPreview content={content} />}
 
       {/* Media */}
       {media &&
