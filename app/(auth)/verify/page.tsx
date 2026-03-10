@@ -64,11 +64,11 @@ export default function VerifyOtpPage() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-6 px-6 py-8">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 items-center">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Enter Verification Code
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-center text-muted-foreground">
           We&apos;ve sent a 6-digit code to your email or phone. Enter it below
           to continue.
         </p>

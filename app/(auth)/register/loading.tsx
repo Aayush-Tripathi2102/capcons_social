@@ -3,15 +3,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function SignUpPageSkeleton() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6 px-6 py-8">
-      <div>
+      <div className="flex justify-center">
         <Skeleton className="h-8 w-32" />
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 items-center">
         <Skeleton className="h-5 w-36" />
         <Skeleton className="h-4 w-64" />
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 w-full">
         <Skeleton className="h-11 w-full rounded-lg" />
         <div className="relative">
           <Skeleton className="h-11 w-full rounded-lg" />
@@ -34,7 +34,7 @@ export default function SignUpPageSkeleton() {
         <Skeleton className="h-11 w-full rounded-lg" />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 items-center">
         <Skeleton className="h-4 w-52" />
       </div>
     </div>

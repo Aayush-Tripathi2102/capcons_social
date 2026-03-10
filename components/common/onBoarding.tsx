@@ -405,7 +405,7 @@ export const OnboardingChecklist = ({
             whileTap={{ scale: 0.99 }}
             className={cn(
               "relative w-full overflow-hidden rounded-[0.625rem] py-2 px-4",
-              "text-[0.8125rem] font-medium tracking-[.01em] text-wite",
+              "text-[0.8125rem] font-medium tracking-[.01em] text-white",
               "bg-primary cursor-pointer",
               "transition-shadow duration-200",
             )}
@@ -427,7 +427,7 @@ export const OnboardingChecklist = ({
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    You're all set 🎉
+                    You&apos;re all set 🎉
                   </motion.span>
                 ) : (
                   <motion.span

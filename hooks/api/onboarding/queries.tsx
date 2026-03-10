@@ -1,6 +1,5 @@
 import {
   useMutation,
-  useQueryClient,
   useSuspenseQuery,
   UseSuspenseQueryOptions,
 } from "@tanstack/react-query";
@@ -29,6 +28,9 @@ export const onboardingQueryKeys = {
 export const fetchInterests = async (
   length: number = 64,
 ): Promise<TInterestResponse> => {
+  if (typeof window === "undefined") {
+    return { interests: [], total: 0, status: "success", message: "SSR" };
+  }
   const { data } = await apiRequest.get<TInterestResponse>(
     `${API_ENDPOINTS.utils.interests}?length=${length}`,
   );

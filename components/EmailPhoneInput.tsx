@@ -257,7 +257,7 @@ export function SmartContactInput({
     mode === "email" ? "you@example.com" : `+${country.dialCode} 000 000 0000`;
 
   return (
-    <InputGroup>
+    <InputGroup className="overflow-hidden!">
       {/* ── Phone mode: country selector addon ── */}
       {mode === "phone" && (
         <InputGroupAddon align="inline-start">

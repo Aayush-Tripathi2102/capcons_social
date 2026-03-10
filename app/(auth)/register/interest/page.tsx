@@ -78,8 +78,8 @@ function InterestSelectionForm() {
 
           return (
             <Field data-invalid={isInvalid} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
+              <div className="flex items-center w-full justify-center">
+                <p className="text-xs text-center text-muted-foreground mr-1">
                   Select at least{" "}
                   <span className="font-medium text-foreground">
                     {MIN_INTERESTS}
@@ -134,31 +134,16 @@ function InterestSelectionForm() {
   );
 }
 
-function InterestsSkeleton() {
+function InterestSkeletonWhenFetching(){
   return (
-    <div className="grid grid-cols-1 max-w-sm w-full gap-6">
-      <Skeleton className="h-6 w-28 rounded-md" />
-
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-44" />
-        <Skeleton className="h-3 w-64" />
-      </div>
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-3 w-32" />
-          <Skeleton className="h-3 w-10" />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <Skeleton
-              key={i}
-              className="h-8 rounded-full"
-              style={{ width: `${70 + (i % 5) * 18}px` }}
-            />
-          ))}
-        </div>
-      </div>
-      <Skeleton className="h-10 w-full rounded-md" />
+    <div className="flex flex-wrap justify-center gap-2">
+      {Array.from({ length: 18 }).map((_, i) => (
+        <Skeleton
+          key={i}
+          className="h-8 rounded-full"
+          style={{ width: `${70 + (i % 5) * 18}px` }}
+        />
+      ))}
     </div>
   );
 }
@@ -166,9 +151,11 @@ function InterestsSkeleton() {
 export default function InterestSelectionPage() {
   return (
     <div className="grid grid-cols-1 max-w-lg w-full gap-6 px-6 py-8">
+      <div className="flex flex-col items-center">
       <StorytaleLogo />
+      </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col items-center text-center gap-1">
         <h1 className="text-base font-medium leading-tight text-foreground">
           What are you into?
         </h1>
@@ -177,7 +164,7 @@ export default function InterestSelectionPage() {
         </p>
       </div>
 
-      <Suspense fallback={<InterestsSkeleton />}>
+      <Suspense fallback={<InterestSkeletonWhenFetching />}>
         <InterestSelectionForm />
       </Suspense>
     </div>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
+import { FaCarrot } from "react-icons/fa6";
 
 export interface InterestChipProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -85,8 +86,8 @@ export const InterestChip = React.forwardRef<
           "border-input bg-background text-muted-foreground",
           "hover:border-foreground/30 hover:text-foreground hover:bg-accent",
           // Selected state (via data-selected)
-          "data-selected:border-primary data-selected:bg-primary data-selected:text-white",
-          "data-selected:hover:bg-primary/90",
+          "data-selected:border-primary data-selected:bg-primary data-selected:text-white!",
+          "data-selected:hover:bg-primary/80",
           // Invalid state
           "data-invalid:border-destructive data-invalid:text-destructive",
           // Disabled
@@ -158,7 +159,7 @@ export function InterestChipGroup({
     <div
       role="group"
       aria-label="Interest selection"
-      className={cn("flex flex-wrap justify-between gap-2", className)}
+      className={cn("flex flex-wrap justify-center gap-2", className)}
     >
       {interests.map((interest) => (
         <InterestChip
@@ -173,6 +174,7 @@ export function InterestChipGroup({
               max !== undefined &&
               selectedSet.size >= max)
           }
+          icon={<FaCarrot/>}
           aria-invalid={ariaInvalid}
         />
       ))}

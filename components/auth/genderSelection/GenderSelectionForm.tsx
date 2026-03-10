@@ -119,7 +119,7 @@ export default function GenderSelect() {
 
   return (
     <div className="flex min-h-svh flex-col items-start justify-center  px-16 py-12">
-      <div className="mb-8 flex flex-col gap-1">
+      <div className="mb-8 flex flex-col gap-1 items-center text-center w-full">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Select your Gender
         </h1>
@@ -164,11 +164,11 @@ export default function GenderSelect() {
                           : "border-border",
                       )}
                     >
-                      <CardPanel className="flex flex-col gap-3 p-4">
+                      <CardPanel className="flex flex-col items-center gap-3 p-4">
                         <div className="h-12 w-12 overflow-hidden rounded-full">
                           {opt.avatar}
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex flex-col items-center text-center gap-1">
                           <span className="text-sm font-semibold text-foreground">
                             {opt.label}
                           </span>

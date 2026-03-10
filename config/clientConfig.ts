@@ -23,9 +23,10 @@ export const apiRequest = axios.create({
 
 apiRequest.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const circleId = localStorage.getItem(
-      LocalStorageKey.CURRENT_ACTIVE_CIRCLE,
-    );
+    const circleId =
+      typeof window !== "undefined"
+        ? localStorage.getItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE)
+        : null;
     if (circleId) {
       config.headers["x-circle-id"] = circleId;
     }
@@ -64,9 +65,9 @@ apiRequest.interceptors.response.use(
 
         return apiRequest(originalRequest);
       } catch (refreshError) {
-        localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE);
-        localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID);
         if (typeof window !== "undefined") {
+          localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE);
+          localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID);
           window.location.href = APP_ROUTES.LOGIN;
         }
         return Promise.reject(refreshError);

@@ -171,6 +171,7 @@ export const AUTH_MESSAGES = {
 
 export const APP_ROUTES = {
   LOGIN: "/login",
+  Start: "/start",
   SIGNUP: "/register",
   MARKETING: "/",
   HOME: "/social",
@@ -197,6 +198,7 @@ export const PUBLIC_ROUTES = [
 export const AUTH_ROUTES = [
   APP_ROUTES.LOGIN,
   APP_ROUTES.SIGNUP,
+  APP_ROUTES.Start,
   APP_ROUTES.VERIFY,
   APP_ROUTES.FORGET_PASSWORD,
   APP_ROUTES.RESET_PASSWORD,

@@ -13,7 +13,7 @@ export default function MarketingPage() {
         engage, and grow without limits.
       </p>
       <div className="flex gap-4">
-        <Link href="/register">
+        <Link href="/start">
           <Button size="lg">Get Started</Button>
         </Link>
         <Link href="/login">
