@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useTransition } from "react";
@@ -141,9 +142,9 @@ export default function SignUpPage() {
   });
 
   return (
-    <div className="grid grid-cols-1 max-w-sm w-full  gap-6 px-6 py-8">
+    <div className="grid grid-cols-1 max-w-sm w-full justify-items-center  gap-6 px-6 py-8">
       <StorytaleLogo />
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 items-center">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Join Capcons
         </h1>

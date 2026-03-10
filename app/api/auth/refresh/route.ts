@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { API_URL, COOKIE_NAMES } from "@/config/constants";
 import { handleAuthResponse } from "@/config/auth-utils";

@@ -66,7 +66,7 @@ export default async function RootLayout({
   const dehydratedState = dehydrate(queryClient);
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} ${interTight.variable} antialiased`}>
         <RootProviders>
           <HydrationBoundary state={dehydratedState}>

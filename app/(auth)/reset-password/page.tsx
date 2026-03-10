@@ -53,11 +53,11 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-6 px-6 py-8">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 items-center">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Reset Password
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground text-center">
           Choose a strong new password for your account.
         </p>
       </div>
@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-3 w-full"
         noValidate
       >
         {/* New Password */}
@@ -208,7 +208,7 @@ export default function ResetPasswordPage() {
         </form.Subscribe>
       </form>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 w-full items-center">
         <p className="text-sm text-muted-foreground">
           Remembered your password?{" "}
           <Link

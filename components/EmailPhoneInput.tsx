@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -275,7 +276,7 @@ export function SmartContactInput({
               <FlagImage
                 iso2={country.iso2}
                 size={18}
-                className="rounded-[2px]"
+                className="rounded-[2px] pl-1"
               />
               <span className="tabular-nums text-xs text-muted-foreground">
                 +{country.dialCode}
@@ -297,7 +298,7 @@ export function SmartContactInput({
 
       {/* ── Email mode: @ icon addon ── */}
       {mode === "email" && (
-        <InputGroupAddon align="inline-start" className=" pl-1">
+        <InputGroupAddon align="inline-start" className=" pl-2">
           <InputGroupText className=" size-5 pl-0.5">
             <AtSign className="size-4" aria-hidden />
           </InputGroupText>

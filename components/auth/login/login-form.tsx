@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useTransition } from "react";
@@ -49,6 +50,7 @@ export function LoginForm() {
       rememberMe: true,
     } as LoginValues,
     validators: {
+      onChange: loginSchema,
       onSubmit: loginSchema,
     },
     onSubmit: ({ value }) => {
@@ -104,10 +106,10 @@ export function LoginForm() {
   });
 
   return (
-    <div className="grid grid-cols-1 max-w-sm w-full  gap-6 px-6 py-8">
+    <div className="grid grid-cols-1 max-w-sm w-full justify-items-center  gap-6 px-6 py-8">
       <StorytaleLogo />
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col items-center gap-1">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Login to Capcons
         </h1>
@@ -122,38 +124,39 @@ export function LoginForm() {
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-3 w-full"
         noValidate
       >
         <form.Field name="emailOrUsername">
-          {(field) => (
-            <Field disabled={isPending || isLoginPending}>
-              <SmartContactInput
-                id={field.name}
-                name={field.name}
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(value) => field.handleChange(value)}
-                placeholder="Email or username"
-                autoComplete="username"
-                className="bg-white"
-                aria-invalid={
-                  field.state.meta.isTouched &&
-                  field.state.meta.errors.length > 0
-                }
-                size="lg"
-                disabled={isPending || isLoginPending}
-              />
-              {field.state.meta.isTouched &&
-                field.state.meta.errors.length > 0 && (
-                  <FieldError>
-                    {typeof field.state.meta.errors[0]?.message === "string"
-                      ? field.state.meta.errors[0]?.message
-                      : "Login credential is required"}
-                  </FieldError>
-                )}
-            </Field>
-          )}
+          {(field) => {
+             const isInvalid =
+               (field.state.meta.isTouched || form.state.isSubmitted) &&
+               field.state.meta.errors.length > 0;
+            return (
+              <Field disabled={isPending || isLoginPending}>
+                <SmartContactInput
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(value) => field.handleChange(value)}
+                  placeholder="Email or username"
+                  autoComplete="username"
+                  className="bg-white"
+                  aria-invalid={isInvalid ? "true" : undefined}
+                  size="lg"
+                  disabled={isPending || isLoginPending}
+                />
+                {field.state.meta.isTouched &&
+                  field.state.meta.errors.length > 0 && (
+                    <FieldError>
+                      {typeof field.state.meta.errors[0]?.message === "string"
+                        ? field.state.meta.errors[0]?.message
+                        : "Login credential is required"}
+                    </FieldError>
+                  )}
+              </Field>
+            );}}
         </form.Field>
 
         <form.Field name="password">
@@ -247,7 +250,7 @@ export function LoginForm() {
         </form.Subscribe>
       </form>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 w-full items-center">
         <Link
           href="/forgot-password"
           className="text-sm text-foreground hover:underline"

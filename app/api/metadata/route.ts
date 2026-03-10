@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-require-imports */
 import { NextRequest, NextResponse } from "next/server";
 
 const metascraper = require("metascraper")([
@@ -171,7 +173,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Handle redirects and resolve the final URL before fetching full content
-  let res = await safeFetch(rawUrl);
+  const res = await safeFetch(rawUrl);
 
   // If redirected, follow the chain to get the final metadata
   if (res && res.redirected) {

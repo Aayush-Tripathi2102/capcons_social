@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useForm } from "@tanstack/react-form";
@@ -88,11 +89,11 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-6 px-6 py-8">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 items-center">
         <h1 className="text-base font-medium leading-tight text-foreground">
           Forgot Password?
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground text-center">
           Enter your email or phone number and we&apos;ll send you a reset code.
         </p>
       </div>
@@ -103,7 +104,7 @@ export default function ForgotPasswordPage() {
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-3 w-full"
         noValidate
       >
         <form.Field name="emailOrPhone">
@@ -149,7 +150,7 @@ export default function ForgotPasswordPage() {
         </form.Subscribe>
       </form>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 items-center w-full">
         <Link href="/login" className="text-sm text-foreground hover:underline">
           Back to login
         </Link>
