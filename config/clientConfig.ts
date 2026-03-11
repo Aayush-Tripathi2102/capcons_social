@@ -1,4 +1,3 @@
-"use client";
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { asyncQueue } from "@tanstack/pacer";
 import { LocalStorageKey, APP_ROUTES } from "./constants";

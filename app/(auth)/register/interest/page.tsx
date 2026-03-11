@@ -150,7 +150,7 @@ function InterestSkeletonWhenFetching(){
 
 export default function InterestSelectionPage() {
   return (
-    <div className="grid grid-cols-1 max-w-lg w-full gap-6 px-6 py-8">
+    <div className="grid grid-cols-1 max-w-2xl w-full gap-6 px-6 py-8">
       <div className="flex flex-col items-center">
       <StorytaleLogo />
       </div>

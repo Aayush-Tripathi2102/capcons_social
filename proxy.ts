@@ -13,7 +13,6 @@ import {
  */
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
   const isApiRoute = pathname.startsWith("/api");
   const isPublicRoute =
@@ -49,9 +48,9 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  if (hasAccessToken && isAuthRoute) {
-    return NextResponse.redirect(new URL(APP_ROUTES.HOME, req.url));
-  }
+  // if (hasAccessToken && isAuthRoute) {
+  //   return NextResponse.redirect(new URL(APP_ROUTES.HOME, req.url));
+  // }
 
   if (!hasAccessToken && !hasRefreshToken && !isAuthRoute && !isPublicRoute) {
     if (pathname === APP_ROUTES.HOME) {

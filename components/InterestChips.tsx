@@ -78,7 +78,7 @@ export const InterestChip = React.forwardRef<
         }
         className={cn(
           // Base
-          "inline-flex items-center justify-center rounded-full border font-medium",
+          "flex min-w-0 flex-col items-center h-25! gap-2! justify-start rounded-md border font-medium",
           "transition-all duration-150 ease-out",
           "select-none cursor-pointer outline-none",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
@@ -98,18 +98,20 @@ export const InterestChip = React.forwardRef<
         {...props}
       >
         {icon && (
-          <span className="shrink-0 leading-none" aria-hidden>
+          <span className="shrink-0 leading-none mt-6 mb-2" aria-hidden>
             {icon}
           </span>
         )}
-        <span className="truncate leading-none">{label}</span>
-        {selected && (
+        <span className="text-center break-words  leading-tight line-clamp-2">
+          {label}
+        </span>
+        {/* {selected && (
           <Check
             className="shrink-0 opacity-90"
             size={size === "sm" ? 11 : size === "lg" ? 14 : 12}
             aria-hidden
           />
-        )}
+        )} */}
       </button>
     );
   },
@@ -159,7 +161,7 @@ export function InterestChipGroup({
     <div
       role="group"
       aria-label="Interest selection"
-      className={cn("flex flex-wrap justify-center gap-2", className)}
+      className={cn("grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 auto-rows-fr w-full items-center", className)}
     >
       {interests.map((interest) => (
         <InterestChip
@@ -174,7 +176,7 @@ export function InterestChipGroup({
               max !== undefined &&
               selectedSet.size >= max)
           }
-          icon={<FaCarrot/>}
+          icon={<FaCarrot className="size-4" />}
           aria-invalid={ariaInvalid}
         />
       ))}

@@ -122,4 +122,12 @@ export type TProfileUI = {
     end_year: number;
     is_current: boolean;
   };
+  dob: string;
+  interests: string[] | null;
+  color_card_id: string;
+  is_profile_private: boolean;
+  post_count: number;
+  invitation_count: number;
+  conn_status: number;
+  onboarding_step: 0 | 1 | 2 | 3 | 4;
 };

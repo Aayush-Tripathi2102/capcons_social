@@ -1,37 +1,46 @@
-import { fetchSelfProfile } from "@/hooks/api/profile/queries";
-import { redirect } from "next/navigation";
+import React, { useLayoutEffect } from "react";
+import { redirect, usePathname, useRouter } from "next/navigation";
 import { STEPS_ORDER } from "./steps";
+import { useGetProfile } from "@/hooks/api/profile/queries";
 
-interface OnboardingGuardProps {
-  children: React.ReactNode;
-  step: number;
+type Props = Record<string, unknown>;
+
+function ClientRedirect({ target }: { target: string }) {
+  const router = useRouter();
+  useLayoutEffect(() => {
+    router.replace(target);
+  }, [router, target]);
+
+  return null;
 }
 
-export default async function OnboardingGuard({
-  children,
-}: OnboardingGuardProps) {
-  const profile  = await fetchSelfProfile();
+export function withOnboardingGuard<T extends Props>(
+  Component: React.ComponentType<T>,
+) {
+  return function Guarded(props: T) {
+    const { data } = useGetProfile();
+    const pathname = usePathname();
 
-  const onboardingStep = profile?.data?.onboarding_step ?? 0;
+    const step = data?.onboarding_step ?? 0;
 
+    const redirectMap: Record<number, string> = {
+      0: STEPS_ORDER[1],
+      1: STEPS_ORDER[3],
+      2: STEPS_ORDER[1],
+      3: STEPS_ORDER[4],
+      4: STEPS_ORDER[5],
+    };
 
-  console.log(`Onboarding Step:- ${onboardingStep}`);
+    const target = redirectMap[step];
 
-  if(onboardingStep === 0) {
-    redirect(STEPS_ORDER[1])
-  }
-  if(onboardingStep === 1) {
-    redirect(STEPS_ORDER[3])
-  }
-  if(onboardingStep === 2) {
-    redirect(STEPS_ORDER[1])
-  }
-  if(onboardingStep === 3) {
-    redirect(STEPS_ORDER[4])
-  }
-  if(onboardingStep === 4) {
-    redirect(STEPS_ORDER[5])
-  }
+    if (target && pathname !== target) {
+      if (typeof window === "undefined") {
+        redirect(target);
+      }
 
-  return children;
+      return <ClientRedirect target={target} />;
+    }
+
+    return <Component {...props} />;
+  };
 }

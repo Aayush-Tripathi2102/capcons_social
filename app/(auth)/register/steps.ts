@@ -3,5 +3,5 @@ export const STEPS_ORDER: Record<number, string> = {
   2: "/register/description",
   3: "/register/interest",
   4: "/register/card",
-  5: "/posts",
+  5: "/social",
 };

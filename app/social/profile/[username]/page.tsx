@@ -18,7 +18,6 @@ import { fetchProfile } from "@/lib/api/profile.api";
 import { queryKeys } from "@/lib/query-keys";
 import {
   ProfileHeaderSkeleton,
-  ProfileFeedSkeleton,
 } from "@/features/profile/skeletons";
 
 interface ProfilePageProps {

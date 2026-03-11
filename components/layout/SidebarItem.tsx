@@ -16,6 +16,7 @@ export default function SidebarItem({
   children,
   border = false,
   variant = "default",
+  onClick,
 }: {
   href?: string;
   icon?: IconType | React.ReactNode;
@@ -25,6 +26,7 @@ export default function SidebarItem({
   children?: React.ReactNode;
   border?: boolean;
   variant?: "secondary" | "default";
+  onClick ?: () => void;
 }) {
   const pathname = usePathname();
   const isActive =
@@ -51,6 +53,7 @@ export default function SidebarItem({
                 variant === "secondary" ? "bg-secondary" : "bg-white/50"
               }`,
           )}
+          onClick={onClick}
         >
           <span className="flex items-center gap-2 font-medium">
             {LeftComponent && (

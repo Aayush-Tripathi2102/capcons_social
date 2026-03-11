@@ -1,13 +1,13 @@
+"use client"
 import React from "react";
 import { FeedsHeader } from "@/components/layout/feedsHeader";
 import { XPost } from "@/components/posts/CapconsPost";
 import { postsData } from "@/lib/demo";
-import Link from "next/link";
 import { HomeSidebar } from "./_components/HomeSidebar";
-import { PostCreationTextEditor } from "@/components/posts/postCreationTextEditor";
 import { MinimalExample } from "@/components/posts/_editor/example";
+import { withOnboardingGuard } from "../(auth)/register/guard";
 
-export default function page() {
+const Socail = () => {
   return (
     <>
       <div className="flex-1 bg-card w-full pb-20 min-h-svh">
@@ -23,3 +23,5 @@ export default function page() {
     </>
   );
 }
+
+export default withOnboardingGuard(Socail);
