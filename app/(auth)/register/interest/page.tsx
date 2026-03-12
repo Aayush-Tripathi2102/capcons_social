@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useTransition } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
@@ -13,6 +12,11 @@ import type { TInterest } from "@/hooks/api/onboarding/types";
 import { StorytaleLogo } from "@/components/auth/login/storytale-logo";
 import { InterestChipGroup } from "@/components/InterestChips";
 import { Skeleton } from "@/components/ui/skeleton";
+import useOnboardingForm from "../_components/onboardingFormHook";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import InviteCard from "../_components/InviteCard";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { useOnboardingFormContext } from "../_components/OnboardingFormContext";
 
 const MIN_INTERESTS = 5;
 const MAX_INTERESTS = 10;
@@ -31,36 +35,37 @@ function InterestSelectionForm() {
   const { mutateAsync: saveInterests, isPending: isSavePending } =
     useSaveInterests();
   const [isPending, startTransition] = useTransition();
+  const form = useOnboardingFormContext();
 
-  const form = useForm({
-    defaultValues: {
-      interests: [] as string[],
-    } as InterestsFormValues,
-    validators: {
-      onSubmit: interestsSchema,
-    },
-    onSubmit: ({ value }) => {
-      startTransition(async () => {
-        try {
-          await saveInterests({
-            interests: value.interests,
-          });
-          //   redirect or next step after save
-        } catch (error: any) {
-          console.error(
-            "Failed to save interests:",
-            error.response?.data || error.message,
-          );
-        }
-      });
-    },
-  });
+  // const form = useForm({
+  //   defaultValues: {
+  //     interests: [] as string[],
+  //   } as InterestsFormValues,
+  //   validators: {
+  //     onSubmit: interestsSchema,
+  //   },
+  //   onSubmit: ({ value }) => {
+  //     startTransition(async () => {
+  //       try {
+  //         await saveInterests({
+  //           interests: value.interests,
+  //         });
+  //         //   redirect or next step after save
+  //       } catch (error: any) {
+  //         console.error(
+  //           "Failed to save interests:",
+  //           error.response?.data || error.message,
+  //         );
+  //       }
+  //     });
+  //   },
+  // });
 
   const interests: TInterest[] = data?.interests ?? [];
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         e.stopPropagation();
         form.handleSubmit();
@@ -118,23 +123,23 @@ function InterestSelectionForm() {
         }}
       </form.Field>
 
-      <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
-        {([canSubmit, isSubmitting]) => (
-          <Button
-            type="submit"
-            disabled={!canSubmit || isSubmitting || isPending || isSavePending}
-            className="text-white"
-          >
-            {(isPending || isSubmitting) && <Spinner />}{" "}
-            {isSubmitting || isPending ? "Saving…" : "Continue"}
-          </Button>
-        )}
-      </form.Subscribe>
+      {/* <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
+        {([canSubmit, isSubmitting]) => ( */}
+      <Button
+        type="submit"
+        // disabled={!canSubmit || isSubmitting || isPending || isSavePending}
+        className="text-white"
+      >
+        {/* {(isPending || isSubmitting) && <Spinner />}{" "} */}
+        Continue
+      </Button>
+      {/* )}
+      </form.Subscribe> */}
     </form>
   );
 }
 
-function InterestSkeletonWhenFetching(){
+function InterestSkeletonWhenFetching() {
   return (
     <div className="flex flex-wrap justify-center gap-2">
       {Array.from({ length: 18 }).map((_, i) => (
@@ -149,10 +154,11 @@ function InterestSkeletonWhenFetching(){
 }
 
 export default function InterestSelectionPage() {
+  const [open, setOpen] = useState(false);
   return (
     <div className="grid grid-cols-1 max-w-2xl w-full gap-6 px-6 py-8">
       <div className="flex flex-col items-center">
-      <StorytaleLogo />
+        <StorytaleLogo />
       </div>
 
       <div className="flex flex-col items-center text-center gap-1">
@@ -167,6 +173,15 @@ export default function InterestSelectionPage() {
       <Suspense fallback={<InterestSkeletonWhenFetching />}>
         <InterestSelectionForm />
       </Suspense>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger>
+          <div>Invite</div>
+        </DialogTrigger>
+        <DialogContent showCloseButton={false}>
+          <InviteCard />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

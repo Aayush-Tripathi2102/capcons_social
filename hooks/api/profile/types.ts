@@ -10,7 +10,7 @@ export type TUpdateProfileDTO = {
   username?: string;
   pronouns?: string;
   gender?: string;
-  bio?: string;
+  description?: string;
   story?: string;
   category?: string;
   designation?: string;
@@ -37,6 +37,14 @@ export type TUpdatePfpDTO = {
   img_url: string;
 };
 
+export interface TUpdateStep1 {
+  dob: string;
+  description: string;
+  username: string;
+}
+export interface TUpdateStep2 {
+  interests: string[];
+}
 /* -------------------------------------------------------------------------- */
 /*                               Response Types                               */
 /* -------------------------------------------------------------------------- */
@@ -79,7 +87,7 @@ export type TProfile = {
   post_count: number;
   invitation_count: number;
   conn_status: number;
-  onboarding_step: 0| 1 | 2 | 3 | 4;
+  onboarding_step: 0 | 1 | 2 | 3 | 4;
 };
 
 export type TProfileResponse = TApiBaseResponse & {

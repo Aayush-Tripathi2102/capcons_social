@@ -6,20 +6,37 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useOnboardingFormContext } from "@/app/(auth)/register/_components/OnboardingFormContext";
 
 export default function WhatShouldWeCallYouPage() {
-  const form = useForm({
-    defaultValues: {
-      fullName: "",
-    },
-    validators: {
-      onMount: ({ value }) =>
-        !value.fullName.trim() ? { fullName: "Name is required" } : undefined,
-    },
-    onSubmit: async ({ value }) => {
-      console.log("Submitted:", value);
-    },
-  });
+  const form = useOnboardingFormContext();
+
+  const router = useRouter();
+
+  const handleNext = async () => {
+    // Validate only the username field before advancing
+    const state = form.state.values;
+    console.log(state);
+    if (!state.username || state.username.length < 3) {
+      // Touch the field so errors appear
+      await form.validateField("username", "change");
+      return;
+    }
+    router.push("/register/description");
+  };
+  // const form = useForm({
+  //   defaultValues: {
+  //     fullName: "",
+  //   },
+  //   validators: {
+  //     onMount: ({ value }) =>
+  //       !value.fullName.trim() ? { fullName: "Name is required" } : undefined,
+  //   },
+  //   onSubmit: async ({ value }) => {
+  //     console.log("Submitted:", value);
+  //   },
+  // });
 
   return (
     <main className="grid grid-cols-1 max-w-sm w-full  gap-6 px-6 py-8">
@@ -49,11 +66,11 @@ export default function WhatShouldWeCallYouPage() {
           onSubmit={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            form.handleSubmit();
+            handleNext();
           }}
         >
           <form.Field
-            name="fullName"
+            name="username"
             validators={{
               onChange: ({ value }) =>
                 !value.trim()
@@ -90,19 +107,15 @@ export default function WhatShouldWeCallYouPage() {
             )}
           </form.Field>
 
-          <form.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-          >
-            {([canSubmit, isSubmitting]) => (
+ 
               <Button
                 type="submit"
-                disabled={!canSubmit || isSubmitting}
+                // disabled={!canSubmit || isSubmitting}
                 className="rounded-full px-8 text-white"
               >
-                {isSubmitting ? "Loading…" : "Next"}
+                Next
               </Button>
-            )}
-          </form.Subscribe>
+      
         </form>
       </section>
     </main>

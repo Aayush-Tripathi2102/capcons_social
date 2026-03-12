@@ -45,6 +45,7 @@ export const API_ENDPOINTS = {
     update: "/users/profile",
     updatePfp: "/profile/pfpimage",
     interests: "/users/profile/interest",
+    username: "/users/profile/onboarding-1",
   },
   circles: {
     roles: "auth/role-list/user",

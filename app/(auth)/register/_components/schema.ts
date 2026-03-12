@@ -5,7 +5,7 @@ const MAX_INTERESTS = 10;
 
 // Step 1: /register/username
 export const usernameSchema = z.object({
-  fullName: z
+  username: z
     .string()
     .min(2, "Name must be at least 2 characters")
     .nonempty("Name is required"),
@@ -29,9 +29,9 @@ export const interestSchema = z.object({
 });
 
 // Step 4: /register/card (color card selection)
-export const cardSchema = z.object({
-  color_card_id: z.string().nonempty("Please select a color card"),
-});
+// export const cardSchema = z.object({
+//   color_card_id: z.string().nonempty("Please select a color card"),
+// });
 
 // Step 5 is just routing to /posts, typically no form validation is needed there.
 
@@ -40,12 +40,12 @@ export const multiStepRegisterSchema = z.object({
   ...usernameSchema.shape,
   ...descriptionSchema.shape,
   ...interestSchema.shape,
-  ...cardSchema.shape,
+  // ...cardSchema.shape,
 });
 
 export type TUsernameForm = z.infer<typeof usernameSchema>;
 export type TDescriptionForm = z.infer<typeof descriptionSchema>;
 export type TInterestForm = z.infer<typeof interestSchema>;
-export type TCardForm = z.infer<typeof cardSchema>;
+// export type TCardForm = z.infer<typeof cardSchema>;
 
 export type TMultiStepRegisterForm = z.infer<typeof multiStepRegisterSchema>;

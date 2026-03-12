@@ -1,11 +1,11 @@
-"use client"
+"use client";
 import React from "react";
 import { FeedsHeader } from "@/components/layout/feedsHeader";
 import { XPost } from "@/components/posts/CapconsPost";
 import { postsData } from "@/lib/demo";
 import { HomeSidebar } from "./_components/HomeSidebar";
 import { MinimalExample } from "@/components/posts/_editor/example";
-import { withOnboardingGuard } from "../(auth)/register/guard";
+import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 
 const Socail = () => {
   return (
@@ -22,6 +22,6 @@ const Socail = () => {
       </div>
     </>
   );
-}
+};
 
 export default withOnboardingGuard(Socail);

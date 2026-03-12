@@ -1,0 +1,58 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useForm } from "@tanstack/react-form";
+import { multiStepRegisterSchema } from "./schema";
+import {
+  useGetProfile,
+  useUpdadeStep1,
+  useUpdadeStep2,
+} from "@/hooks/api/profile/queries";
+import { useMemo } from "react";
+
+export default function useOnboardingForm() {
+  const { data: onboardingData, isPending: isProfilePending } = useGetProfile();
+  const { mutateAsync: updateStep1 } = useUpdadeStep1();
+  const { mutateAsync: updateStep2 } = useUpdadeStep2();
+
+  const defaultValues = useMemo(
+    () => ({
+      // Step-1
+      username: onboardingData?.username || "",
+      // Step -2
+      dob: onboardingData?.dob || "",
+      description: onboardingData?.bio || "",
+      //   Step-3
+      interests: onboardingData?.interests || [],
+    }),
+    [onboardingData],
+  );
+
+  const form = useForm({
+    defaultValues: defaultValues,
+    validators: {
+      onChange: multiStepRegisterSchema as any,
+      onSubmit: multiStepRegisterSchema as any,
+    },
+    onSubmit: async ({ value }) => {
+      try {
+        await updateStep1({
+          description: value.description,
+          username: value.username,
+          dob: value.dob,
+        });
+
+        await updateStep2({
+          interests: value.interests,
+        });
+
+        console.log("Submit success");
+      } catch (error) {
+        console.error("Submit failed:", error);
+      }
+    },
+    onSubmitInvalid: ({ formApi }) => {
+      console.log("Form errors:", formApi.state.errorMap);
+    },
+  });
+
+  return { form, onboardingData, isProfilePending };
+}

@@ -13,6 +13,8 @@ import {
   TProfileUI,
   TUpdatePfpDTO,
   TUpdateProfileDTO,
+  TUpdateStep1,
+  TUpdateStep2,
 } from "./types";
 
 /* -------------------------------------------------------------------------- */
@@ -101,13 +103,34 @@ export const useGetProfile = (
 export const updateProfileFn = async (
   payload: TUpdateProfileDTO,
 ): Promise<TProfileResponse> => {
-  const { data } = await apiRequest.put<TProfileResponse>(
-    API_ENDPOINTS.profile.update,
-    payload,
-  );
+  const endpoint = API_ENDPOINTS.profile.update;
+  console.log(endpoint);
+
+  const { data } = await apiRequest.put<TProfileResponse>(endpoint, payload);
   return data;
 };
 
+export const updateStep1Fn = async (
+  payload: TUpdateStep1,
+): Promise<TUpdateStep1> => {
+  const endpoint = API_ENDPOINTS.profile.username;
+  console.log(endpoint);
+
+  const { data } = await apiRequest.put<TUpdateStep1>(endpoint, payload);
+  return data;
+};
+
+export const updateStep2Fn = async (
+  payload: TUpdateStep2,
+): Promise<TUpdateStep2> => {
+  const endpoint = API_ENDPOINTS.profile.interests;
+  console.log(endpoint);
+
+  const { data } = await apiRequest.patch<TUpdateStep2>(endpoint, payload);
+  return data;
+};
+
+// Step-3
 export const updatePfpFn = async (
   payload: TUpdatePfpDTO,
 ): Promise<TProfileResponse> => {
@@ -132,6 +155,28 @@ export const useUpdateProfile = () => {
       }
       return updateProfileFn(variables);
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [profileStandaloneKeys.all] });
+    },
+  });
+};
+
+export const useUpdadeStep1 = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateStep1Fn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [profileStandaloneKeys.all] });
+    },
+  });
+};
+
+export const useUpdadeStep2 = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateStep2Fn,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [profileStandaloneKeys.all] });
     },
