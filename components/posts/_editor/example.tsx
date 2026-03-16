@@ -16,17 +16,25 @@ import type {
   MentionItem,
   HashtagItem,
 } from "@/components/posts/_editor/types";
+import { TCreateCommentDTO } from "@/hooks/api";
 
 // ─── 1. Minimal Usage ─────────────────────────────────────────────────────────
 
-export function MinimalExample() {
+export function MinimalExample({
+  showOptions = true,
+  onSubmit,
+}: {
+  showOptions?: boolean;
+  onSubmit: (data: PostCreatorSubmitData) => void;
+}) {
   return (
     <PostCreator
       userName="Jane Doe"
       avatarUrl="https://api.dicebear.com/8.x/avataaars/svg?seed=Jane"
       onSubmit={(data) => {
-        console.log("Post submitted:", data);
+        onSubmit(data);
       }}
+      showOptions={showOptions}
     />
   );
 }

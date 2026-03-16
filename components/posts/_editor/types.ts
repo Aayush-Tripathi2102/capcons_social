@@ -74,6 +74,7 @@ export interface PostCreatorProps {
   onHashtagSearch?: (query: string) => Promise<HashtagItem[]>;
   disabled?: boolean;
   className?: string;
+  showOptions?: boolean;
 }
 
 export const PLATFORM_CONFIG = {

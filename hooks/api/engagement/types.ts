@@ -16,7 +16,7 @@ export type TGetCommentsDTO = {
 export type TCreateCommentDTO = {
   target_id: string;
   target_type: string;
-  text: string;
+  content: string;
   parent_comment_id?: string; // used for replies
 };
 

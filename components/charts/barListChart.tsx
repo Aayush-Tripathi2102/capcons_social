@@ -53,7 +53,7 @@ function BarListInner<T>(
   return (
     <div
       ref={forwardedRef}
-      className={cn("flex justify-between space-x-6", className)}
+      className={cn("flex justify-between space-x-6 bo", className)}
       aria-sort={sortOrder}
       tremor-id="tremor-raw"
       {...props}
@@ -67,7 +67,7 @@ function BarListInner<T>(
             }}
             className={cn(
               // base
-              "group w-full rounded-sm",
+              "group w-full rounded-sm border border-zinc-200 dark:border-zinc-800",
               // focus
               focusRing,
               onValueChange

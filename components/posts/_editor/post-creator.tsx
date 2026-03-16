@@ -202,6 +202,7 @@ export function PostCreator({
   onHashtagSearch,
   disabled = false,
   className,
+  showOptions = true,
 }: PostCreatorProps) {
   const {
     state,
@@ -409,7 +410,7 @@ export function PostCreator({
         <EditorContent editor={editor} />
       </div>
 
-      {(isPreviewLoading || linkPreview) && (
+      {(isPreviewLoading || linkPreview || showOptions) && (
         <div className="px-4 pb-3">
           {isPreviewLoading && !linkPreview ? (
             <LinkPreviewSkeleton />
@@ -422,25 +423,25 @@ export function PostCreator({
         </div>
       )}
 
-      {state.media.length > 0 && (
+      {state.media.length > 0 && showOptions && (
         <div className="px-4 pb-3">
           <MediaGrid media={state.media} onRemove={removeMedia} />
         </div>
       )}
 
-      {state.poll && (
+      {state.poll && showOptions && (
         <div className="px-4 pb-3">
           <PollPreview poll={state.poll} onRemove={() => setPoll(null)} />
         </div>
       )}
 
-      {state.isPollOpen && (
+      {state.isPollOpen && showOptions && (
         <div className="px-4 pb-3">
           <PollBuilder onSave={setPoll} onCancel={togglePollOpen} />
         </div>
       )}
 
-      {state.isEmojiOpen && (
+      {state.isEmojiOpen && showOptions && (
         <>
           <div className="fixed inset-0 z-30" onClick={toggleEmojiOpen} />
           <div className="absolute left-20 top-36 z-40">
@@ -450,82 +451,84 @@ export function PostCreator({
       )}
 
       <div className="flex items-center justify-between px-3 py-2.5 border-t border-zinc-100 dark:border-zinc-800/80">
-        <div className="flex items-center gap-0.5">
-          {/* Image / video input — unchanged */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*"
-            multiple
-            className="hidden"
-            onChange={handleFileChange}
-            disabled={disabled || state.media.length >= 4}
-          />
-
-          {/* ── ADDED: GIF-only hidden input (single file, no multiple) ─────── */}
-          <input
-            ref={gifInputRef}
-            type="file"
-            accept="image/gif"
-            className="hidden"
-            onChange={handleGifChange}
-            disabled={disabled || state.media.length >= 4}
-          />
-          {/* ────────────────────────────────────────────────────────────────── */}
-
-          <ToolbarButton
-            onClick={() => fileInputRef.current?.click()}
-            disabled={disabled || state.media.length >= 4}
-            title="Add image or video"
-          >
-            <ImageIcon className="size-4" />
-          </ToolbarButton>
-
-          {platformConfig.supportsGifs && (
-            <ToolbarButton
-              // ── CHANGED: was toggleGifOpen, now opens the GIF file picker ──
-              onClick={() => gifInputRef.current?.click()}
-              // Keep active state tied to whether a GIF is in the media list
-              active={state.media.some((m) => m.file?.type === "image/gif")}
+        {showOptions && (
+          <div className="flex items-center gap-0.5">
+            {/* Image / video input — unchanged */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              className="hidden"
+              onChange={handleFileChange}
               disabled={disabled || state.media.length >= 4}
-              title="Add GIF from your device"
-            >
-              <span className="text-[0.6875rem] font-bold tracking-tight">
-                GIF
-              </span>
-            </ToolbarButton>
-          )}
+            />
 
-          <ToolbarButton
-            onClick={toggleEmojiOpen}
-            active={state.isEmojiOpen}
-            disabled={disabled}
-            title="Add emoji"
-          >
-            <Smile className="size-4" />
-          </ToolbarButton>
+            {/* ── ADDED: GIF-only hidden input (single file, no multiple) ─────── */}
+            <input
+              ref={gifInputRef}
+              type="file"
+              accept="image/gif"
+              className="hidden"
+              onChange={handleGifChange}
+              disabled={disabled || state.media.length >= 4}
+            />
+            {/* ────────────────────────────────────────────────────────────────── */}
 
-          {platformConfig.supportsPolls && !state.poll && (
             <ToolbarButton
-              onClick={togglePollOpen}
-              active={state.isPollOpen}
-              disabled={disabled || state.media.length > 0}
-              title="Create poll"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={disabled || state.media.length >= 4}
+              title="Add image or video"
             >
-              <BarChart2 className="size-4" />
+              <ImageIcon className="size-4" />
             </ToolbarButton>
-          )}
-          <Separator orientation="vertical" className={"h-5"} />
-          <ToolbarButton onClick={() => {}} title="Preview post">
-            {state.isPreviewOpen ? (
-              <EyeOff className="size-4" />
-            ) : (
-              <EyeIcon className="size-4" />
-            )}
-          </ToolbarButton>
-        </div>
 
-        <div className="flex items-center gap-3">
+            {platformConfig.supportsGifs && (
+              <ToolbarButton
+                // ── CHANGED: was toggleGifOpen, now opens the GIF file picker ──
+                onClick={() => gifInputRef.current?.click()}
+                // Keep active state tied to whether a GIF is in the media list
+                active={state.media.some((m) => m.file?.type === "image/gif")}
+                disabled={disabled || state.media.length >= 4}
+                title="Add GIF from your device"
+              >
+                <span className="text-[0.6875rem] font-bold tracking-tight">
+                  GIF
+                </span>
+              </ToolbarButton>
+            )}
+
+            <ToolbarButton
+              onClick={toggleEmojiOpen}
+              active={state.isEmojiOpen}
+              disabled={disabled}
+              title="Add emoji"
+            >
+              <Smile className="size-4" />
+            </ToolbarButton>
+
+            {platformConfig.supportsPolls && !state.poll && (
+              <ToolbarButton
+                onClick={togglePollOpen}
+                active={state.isPollOpen}
+                disabled={disabled || state.media.length > 0}
+                title="Create poll"
+              >
+                <BarChart2 className="size-4" />
+              </ToolbarButton>
+            )}
+            <Separator orientation="vertical" className={"h-5"} />
+            <ToolbarButton onClick={() => {}} title="Preview post">
+              {state.isPreviewOpen ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <EyeIcon className="size-4" />
+              )}
+            </ToolbarButton>
+          </div>
+        )}
+
+        <div className="flex items-center w-full justify-end gap-3">
           {charCount > 0 && (
             <CharacterCountRing count={charCount} limit={charLimit} />
           )}

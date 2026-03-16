@@ -98,6 +98,12 @@ export type TPostContent = {
   reshare_pid?: string;
   shares?: number;
   tags?: string[];
+  is_poll?: boolean;
+  is_voted?: boolean;
+  vote_option_id?: string;
+  mentions?: string[];
+  is_bookmarked?: boolean;
+  poll?: TPoll;
 };
 
 export type TBlogContent = {
@@ -144,7 +150,19 @@ export type TEventContent = {
   tags?: string[];
 };
 
-export type TFeedItemContent = TPostContent | TBlogContent | TProductContent | TEventContent;
+export type TFeedItemContent = (
+  | TPostContent
+  | TBlogContent
+  | TProductContent
+  | TEventContent
+) & {
+  is_poll?: boolean;
+  is_voted?: boolean;
+  vote_option_id?: string;
+  mentions?: string[];
+  is_bookmarked?: boolean;
+  poll?: TPoll;
+};
 
 export type TFeedItem = {
   source_type: "post" | "blog" | "product" | "event";
@@ -172,4 +190,34 @@ export type TFeedItem = {
 export type TFeedResponse = {
   items: TFeedItem[];
   total: number;
+};
+
+export type TPost = {
+  _id: string;
+  author_id: string;
+  author_type: string;
+  circle_id: string;
+  content: string;
+  object_links: string[];
+  created_at: string;
+  edited_at: string;
+  tags: string[];
+  likes: number;
+  shares: number;
+  reshare_pid: string;
+  mentions: string[];
+  is_poll: boolean;
+  poll?: TPoll;
+  is_bookmarked: boolean;
+  is_voted?: boolean;
+  vote_option_id?: string;
+  author_name: string;
+  author_slug: string;
+  author_pfp: string;
+  author_pfp_dark: string;
+};
+
+export type TPostResponse = {
+  data: TPost;
+  message: string;
 };

@@ -13,7 +13,7 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
     return (
       <PhotoProvider>
         <PhotoView key={images[0].url} src={images[0].url}>
-          <div className="mt-3 rounded-2xl overflow-hidden border border-border max-h-[500px]">
+          <div className="mt-3 rounded-2xl overflow-hidden border border-border aspect-square">
             <img
               src={images[0].url}
               alt={images[0].alt ?? "Post image"}

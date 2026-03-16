@@ -16,8 +16,15 @@ import { RepostComponent } from "./_components/RepostComponent";
 import { NestedMedia } from "./_components/NestedComponent";
 import { XPostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
+import Image from "next/image";
+import { useToggleLike } from "@/hooks/api";
+import CommentsDialog from "./CommentsDialog";
 
-function VerifiedBadge({ type = "blue" }: { type?: "blue" | "gold" | "gray" }) {
+export function VerifiedBadge({
+  type = "blue",
+}: {
+  type?: "blue" | "gold" | "gray";
+}) {
   const color =
     type === "gold" ? "#F4AF37" : type === "gray" ? "#8B98A5" : "#1D9BF0";
   return (
@@ -29,6 +36,17 @@ function VerifiedBadge({ type = "blue" }: { type?: "blue" | "gold" | "gray" }) {
 
 export function XPost({ data }: XPostProps) {
   const resolved = data ?? (demoXPost as XPostProps["data"]);
+  const [commentDialogOpen, setCommentDialogOpen] = useState(false);
+  const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
+
+  const handleLike = async () => {
+    if (!resolved?.id || !resolved?.sourceType) return;
+    await likeFeed({
+      target_id: resolved.id,
+      target_type: resolved.sourceType,
+      isLiked: !!resolved.isLiked,
+    });
+  };
 
   const {
     author,
@@ -49,15 +67,27 @@ export function XPost({ data }: XPostProps) {
     sensitive,
     labels,
     replyTo,
+    isPoll,
+    isVoted,
     bookmarks,
+    voteOptionId,
   } = resolved ?? {};
 
+  const options = media?.poll?.options;
+  if (options) {
+    console.log(resolved, options);
+  }
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
 
   if (!author && !content) return null;
 
   return (
     <div className={cn("border-t! border-border! bg-card p-4")}>
+      <CommentsDialog
+        open={commentDialogOpen}
+        onOpenChange={setCommentDialogOpen}
+        postId={resolved?.id || ""}
+      />
       {/* Pinned / Promoted / Repost meta */}
       {pinned && (
         <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 ml-13">
@@ -78,8 +108,8 @@ export function XPost({ data }: XPostProps) {
       <div className="flex gap-3">
         {/* Avatar */}
         {avatar && (
-          <div className="h-10 w-10 rounded-full bg-foreground text-background flex items-center justify-center font-semibold text-sm shrink-0">
-            {avatar}
+          <div className="h-10 w-10 rounded-full relative bg-foreground text-background flex items-center justify-center font-semibold text-sm shrink-0 rounded-full overflow-hidden">
+            <Image src={avatar} alt="pfp-image" fill className="object-cover" />
           </div>
         )}
 
@@ -151,7 +181,15 @@ export function XPost({ data }: XPostProps) {
                   )}
 
                   {mediaType !== "repost" && mediaType !== "quote" && (
-                    <NestedMedia media={media} mediaType={mediaType} />
+                    <NestedMedia
+                      media={media}
+                      mediaType={mediaType}
+                      postId={resolved?.id}
+                      isVoted={isPoll ? isVoted : false}
+                      votedOptionId={isPoll ? voteOptionId : null}
+                      options={isPoll ? options : undefined}
+                      totalVotes={isPoll ? media.poll?.totalVotes : undefined}
+                    />
                   )}
                 </>
               )}
@@ -164,6 +202,9 @@ export function XPost({ data }: XPostProps) {
                 <button
                   aria-label="Reply"
                   className="flex items-center gap-1.5 hover:text-blue-500 transition-colors text-xs cursor-pointer"
+                  onClick={() => {
+                    setCommentDialogOpen(true);
+                  }}
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>{replies}</span>
@@ -181,9 +222,22 @@ export function XPost({ data }: XPostProps) {
               {likes !== undefined && (
                 <button
                   aria-label="Like"
-                  className="flex items-center gap-1.5 hover:text-pink-500 transition-colors text-xs cursor-pointer"
+                  disabled={isLikePending}
+                  className={cn(
+                    "flex items-center gap-1.5 transition-colors text-xs",
+                    isLikePending
+                      ? "opacity-50 cursor-not-allowed"
+                      : "hover:text-pink-500 cursor-pointer",
+                    resolved?.isLiked ? "text-pink-500" : "",
+                  )}
+                  onClick={handleLike}
                 >
-                  <Heart className="h-4 w-4" />
+                  <Heart
+                    className={cn(
+                      "h-4 w-4",
+                      resolved?.isLiked && "fill-current",
+                    )}
+                  />
                   <span>{likes}</span>
                 </button>
               )}

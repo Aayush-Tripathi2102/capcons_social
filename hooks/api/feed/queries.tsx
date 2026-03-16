@@ -2,9 +2,9 @@
 import {
   InfiniteData,
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseInfiniteQuery,
-  UseSuspenseQueryOptions,
 } from "@tanstack/react-query";
 
 import { apiRequest } from "@/config/clientConfig";
@@ -13,11 +13,20 @@ import type { TApiBaseResponse } from "../shared/types";
 import {
   TBookmarkFeedDTO,
   TCreatePostDTO,
-  TFeedItem,
   TFeedResponse,
   TGetFeedDTO,
   TLikeFeedDTO,
+  TPostResponse,
 } from "./types";
+import {
+  XPostProps,
+  PostMediaType,
+  MediaImage,
+  MediaVideo,
+  MediaAudio,
+  MediaDoc,
+} from "@/components/posts/_components/type";
+import { getMediaType } from "./getMediaType";
 
 /* -------------------------------------------------------------------------- */
 /*                             Query Key Setup                                */
@@ -27,11 +36,14 @@ export const feedStandaloneKeys = {
   all: "feeds",
   getList: "get-feeds",
   getInfinite: "feeds-infinite",
+  getPostById: "get-post-by-id",
 } as const;
 
 export const feedQueryKeys = {
   getInfinite: (filters?: TGetFeedDTO) =>
     [feedStandaloneKeys.getInfinite, { ...filters }] as const,
+  getPostById: (id: string) =>
+    [feedStandaloneKeys.getPostById, { id }] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -44,6 +56,13 @@ export const fetchFeed = async (
 ): Promise<TFeedResponse> => {
   const { data } = await apiRequest.get<TFeedResponse>(
     API_ENDPOINTS.feed.list(page, limit),
+  );
+  return data;
+};
+
+export const fetchPostById = async (id: string): Promise<TPostResponse> => {
+  const { data } = await apiRequest.get<TPostResponse>(
+    API_ENDPOINTS.feed.post(id),
   );
   return data;
 };
@@ -74,6 +93,205 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
 
       return undefined;
     },
+    select: (data) => ({
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        items: page.items.map((item): XPostProps["data"] => {
+          const contentObj = item.content;
+          let text = "";
+          let mediaArray: string[] = [];
+
+          if (!contentObj) return {};
+
+          if ("content" in contentObj) text = contentObj.content || "";
+          else if ("description" in contentObj)
+            text = contentObj.description || "";
+          else if ("details" in contentObj) text = contentObj.details || "";
+
+          if ("object_links" in contentObj && contentObj.object_links)
+            mediaArray = contentObj.object_links;
+          else if ("images" in contentObj && contentObj.images)
+            mediaArray = contentObj.images;
+          else if ("cover_image" in contentObj && contentObj.cover_image)
+            mediaArray = [contentObj.cover_image];
+
+          let mType: PostMediaType | undefined = undefined;
+          let mObj: XPostProps["data"]["media"] = undefined;
+
+          if (mediaArray && mediaArray.length > 0) {
+            const firstType = getMediaType(mediaArray[0]);
+
+            if (firstType === "video") {
+              mType = mediaArray.length > 1 ? "videos" : "video";
+              mObj = {
+                videos: mediaArray.map((url) => ({ url }) as MediaVideo),
+              };
+            } else if (firstType === "audio") {
+              mType = "audio";
+              mObj = { audio: { url: mediaArray[0] } as MediaAudio };
+            } else if (firstType === "doc") {
+              mType = "doc";
+              mObj = {
+                doc: {
+                  url: mediaArray[0],
+                  name: mediaArray[0].split("/").pop() || "Document",
+                } as MediaDoc,
+              };
+            } else {
+              mType = mediaArray.length > 1 ? "gallery" : "image";
+              mObj = {
+                images: mediaArray.map((url) => ({ url }) as MediaImage),
+              };
+            }
+          }
+          if (contentObj.is_poll) {
+            mType = "poll";
+            if (contentObj.poll) {
+              mObj = {
+                poll: {
+                  options: contentObj.poll.options?.map((o) => ({
+                    id: o.id,
+                    name: o.text || "",
+                    votes: o.votes || 0,
+                  })) || [],
+                  isVoted: contentObj.is_voted,
+                  votedOptionId: contentObj.vote_option_id,
+                },
+              };
+            }
+          }
+
+          return {
+            id: item.source_id,
+            sourceType: item.source_type,
+            isLiked: item.is_liked,
+            isBookmarked: item.is_bookmarked,
+            isPoll: contentObj.is_poll,
+            isVoted: contentObj.is_voted,
+            voteOptionId: contentObj.vote_option_id,
+            mentions: contentObj.mentions,
+
+            author: contentObj.author_name || "Unknown User",
+            username: contentObj.author_slug || "unknown",
+            avatar: contentObj.author_pfp,
+            content: text,
+            time: item.created_at
+              ? new Date(item.created_at).toLocaleDateString()
+              : "",
+            likes: item.likes_count?.toString(),
+            replies: item.comment_count?.toString(),
+            retweets: item.shares?.toString(),
+            labels: item.content.tags,
+            views: "0",
+            verified: true,
+            verifiedType: "blue",
+            mediaType: mType,
+            media: mObj,
+            pinned: false,
+            promoted: false,
+            sensitive: false,
+            bookmarks: item.is_bookmarked ? "1" : "0",
+          };
+        }),
+      })),
+    }),
+  });
+};
+
+export const useGetPostById = (
+  id: string,
+  { enabled }: { enabled?: boolean },
+) => {
+  return useQuery({
+    queryKey: feedQueryKeys.getPostById(id),
+    queryFn: () => fetchPostById(id),
+    select: (response): XPostProps["data"] => {
+      const item = response?.data;
+      if (!item) return {};
+
+      const text = item.content || "";
+      const mediaArray: string[] = item.object_links || [];
+
+      let mType: PostMediaType | undefined = undefined;
+      let mObj: XPostProps["data"]["media"] = undefined;
+
+      if (mediaArray && mediaArray.length > 0) {
+        const firstType = getMediaType(mediaArray[0]);
+
+        if (firstType === "video") {
+          mType = mediaArray.length > 1 ? "videos" : "video";
+          mObj = {
+            videos: mediaArray.map((url) => ({ url }) as MediaVideo),
+          };
+        } else if (firstType === "audio") {
+          mType = "audio";
+          mObj = { audio: { url: mediaArray[0] } as MediaAudio };
+        } else if (firstType === "doc") {
+          mType = "doc";
+          mObj = {
+            doc: {
+              url: mediaArray[0],
+              name: mediaArray[0].split("/").pop() || "Document",
+            } as MediaDoc,
+          };
+        } else {
+          mType = mediaArray.length > 1 ? "gallery" : "image";
+          mObj = {
+            images: mediaArray.map((url) => ({ url }) as MediaImage),
+          };
+        }
+      }
+
+      if (item.is_poll) {
+        mType = "poll";
+        if (item.poll) {
+          mObj = {
+            poll: {
+              options: item.poll.options?.map((o) => ({
+                id: o.id,
+                name: o.text || "",
+                votes: o.votes || 0,
+              })) || [],
+              isVoted: item.is_voted,
+              votedOptionId: item.vote_option_id,
+            },
+          };
+        }
+      }
+
+      return {
+        id: item._id,
+        sourceType: "post",
+        isLiked: false,
+        isBookmarked: item.is_bookmarked,
+        isPoll: item.is_poll,
+        isVoted: item.is_voted,
+        voteOptionId: item.vote_option_id,
+        mentions: item.mentions,
+        author: item.author_name || "Unknown User",
+        username: item.author_slug || "unknown",
+        avatar: item.author_pfp,
+        content: text,
+        time: item.created_at
+          ? new Date(item.created_at).toLocaleDateString()
+          : "",
+        likes: item.likes?.toString(),
+        replies: "0",
+        retweets: item.shares?.toString(),
+        views: "0",
+        verified: true,
+        verifiedType: "blue",
+        mediaType: mType,
+        media: mObj,
+        pinned: false,
+        promoted: false,
+        sensitive: false,
+        labels: item.tags,
+        bookmarks: item.is_bookmarked ? "1" : "0",
+      };
+    },
+    enabled,
   });
 };
 
@@ -85,7 +303,7 @@ export const createPostFn = async (
   payload: TCreatePostDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.post<TApiBaseResponse>(
-    API_ENDPOINTS.feed.post,
+    API_ENDPOINTS.feed.post(),
     payload,
   );
   return data;
@@ -105,7 +323,7 @@ export const unlikeFeedFn = async (
   payload: TLikeFeedDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.delete<TApiBaseResponse>(
-    API_ENDPOINTS.engagement.unlike,
+    API_ENDPOINTS.engagement.like,
     { params: payload },
   );
   return data;
@@ -152,6 +370,9 @@ export const useToggleLike = () => {
   return useMutation({
     mutationFn: (variables: TLikeFeedDTO & { isLiked: boolean }) =>
       variables.isLiked ? unlikeFeedFn(variables) : likeFeedFn(variables),
+    meta: {
+      disableGlobalErrorToast: true,
+    },
     onMutate: async (variables) => {
       await queryClient.cancelQueries({
         queryKey: [feedStandaloneKeys.getInfinite],

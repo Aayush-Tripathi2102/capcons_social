@@ -70,6 +70,8 @@ export interface MediaPoll {
   endsIn?: string;
   isVoted?: boolean;
   votedOptionId?: string | null;
+  postId?: string;
+  totalVotes?: number;
 }
 
 export interface MediaLocation {
@@ -111,6 +113,14 @@ export interface ThreadItem {
 
 export interface XPostProps {
   data: {
+    id?: string;
+    sourceType?: string;
+    isLiked?: boolean;
+    isBookmarked?: boolean;
+    isPoll?: boolean;
+    isVoted?: boolean;
+    voteOptionId?: string;
+    mentions?: string[];
     author?: string;
     username?: string;
     avatar?: string;

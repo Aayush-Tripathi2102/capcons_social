@@ -60,7 +60,7 @@ export const API_ENDPOINTS = {
   feed: {
     list: (start: number, limit: number) =>
       `/feed/feed?start=${start}&limit=${limit}`,
-    post: "/ugc/post/",
+    post: (id?: string) => id ? `/ugc/post/${id}` : "/ugc/post/",
     votePoll: "/ugc/post/poll/vote",
   },
   engagement: {

@@ -2,6 +2,7 @@ import React from "react";
 import { MediaPoll, PollOption } from "./type";
 import { BarList } from "@/components/charts/barListChart";
 import { cn } from "@/lib/utils";
+import { useVotePoll } from "@/hooks/api";
 
 export function PollComponent({
   options: initialOptions,
@@ -9,74 +10,102 @@ export function PollComponent({
   allowRevote = false,
   className,
   endsIn,
-  isVoted: initialIsVoted = false,
-  votedOptionId: initialVotedOptionId = null,
+  isVoted = false,
+  votedOptionId = null,
+  postId,
+  totalVotes: propTotalVotes,
 }: MediaPoll) {
-  const [options, setOptions] = React.useState(initialOptions);
-  const [isVoted, setIsVoted] = React.useState(initialIsVoted);
-  const [votedOptionId, setVotedOptionId] = React.useState<string | null>(
-    initialVotedOptionId,
+  const [options, setOptions] = React.useState<PollOption[] | null>(
+    initialOptions || null,
+  );
+  const [isUserVoted, setIsUserVoted] = React.useState(isVoted);
+  const [userVotedOptionId, setUserVotedOptionId] = React.useState<string | null>(votedOptionId ?? null);
+  const { mutateAsync: votePoll } = useVotePoll();
+
+  console.log(
+    "options", options,
+    "showPercentage", showPercentage,
+    "allowRevote", allowRevote,
+    "endsIn", endsIn,
+    "isVoted", isVoted,
+    "votedOptionId", votedOptionId,
+    "propTotalVotes", propTotalVotes,
   );
 
-  const totalVotes = React.useMemo(
-    () => options.reduce((sum, opt) => sum + opt.votes, 0),
-    [options],
-  );
+  const totalVotes = React.useMemo(() => {
+    const sum = options?.reduce((sum, opt) => sum + opt.votes, 0) ?? 0;
+    return sum > 0 ? sum : (propTotalVotes ?? 0);
+  }, [options, propTotalVotes]);
+  console.log("totalVotes", totalVotes);
+
 
   const winner = React.useMemo(() => {
-    if (totalVotes === 0) return null;
+    if (totalVotes === 0 || !options) return null;
     return [...options].sort((a, b) => b.votes - a.votes)[0];
   }, [options, totalVotes]);
 
-  const handleVote = (option: PollOption) => {
-    if (isVoted && !allowRevote) return;
+  const handleVote = async (option: PollOption) => {
+    if ((isVoted && !allowRevote) || !postId) return;
 
     setOptions((prev) =>
-      prev.map((opt) =>
-        opt.id === option.id ? { ...opt, votes: opt.votes + 1 } : opt,
-      ),
+      prev
+        ? prev.map((opt) =>
+            opt.id === option.id ? { ...opt, votes: opt.votes + 1 } : opt,
+          )
+        : null,
     );
 
-    setIsVoted(true);
-    setVotedOptionId(option.id);
+    setIsUserVoted(true);
+    setUserVotedOptionId(option.id);
+
+    await votePoll({
+      poll_id: postId ?? "",
+      option_id: option.id,
+    });
   };
 
   const formattedData = React.useMemo(() => {
-    return options.map((opt) => ({
+    return options?.map((opt) => ({
       ...opt,
       value: opt.votes,
       percentage:
-        totalVotes === 0 ? 0 : Math.round((opt.votes / totalVotes) * 100),
+        totalVotes === 0 || !totalVotes || !options
+          ? 0
+          : Math.round((opt.votes / totalVotes) * 100),
     }));
   }, [options, totalVotes]);
+
+  console.log("formattedData", formattedData);
 
   return (
     <div className={cn("mt-3", className)}>
       <BarList
-        data={formattedData}
+        data={formattedData ?? []}
         sortOrder="descending"
         onValueChange={(item) => handleVote(item)}
         valueFormatter={(value) => {
+          if (!totalVotes) return "0%";
           const percentage =
             totalVotes === 0 ? 0 : Math.round((value / totalVotes) * 100);
 
           return showPercentage ? `${percentage}%` : value.toLocaleString();
         }}
+        aria-disabled={isVoted && !allowRevote}
       />
 
       <p className="flex items-center gap-1 px-1 text-[13px] text-zinc-500 dark:text-zinc-400 select-none">
         <span>
-          {totalVotes.toLocaleString()} vote{totalVotes !== 1 ? "s" : ""}
+          {totalVotes?.toLocaleString()} vote{totalVotes !== 1 ? "s" : ""}
         </span>
         <span aria-hidden>·</span>
         <span>{endsIn ? `Ends in ${endsIn}` : "Final"}</span>
-        {isVoted && votedOptionId && (
+        {isUserVoted && userVotedOptionId && (
           <>
             <span aria-hidden>·</span>
             <span>
               You voted for{" "}
               <strong className="text-zinc-700 dark:text-zinc-300 font-medium">
-                {options.find((o) => o.id === votedOptionId)?.name}
+                {options?.find((o) => o.id === votedOptionId)?.name}
               </strong>
             </span>
           </>

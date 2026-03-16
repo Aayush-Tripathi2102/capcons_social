@@ -1,4 +1,4 @@
-import { XPostProps, PostMediaType } from "./type";
+import { XPostProps, PostMediaType, PollOption } from "./type";
 import { AudioComponent } from "./AudioComponent";
 import { BlogComponent } from "./BlogComponent";
 import { DocComponent } from "./DocumentComponent";
@@ -13,9 +13,19 @@ import { VideoComponent } from "./VideoComponent";
 export function NestedMedia({
   media,
   mediaType,
+  postId,
+  isVoted,
+  votedOptionId,
+  options,
+  totalVotes,
 }: {
   media: NonNullable<XPostProps["data"]["media"]>;
   mediaType?: PostMediaType;
+  postId?: string;
+  isVoted?: boolean;
+  options?: PollOption[];
+  votedOptionId?: string | null;
+  totalVotes?: number;
 }) {
   if (!media) return null;
 
@@ -24,7 +34,7 @@ export function NestedMedia({
   if (media.audio) return <AudioComponent audio={media.audio} />;
   if (media.doc) return <DocComponent doc={media.doc} />;
   if (media.link) return <LinkComponent link={media.link} />;
-  if (media.poll) return <PollComponent {...media.poll} />;
+  if (media.poll) return <PollComponent {...media.poll} postId={postId} isVoted={isVoted} votedOptionId={votedOptionId} options={options ?? []} totalVotes={totalVotes}/>;
   if (media.location) return <LocationComponent location={media.location} />;
   if (media.event) return <EventComponent event={media.event} />;
   if (media.blog) return <BlogComponent blog={media.blog} />;
