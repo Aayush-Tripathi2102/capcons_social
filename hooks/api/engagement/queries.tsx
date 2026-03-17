@@ -1,5 +1,6 @@
 // hooks/api/engagement/queries.tsx
 import {
+  InfiniteData,
   useInfiniteQuery,
   useMutation,
   useQueryClient,
@@ -18,6 +19,7 @@ import {
   TVotePollDTO,
   TVotePollResponse,
 } from "./types";
+import { feedStandaloneKeys, TFeedResponse } from "../feed";
 
 /* -------------------------------------------------------------------------- */
 /*                             Query Key Setup                                */
@@ -132,14 +134,48 @@ export const useCreateComment = () => {
 
   return useMutation({
     mutationFn: createCommentFn,
-    onSuccess: async (_, variables) => {
-      // Invalidate relevant comment thread
+    onMutate: async (variables) => {
+      await queryClient.cancelQueries({
+        queryKey: [feedStandaloneKeys.getInfinite],
+      });
+
+      const previousFeeds = queryClient.getQueryData<
+        InfiniteData<TFeedResponse>
+      >([feedStandaloneKeys.getInfinite]);
+
+      queryClient.setQueriesData<InfiniteData<TFeedResponse>>(
+        { queryKey: [feedStandaloneKeys.getInfinite] },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              items: page.items.map((item) => {
+                if (item.source_id !== variables.target_id) return item;
+                return {
+                  ...item,
+                  comment_count: item.comment_count + 1,
+                };
+              }),
+            })),
+          };
+        },
+      );
+
+      return { previousFeeds };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousFeeds) {
+        queryClient.setQueryData(
+          [feedStandaloneKeys.getInfinite],
+          context.previousFeeds,
+        );
+      }
+    },
+    onSettled: async () => {
       await queryClient.invalidateQueries({
-        queryKey: engagementQueryKeys.getCommentsInfinite({
-          targetId: variables.target_id,
-          targetType: variables.target_type,
-          length: 10, // Default length
-        }),
+        queryKey: [feedStandaloneKeys.getInfinite],
       });
     },
   });
@@ -159,7 +195,43 @@ export const useDeleteComment = () => {
 };
 
 export const useVotePoll = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: votePollFn,
+    onMutate: async (variables) => {
+     await queryClient.cancelQueries({
+        queryKey: [feedStandaloneKeys.getInfinite],
+      });
+
+      const previousFeeds = queryClient.getQueryData<InfiniteData<TFeedResponse>>([
+        feedStandaloneKeys.getInfinite,
+      ]);
+
+      queryClient.setQueriesData<InfiniteData<TFeedResponse>>(
+        { queryKey: [feedStandaloneKeys.getInfinite] },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+          }
+        },
+      );
+
+      return { previousFeeds };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousFeeds) {
+        queryClient.setQueryData(
+          [feedStandaloneKeys.getInfinite],
+          context.previousFeeds,
+        );
+      }
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [feedStandaloneKeys.getInfinite],
+      });
+    },
   });
 };

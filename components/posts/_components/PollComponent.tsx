@@ -10,7 +10,7 @@ export function PollComponent({
   allowRevote = false,
   className,
   endsIn,
-  isVoted = false,
+  isVoted,
   votedOptionId = null,
   postId,
   totalVotes: propTotalVotes,
@@ -19,7 +19,9 @@ export function PollComponent({
     initialOptions || null,
   );
   const [isUserVoted, setIsUserVoted] = React.useState(isVoted);
-  const [userVotedOptionId, setUserVotedOptionId] = React.useState<string | null>(votedOptionId ?? null);
+  const [userVotedOptionId, setUserVotedOptionId] = React.useState<
+    string | null
+  >(votedOptionId ?? null);
   const { mutateAsync: votePoll } = useVotePoll();
 
   console.log(
@@ -33,11 +35,11 @@ export function PollComponent({
   );
 
   const totalVotes = React.useMemo(() => {
+
     const sum = options?.reduce((sum, opt) => sum + opt.votes, 0) ?? 0;
     return sum > 0 ? sum : (propTotalVotes ?? 0);
   }, [options, propTotalVotes]);
-  console.log("totalVotes", totalVotes);
-
+  // console.log("totalVotes", totalVotes);
 
   const winner = React.useMemo(() => {
     if (totalVotes === 0 || !options) return null;
@@ -45,7 +47,7 @@ export function PollComponent({
   }, [options, totalVotes]);
 
   const handleVote = async (option: PollOption) => {
-    if ((isVoted && !allowRevote) || !postId) return;
+    if ((isUserVoted && !allowRevote) || !postId) return;
 
     setOptions((prev) =>
       prev
@@ -75,14 +77,18 @@ export function PollComponent({
     }));
   }, [options, totalVotes]);
 
-  console.log("formattedData", formattedData);
+  // console.log("formattedData", formattedData);
 
   return (
     <div className={cn("mt-3", className)}>
       <BarList
         data={formattedData ?? []}
         sortOrder="descending"
-        onValueChange={(item) => handleVote(item)}
+      
+        onValueChange={(item) => {
+          if (isUserVoted && !allowRevote) return;
+          handleVote(item);
+        }}
         valueFormatter={(value) => {
           if (!totalVotes) return "0%";
           const percentage =
@@ -90,27 +96,29 @@ export function PollComponent({
 
           return showPercentage ? `${percentage}%` : value.toLocaleString();
         }}
-        aria-disabled={isVoted && !allowRevote}
+        aria-disabled={isUserVoted && !allowRevote}
       />
 
-      <p className="flex items-center gap-1 px-1 text-[13px] text-zinc-500 dark:text-zinc-400 select-none">
-        <span>
-          {totalVotes?.toLocaleString()} vote{totalVotes !== 1 ? "s" : ""}
-        </span>
-        <span aria-hidden>·</span>
-        <span>{endsIn ? `Ends in ${endsIn}` : "Final"}</span>
-        {isUserVoted && userVotedOptionId && (
-          <>
-            <span aria-hidden>·</span>
-            <span>
-              You voted for{" "}
-              <strong className="text-zinc-700 dark:text-zinc-300 font-medium">
-                {options?.find((o) => o.id === votedOptionId)?.name}
-              </strong>
-            </span>
-          </>
-        )}
-      </p>
+      {isUserVoted && (
+        <p className="flex items-center gap-1 px-1 text-[13px] text-zinc-500 dark:text-zinc-400 select-none">
+          <span>
+            {totalVotes?.toLocaleString()} vote{totalVotes !== 1 ? "s" : ""}
+          </span>
+          <span aria-hidden>·</span>
+          <span>{endsIn ? `Ends in ${endsIn}` : "Final"}</span>
+          {isUserVoted && userVotedOptionId && (
+            <>
+              <span aria-hidden>·</span>
+              <span>
+                You voted for{" "}
+                <strong className="text-zinc-700 dark:text-zinc-300 font-medium">
+                  {options?.find((o) => o.id === votedOptionId)?.name}
+                </strong>
+              </span>
+            </>
+          )}
+        </p>
+      )}
     </div>
   );
 }

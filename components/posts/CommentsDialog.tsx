@@ -33,14 +33,27 @@ export default function CommentsDialog({
     avatar,
     content,
     time,
+    likes,
+    retweets,
+    replies,
+    views,
     verified,
-    verifiedType,
+    verifiedType = "blue",
     mediaType,
     media,
+    pinned,
+    promoted,
     sensitive,
     labels,
     replyTo,
+    isPoll,
+    isVoted,
+    bookmarks,
+    voteOptionId,
   } = post ?? {};
+
+  const options = media?.poll?.options;
+
 
   const [sensitiveRevealed, setSensitiveRevealed] = React.useState(false);
 
@@ -134,7 +147,13 @@ export default function CommentsDialog({
                         <NestedMedia
                           media={media}
                           mediaType={mediaType}
-                          postId={postId}
+                          postId={post?.id}
+                          isVoted={isPoll ? isVoted : false}
+                          votedOptionId={isPoll ? voteOptionId : null}
+                          options={isPoll ? options : undefined}
+                          totalVotes={
+                            isPoll ? media.poll?.totalVotes : undefined
+                          }
                         />
                       )}
                     </>

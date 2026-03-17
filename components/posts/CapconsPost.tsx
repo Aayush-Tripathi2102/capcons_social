@@ -1,7 +1,7 @@
 "use client";
 
 import { demoXPost } from "@/lib/demo";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import {
   Heart,
   MessageCircle,
@@ -17,7 +17,7 @@ import { NestedMedia } from "./_components/NestedComponent";
 import { XPostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
 import Image from "next/image";
-import { useToggleLike } from "@/hooks/api";
+import { useToggleBookmark, useToggleLike } from "@/hooks/api";
 import CommentsDialog from "./CommentsDialog";
 
 export function VerifiedBadge({
@@ -38,6 +38,9 @@ export function XPost({ data }: XPostProps) {
   const resolved = data ?? (demoXPost as XPostProps["data"]);
   const [commentDialogOpen, setCommentDialogOpen] = useState(false);
   const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
+  const [isBookmarked, setIsBookmarked] = useState(resolved?.isBookmarked);
+  const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
+    useToggleBookmark();
 
   const handleLike = async () => {
     if (!resolved?.id || !resolved?.sourceType) return;
@@ -46,6 +49,15 @@ export function XPost({ data }: XPostProps) {
       target_type: resolved.sourceType,
       isLiked: !!resolved.isLiked,
     });
+  };
+
+  const handleBookmark = async () => {
+    if (!resolved?.id || !resolved?.sourceType) return;
+    await toggleBookmark({
+      source_id: resolved.id,
+      isBookmarked: !!isBookmarked,
+    });
+    setIsBookmarked(!isBookmarked);
   };
 
   const {
@@ -74,9 +86,7 @@ export function XPost({ data }: XPostProps) {
   } = resolved ?? {};
 
   const options = media?.poll?.options;
-  if (options) {
-    console.log(resolved, options);
-  }
+  console.log(resolved);
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
 
   if (!author && !content) return null;
@@ -125,7 +135,7 @@ export function XPost({ data }: XPostProps) {
                 </span>
               )}
               {time && (
-                <span className="text-muted-foreground text-sm">· {time}</span>
+                <span className="text-muted-foreground text-sm">· {formatDate(time)}</span>
               )}
             </div>
           )}
@@ -210,15 +220,15 @@ export function XPost({ data }: XPostProps) {
                   <span>{replies}</span>
                 </button>
               )}
-              {retweets !== undefined && (
-                <button
-                  aria-label="Repost"
-                  className="flex items-center gap-1.5 hover:text-green-500 transition-colors text-xs cursor-pointer"
-                >
-                  <Repeat2 className="h-4 w-4" />
-                  <span>{retweets}</span>
-                </button>
-              )}
+              {/* {retweets !== undefined && ( */}
+              <button
+                aria-label="Repost"
+                className="flex items-center gap-1.5 hover:text-green-500 transition-colors text-xs cursor-pointer"
+              >
+                <Repeat2 className="h-4 w-4 " />
+                <span>{retweets || 0}</span>
+              </button>
+              {/* )} */}
               {likes !== undefined && (
                 <button
                   aria-label="Like"
@@ -261,16 +271,27 @@ export function XPost({ data }: XPostProps) {
               {bookmarks !== undefined && (
                 <button
                   aria-label="Bookmark"
-                  className="flex items-center gap-1.5 hover:text-blue-500 transition-colors text-xs cursor-pointer"
+                  className={
+                    "flex items-center gap-1.5 hover:text-blue-500 transition-colors text-xs cursor-pointer"
+                  }
+                  onClick={handleBookmark}
+                  disabled={isBookmarkPending}
                 >
-                  <Bookmark className="h-4 w-4" />
-                  <span>{bookmarks}</span>
+                  <Bookmark
+                    className={cn(
+                      "h-4 w-4",
+                      isBookmarked && "fill-blue-500 stroke-blue-500!",
+                    )}
+                  />
+                  {/* <span>{bookmarks}</span> */}
                 </button>
               )}
               {bookmarks === undefined && (
                 <button
                   aria-label="Bookmark"
                   className="hover:text-blue-500 transition-colors cursor-pointer"
+                  onClick={handleBookmark}
+                  disabled={isBookmarkPending}
                 >
                   <Bookmark className="h-4 w-4" />
                 </button>

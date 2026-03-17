@@ -113,6 +113,46 @@ export function clamp(num: number, min: number, max: number): number {
   return Math.min(Math.max(num, min), max);
 }
 
+export function formatDate(
+  dateString?: string | null,
+  showYear = false,
+  shortDate = false,
+) {
+  if (!dateString || typeof dateString !== "string") return "";
+
+  const zeroDates = [
+    "0001-01-01T00:00:00Z",
+    "0001-01-01T00:00:00.000Z",
+    "0001-01-01T00:00:00",
+  ];
+
+  if (zeroDates.includes(dateString)) {
+    return "";
+  }
+
+  let d = dateString.endsWith("Z") ? dateString : dateString + "Z";
+
+  if (/Z$/.test(d) && !/\.\d+Z$/.test(d)) {
+    d = d.replace("Z", ".000Z");
+  }
+
+  d = d.replace(/\.(\d{1,2})Z$/, (_, ms) => `.${ms.padEnd(3, "0")}Z`);
+
+  d = d.replace(/\.(\d{4,})Z$/, (_, ms) => `.${ms.substring(0, 3)}Z`);
+
+  const parsed = parseISO(d);
+  if (isNaN(parsed.getTime())) return "";
+
+  return format(
+    parsed,
+    showYear
+      ? "dd LLL yyyy 'at' hh:mm a"
+      : shortDate
+        ? "dd LLL yyyy"
+        : "dd LLL 'at' hh:mm a",
+  );
+}
+
 export const formatWeight = (weight: number, unit: string) => {
   return `${weight} ${unit}`;
 };

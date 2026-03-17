@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useGetProfile } from "@/hooks/api";
 import { cn, generateFallback } from "@/lib/utils";
 import Link from "next/link";
 
@@ -19,6 +20,9 @@ export function CreatorAvatar({
   username,
 }: CreatorAvatarProps) {
   const generatedFallback = generateFallback(name);
+  const { data: userProfile } = useGetProfile();
+  console.log(username, name);
+
   return (
     <div className="flex gap-2">
       <Avatar
@@ -29,21 +33,22 @@ export function CreatorAvatar({
           className,
         )}
       >
-        <AvatarImage src={src ?? generatedFallback} alt={alt} />
+        <AvatarImage
+          src={userProfile?.profile_picture || src || generatedFallback}
+          alt={alt}
+        />
         <AvatarFallback>
           {generatedFallback || name.slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="flex flex-col">
-        {username && (
-          <span className="text-sm capitalize font-semibold text-zinc-900 dark:text-zinc-100">
-            {username?.toLowerCase()}
-          </span>
-        )}
+        <span className="text-sm capitalize font-semibold text-zinc-900 dark:text-zinc-100">
+          {userProfile?.name?.toLowerCase() || name.toLowerCase()}
+        </span>
         <Link
-          href={`/profile/${username}`}
+          href={`/profile/${userProfile?.username}`}
           className=" text-xs  text-muted-foreground"
-        >{`@${username}`}</Link>
+        >{`@${userProfile?.username}`}</Link>
       </div>
     </div>
   );

@@ -376,10 +376,10 @@ export function PostCreator({
         <CreatorAvatar
           src={avatarUrl}
           alt={userName ?? "User"}
-          name={userName ?? "User"}
+          name={"John"}
           className="border! border-border!"
           size="md"
-          username={userName}
+          username={"John"}
         />
         <div className="flex items-center gap-0.5 px-3 py-1.5  flex-wrap">
           {formattingActions.map((action, idx) => {

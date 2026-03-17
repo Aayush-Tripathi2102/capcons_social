@@ -74,6 +74,7 @@ export function DocComponent({ doc }: { doc: MediaDoc }) {
             rel="noopener noreferrer"
             className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary/10 hover:text-primary transition-all text-muted-foreground"
             aria-label="Download"
+            download={doc.name}
           >
             <Download className="w-4 h-4" />
           </Link>

@@ -150,11 +150,12 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             if (contentObj.poll) {
               mObj = {
                 poll: {
-                  options: contentObj.poll.options?.map((o) => ({
-                    id: o.id,
-                    name: o.text || "",
-                    votes: o.votes || 0,
-                  })) || [],
+                  options:
+                    contentObj.poll.options?.map((o) => ({
+                      id: o.id,
+                      name: o.text || "",
+                      votes: o.votes || 0,
+                    })) || [],
                   isVoted: contentObj.is_voted,
                   votedOptionId: contentObj.vote_option_id,
                 },
@@ -166,7 +167,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             id: item.source_id,
             sourceType: item.source_type,
             isLiked: item.is_liked,
-            isBookmarked: item.is_bookmarked,
+            isBookmarked: item.content.is_bookmarked,
             isPoll: contentObj.is_poll,
             isVoted: contentObj.is_voted,
             voteOptionId: contentObj.vote_option_id,
@@ -191,7 +192,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             pinned: false,
             promoted: false,
             sensitive: false,
-            bookmarks: item.is_bookmarked ? "1" : "0",
+            bookmarks: item.content.is_bookmarked ? "1" : "0",
           };
         }),
       })),
@@ -248,11 +249,12 @@ export const useGetPostById = (
         if (item.poll) {
           mObj = {
             poll: {
-              options: item.poll.options?.map((o) => ({
-                id: o.id,
-                name: o.text || "",
-                votes: o.votes || 0,
-              })) || [],
+              options:
+                item.poll.options?.map((o) => ({
+                  id: o.id,
+                  name: o.text || "",
+                  votes: o.votes || 0,
+                })) || [],
               isVoted: item.is_voted,
               votedOptionId: item.vote_option_id,
             },
@@ -342,7 +344,7 @@ export const unbookmarkFeedFn = async (
   payload: TBookmarkFeedDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.delete<TApiBaseResponse>(
-    API_ENDPOINTS.engagement.unbookmark(payload.source_id),
+    API_ENDPOINTS.engagement.bookmark(payload.source_id),
   );
   return data;
 };
