@@ -76,6 +76,7 @@ export interface PostCreatorProps {
   className?: string;
   showOptions?: boolean;
   submitBtnText?: string;
+  quotedPost?: React.ReactNode;
 }
 
 export const PLATFORM_CONFIG = {

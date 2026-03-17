@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
 import { useGetPostById } from "@/hooks/api/feed/queries";
 import Image from "next/image";
 import { Card } from "../ui/card";
-import { cn } from "@/lib/utils";
 import { AlertCircle } from "lucide-react";
 import { PostLinkPreview } from "./PostLinkPreview";
 import { VerifiedBadge } from "./CapconsPost";
@@ -43,7 +42,6 @@ export default function ReshareDialog({
     pinned,
     promoted,
     sensitive,
-    labels,
     replyTo,
     isPoll,
     isVoted,
@@ -56,118 +54,94 @@ export default function ReshareDialog({
 
   const [sensitiveRevealed, setSensitiveRevealed] = React.useState(false);
 
+  const quotedPostContent = (
+    <div className="flex gap-3 p-3">
+      {avatar && (
+        <div className="h-5 w-5 rounded-full relative bg-foreground text-background flex items-center justify-center font-semibold text-xs shrink-0 rounded-full overflow-hidden mt-0.5">
+          <Image src={avatar} alt="pfp-image" fill className="object-cover" />
+        </div>
+      )}
+      <div className="flex-1 min-w-0">
+        {/* Header row */}
+        {(author || username || time) && (
+          <div className="flex items-center gap-1 flex-wrap">
+            {author && <span className="font-bold text-xs">{author}</span>}
+            {verified && <VerifiedBadge type={verifiedType} />}
+            {username && (
+              <span className="text-muted-foreground text-xs">
+                @{username}
+              </span>
+            )}
+            {time && (
+              <span className="text-muted-foreground text-xs">· {time}</span>
+            )}
+          </div>
+        )}
+
+        {/* Reply-to context */}
+        {replyTo && (
+          <p className="text-[10px] text-muted-foreground mt-0.5">
+            Replying to <span className="text-blue-500">{replyTo}</span>
+          </p>
+        )}
+
+        {/* Content */}
+        {content && (
+          <p className="text-xs mt-1 whitespace-pre-wrap">{content}</p>
+        )}
+
+        {/* Link Preview — only shown if no other rich media */}
+        {!media && content && <PostLinkPreview content={content} />}
+
+        {media && (
+          <div className="mt-2">
+            {sensitive && !sensitiveRevealed ? (
+              <div
+                className="rounded-2xl border border-border bg-muted/40 flex flex-col items-center justify-center gap-2 py-6 cursor-pointer"
+                onClick={() => setSensitiveRevealed(true)}
+              >
+                <AlertCircle className="h-5 w-5 text-muted-foreground" />
+                <p className="text-[10px] text-muted-foreground font-medium">
+                  Sensitive content — tap to reveal
+                </p>
+              </div>
+            ) : (
+              <>
+                {mediaType === "repost" && media.originalPost && (
+                  <RepostComponent resharePid={post?.resharePid ?? ""} />
+                )}
+                {mediaType === "quote" && media.originalPost && (
+                  <QuoteComponent original={media.originalPost} />
+                )}
+
+                {mediaType !== "repost" && mediaType !== "quote" && (
+                  <NestedMedia
+                    media={media}
+                    mediaType={mediaType}
+                    postId={post?.id}
+                    isVoted={isPoll ? isVoted : false}
+                    votedOptionId={isPoll ? voteOptionId : null}
+                    options={isPoll ? options : undefined}
+                    totalVotes={isPoll ? media.poll?.totalVotes : undefined}
+                  />
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={"p-2! overflow-y-auto"}>
-        <div className={cn("bg-card p-4")}>
-          <div className="flex gap-3">
-            {avatar && (
-              <div className="h-10 w-10 rounded-full relative bg-foreground text-background flex items-center justify-center font-semibold text-sm shrink-0 rounded-full overflow-hidden">
-                <Image
-                  src={avatar}
-                  alt="pfp-image"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              {/* Header row */}
-              {(author || username || time) && (
-                <div className="flex items-center gap-1 flex-wrap">
-                  {author && (
-                    <span className="font-bold text-sm">{author}</span>
-                  )}
-                  {verified && <VerifiedBadge type={verifiedType} />}
-                  {username && (
-                    <span className="text-muted-foreground text-sm">
-                      @{username}
-                    </span>
-                  )}
-                  {time && (
-                    <span className="text-muted-foreground text-sm">
-                      · {time}
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* Reply-to context */}
-              {replyTo && (
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Replying to <span className="text-blue-500">{replyTo}</span>
-                </p>
-              )}
-
-              {/* Labels */}
-              {labels && labels.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-1">
-                  {labels.map((label) => (
-                    <span
-                      key={label}
-                      className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Content */}
-              {content && (
-                <p className="text-sm mt-1 whitespace-pre-wrap">{content}</p>
-              )}
-
-              {/* Link Preview — only shown if no other rich media */}
-              {!media && content && <PostLinkPreview content={content} />}
-
-              {media && (
-                <>
-                  {sensitive && !sensitiveRevealed ? (
-                    <div
-                      className="mt-3 rounded-2xl border border-border bg-muted/40 flex flex-col items-center justify-center gap-2 py-10 cursor-pointer"
-                      onClick={() => setSensitiveRevealed(true)}
-                    >
-                      <AlertCircle className="h-6 w-6 text-muted-foreground" />
-                      <p className="text-xs text-muted-foreground font-medium">
-                        Sensitive content — tap to reveal
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      {mediaType === "repost" && media.originalPost && (
-                        <RepostComponent original={media.originalPost} />
-                      )}
-                      {mediaType === "quote" && media.originalPost && (
-                        <QuoteComponent original={media.originalPost} />
-                      )}
-
-                      {mediaType !== "repost" && mediaType !== "quote" && (
-                        <NestedMedia
-                          media={media}
-                          mediaType={mediaType}
-                          postId={post?.id}
-                          isVoted={isPoll ? isVoted : false}
-                          votedOptionId={isPoll ? voteOptionId : null}
-                          options={isPoll ? options : undefined}
-                          totalVotes={
-                            isPoll ? media.poll?.totalVotes : undefined
-                          }
-                        />
-                      )}
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+      <DialogContent className={"p-0 sm:max-w-[600px] overflow-hidden gap-0"}>
         <MinimalExample
           showOptions={false}
           btnText="Reshare"
+          quotedPost={quotedPostContent}
           onSubmit={(data) => {
             console.log(data);
-
             onOpenChange(false);
           }}
         />
@@ -175,3 +149,4 @@ export default function ReshareDialog({
     </Dialog>
   );
 }
+

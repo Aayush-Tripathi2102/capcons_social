@@ -24,16 +24,6 @@ export function PollComponent({
   >(votedOptionId ?? null);
   const { mutateAsync: votePoll } = useVotePoll();
 
-  console.log(
-    "options", options,
-    "showPercentage", showPercentage,
-    "allowRevote", allowRevote,
-    "endsIn", endsIn,
-    "isVoted", isVoted,
-    "votedOptionId", votedOptionId,
-    "propTotalVotes", propTotalVotes,
-  );
-
   const totalVotes = React.useMemo(() => {
 
     const sum = options?.reduce((sum, opt) => sum + opt.votes, 0) ?? 0;

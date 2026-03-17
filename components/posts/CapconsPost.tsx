@@ -17,9 +17,9 @@ import { NestedMedia } from "./_components/NestedComponent";
 import { XPostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
 import Image from "next/image";
-import { useToggleBookmark, useToggleLike } from "@/hooks/api";
+import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
 import CommentsDialog from "./CommentsDialog";
-import ReshareDialog from "./ReshareDialog";
+import { localStorageService } from "@/lib/localStorage";
 
 export function VerifiedBadge({
   type = "blue",
@@ -38,29 +38,12 @@ export function VerifiedBadge({
 export function XPost({ data }: XPostProps) {
   const resolved = data ?? (demoXPost as XPostProps["data"]);
   const [commentDialogOpen, setCommentDialogOpen] = useState(false);
-  const [reshareDialog, setReshareDialog] = useState(false);
   const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
   const [isBookmarked, setIsBookmarked] = useState(resolved?.isBookmarked);
   const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
     useToggleBookmark();
-
-  const handleLike = async () => {
-    if (!resolved?.id || !resolved?.sourceType) return;
-    await likeFeed({
-      target_id: resolved.id,
-      target_type: resolved.sourceType,
-      isLiked: !!resolved.isLiked,
-    });
-  };
-
-  const handleBookmark = async () => {
-    if (!resolved?.id || !resolved?.sourceType) return;
-    await toggleBookmark({
-      source_id: resolved.id,
-      isBookmarked: !!isBookmarked,
-    });
-    setIsBookmarked(!isBookmarked);
-  };
+  const { mutateAsync: createRepost, isPending: isRepostPending } =
+    useCreatePost();
 
   const {
     author,
@@ -86,12 +69,42 @@ export function XPost({ data }: XPostProps) {
     bookmarks,
     isRetweeted,
     voteOptionId,
+    object_links: objectLinks,
   } = resolved ?? {};
+
+  const handleLike = async () => {
+    if (!resolved?.id || !resolved?.sourceType) return;
+    await likeFeed({
+      target_id: resolved.id,
+      target_type: resolved.sourceType,
+      isLiked: !!resolved.isLiked,
+    });
+  };
+
+  const handleBookmark = async () => {
+    if (!resolved?.id || !resolved?.sourceType) return;
+    await toggleBookmark({
+      source_id: resolved.id,
+      isBookmarked: !!isBookmarked,
+    });
+    setIsBookmarked(!isBookmarked);
+  };
+
+  const handleRespost = async () => {
+    await createRepost({
+      author_id: resolved?.authorId || "",
+      author_type: "user",
+      content: content || "",
+      links: objectLinks || [],
+      tags: labels || [],
+      reshare_pid: resolved?.id || "",
+    });
+  };
+
+  console.log(resolved?.resharePid, isRetweeted);
 
   const options = media?.poll?.options;
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
-
-  console.log(resolved);
 
   if (!author && !content) return null;
 
@@ -102,11 +115,7 @@ export function XPost({ data }: XPostProps) {
         onOpenChange={setCommentDialogOpen}
         postId={resolved?.id || ""}
       />
-      <ReshareDialog
-        open={reshareDialog}
-        onOpenChange={setReshareDialog}
-        postId={resolved?.id || ""}
-      />
+
       {/* Pinned / Promoted / Repost meta */}
       {pinned && (
         <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 ml-13">
@@ -159,7 +168,7 @@ export function XPost({ data }: XPostProps) {
           )}
 
           {/* Labels */}
-          {labels && labels.length > 0 && (
+          {labels && !isRetweeted && labels.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1">
               {labels.map((label) => (
                 <span
@@ -173,7 +182,7 @@ export function XPost({ data }: XPostProps) {
           )}
 
           {/* Content */}
-          {content && (
+          {content && !isRetweeted && (
             <p className="text-sm mt-1 whitespace-pre-wrap">{content}</p>
           )}
 
@@ -198,7 +207,7 @@ export function XPost({ data }: XPostProps) {
                     <QuoteComponent original={media.originalPost} />
                   )}
 
-                  {mediaType !== "repost" && mediaType !== "quote" && (
+                  {!isRetweeted && mediaType !== "quote" && (
                     <NestedMedia
                       media={media}
                       mediaType={mediaType}
@@ -209,13 +218,16 @@ export function XPost({ data }: XPostProps) {
                       totalVotes={isPoll ? media.poll?.totalVotes : undefined}
                     />
                   )}
-
-                  {isRetweeted && <RepostComponent original={resolved} />}
                 </>
               )}
             </>
           )}
 
+          {isRetweeted && (
+            <RepostComponent
+              resharePid={resolved.resharePid ?? ""}
+            />
+          )}
           {(replies || retweets || likes || views || bookmarks) && (
             <div className="flex items-center justify-between mt-3 text-muted-foreground max-w-md">
               {replies !== undefined && (
@@ -234,9 +246,7 @@ export function XPost({ data }: XPostProps) {
               <button
                 aria-label="Repost"
                 className="flex items-center gap-1.5 hover:text-green-500 transition-colors text-xs cursor-pointer"
-                onClick={() => {
-                  setReshareDialog(true);
-                }}
+                onClick={handleRespost}
               >
                 <Repeat2 className="h-4 w-4 " />
                 <span>{retweets || 0}</span>

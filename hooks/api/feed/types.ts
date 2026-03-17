@@ -33,7 +33,7 @@ export type TPollPayload = {
 };
 
 export type TCreatePostDTO = {
-  circle_id: string;
+  circle_id?: string;
   author_id: string;
   author_type: "circle" | "user";
   content: string;
@@ -162,6 +162,7 @@ export type TFeedItemContent = (
   mentions?: string[];
   is_bookmarked?: boolean;
   poll?: TPoll;
+  object_links?: string[];
 };
 
 export type TFeedItem = {

@@ -1,13 +1,11 @@
-import { XPostProps } from "./type";
+"use client";
 import { NestedMedia } from "./NestedComponent";
 import Image from "next/image";
+import { useGetPostById } from "@/hooks/api/feed/queries";
 
-export function RepostComponent({
-  original,
-}: {
-  original: XPostProps["data"];
-}) {
-  console.log(original);
+export function RepostComponent({ resharePid }: { resharePid: string}) {
+  const { data: original } = useGetPostById(resharePid);
+
   const options = original?.media?.poll?.options;
   if (!original) return null;
   return (

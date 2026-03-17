@@ -54,7 +54,6 @@ function BarListInner<T>(
 
   const rowHeight = "h-8";
 
-  console.log(selectedOption, data);
 
   return (
     <div
@@ -66,7 +65,6 @@ function BarListInner<T>(
     >
       <div className="relative w-full space-y-1.5">
         {sortedData.map((item, index) => {
-          console.log(item.id, selectedOption)
           return (
           <Component
             key={item.id ?? item.name}

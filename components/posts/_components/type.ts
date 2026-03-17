@@ -115,8 +115,10 @@ export interface XPostProps {
   data: {
     id?: string;
     sourceType?: string;
+    resharePid?: string;
     isLiked?: boolean;
     isBookmarked?: boolean;
+    authorId?: string;
     isPoll?: boolean;
     isVoted?: boolean;
     voteOptionId?: string;
@@ -175,6 +177,7 @@ export interface XPostProps {
     replyTo?: string;
     /** Bookmarks count */
     bookmarks?: string;
+    object_links?: string[];
   };
 }
 

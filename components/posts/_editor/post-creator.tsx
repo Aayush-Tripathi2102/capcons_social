@@ -204,6 +204,7 @@ export function PostCreator({
   className,
   showOptions = true,
   submitBtnText = "Post",
+  quotedPost,
 }: PostCreatorProps) {
   const {
     state,
@@ -407,9 +408,18 @@ export function PostCreator({
         </div>
       </div>
 
+      {quotedPost && (
+        <div className="px-4 py-3">
+          <div className="rounded-2xl border border-border overflow-hidden">
+            {quotedPost}
+          </div>
+        </div>
+      )}
+
       <div className="px-4 py-3">
         <EditorContent editor={editor} />
       </div>
+
 
       {(isPreviewLoading || linkPreview || showOptions) && (
         <div className="px-4 pb-3">

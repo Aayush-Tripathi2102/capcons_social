@@ -102,10 +102,11 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
           let text = "";
           let mediaArray: string[] = [];
 
-          if (!contentObj) return {
-            id: item.source_id,
-            sourceType: item.source_type,
-          } as XPostProps["data"];
+          if (!contentObj)
+            return {
+              id: item.source_id,
+              sourceType: item.source_type,
+            } as XPostProps["data"];
 
           if ("content" in contentObj) text = contentObj.content || "";
           else if ("description" in contentObj)
@@ -176,6 +177,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             voteOptionId: contentObj.vote_option_id,
             mentions: contentObj.mentions,
             author: contentObj.author_name || "Unknown User",
+            authorId: item.author_id,
             username: contentObj.author_slug || "unknown",
             avatar: contentObj.author_pfp,
             content: text,
@@ -184,9 +186,12 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
               : "",
             likes: item?.likes_count?.toString(),
             replies: item?.comment_count?.toString(),
+            resharePid: item?.content?.reshare_pid,
             retweets: item?.shares?.toString(),
             isRetweeted:
-              item?.content?.reshare_pid === "000000000000000000000000" ? false : true,
+              item?.content?.reshare_pid === "000000000000000000000000"
+                ? false
+                : true,
             labels: item?.content?.tags,
             views: "0",
             verified: true,
@@ -197,6 +202,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             promoted: false,
             sensitive: false,
             bookmarks: item.content.is_bookmarked ? "1" : "0",
+            object_links: item?.content?.object_links,
           };
         }),
       })),
@@ -206,7 +212,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
 
 export const useGetPostById = (
   id: string,
-  { enabled }: { enabled?: boolean },
+  { enabled }: { enabled?: boolean } = {},
 ) => {
   return useQuery({
     queryKey: feedQueryKeys.getPostById(id),
@@ -269,6 +275,7 @@ export const useGetPostById = (
       return {
         id: item._id,
         sourceType: "post",
+        authorId: item.author_id,
         isLiked: false,
         isBookmarked: item.is_bookmarked,
         isPoll: item.is_poll,
@@ -285,9 +292,8 @@ export const useGetPostById = (
         likes: item.likes?.toString(),
         replies: "0",
         retweets: item.shares?.toString(),
-        isRetweeted: item?.reshare_pid === "000000000000000000000000"
-            ? false
-            : true,
+        isRetweeted:
+          item?.reshare_pid === "000000000000000000000000" ? false : true,
         views: "0",
         verified: true,
         verifiedType: "blue",
