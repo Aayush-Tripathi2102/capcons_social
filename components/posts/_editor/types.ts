@@ -75,6 +75,7 @@ export interface PostCreatorProps {
   disabled?: boolean;
   className?: string;
   showOptions?: boolean;
+  submitBtnText?: string;
 }
 
 export const PLATFORM_CONFIG = {

@@ -19,6 +19,7 @@ import { PostLinkPreview } from "./PostLinkPreview";
 import Image from "next/image";
 import { useToggleBookmark, useToggleLike } from "@/hooks/api";
 import CommentsDialog from "./CommentsDialog";
+import ReshareDialog from "./ReshareDialog";
 
 export function VerifiedBadge({
   type = "blue",
@@ -37,6 +38,7 @@ export function VerifiedBadge({
 export function XPost({ data }: XPostProps) {
   const resolved = data ?? (demoXPost as XPostProps["data"]);
   const [commentDialogOpen, setCommentDialogOpen] = useState(false);
+  const [reshareDialog, setReshareDialog] = useState(false);
   const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
   const [isBookmarked, setIsBookmarked] = useState(resolved?.isBookmarked);
   const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
@@ -82,12 +84,14 @@ export function XPost({ data }: XPostProps) {
     isPoll,
     isVoted,
     bookmarks,
+    isRetweeted,
     voteOptionId,
   } = resolved ?? {};
 
   const options = media?.poll?.options;
-  console.log(resolved);
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
+
+  console.log(resolved);
 
   if (!author && !content) return null;
 
@@ -96,6 +100,11 @@ export function XPost({ data }: XPostProps) {
       <CommentsDialog
         open={commentDialogOpen}
         onOpenChange={setCommentDialogOpen}
+        postId={resolved?.id || ""}
+      />
+      <ReshareDialog
+        open={reshareDialog}
+        onOpenChange={setReshareDialog}
         postId={resolved?.id || ""}
       />
       {/* Pinned / Promoted / Repost meta */}
@@ -109,7 +118,7 @@ export function XPost({ data }: XPostProps) {
           ✦ Promoted
         </p>
       )}
-      {mediaType === "repost" && (
+      {isRetweeted && (
         <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 ml-13">
           <Repeat2 className="h-3 w-3" /> {author} reposted
         </p>
@@ -135,7 +144,9 @@ export function XPost({ data }: XPostProps) {
                 </span>
               )}
               {time && (
-                <span className="text-muted-foreground text-sm">· {formatDate(time)}</span>
+                <span className="text-muted-foreground text-sm">
+                  · {formatDate(time)}
+                </span>
               )}
             </div>
           )}
@@ -183,9 +194,6 @@ export function XPost({ data }: XPostProps) {
                 </div>
               ) : (
                 <>
-                  {mediaType === "repost" && media.originalPost && (
-                    <RepostComponent original={media.originalPost} />
-                  )}
                   {mediaType === "quote" && media.originalPost && (
                     <QuoteComponent original={media.originalPost} />
                   )}
@@ -201,6 +209,8 @@ export function XPost({ data }: XPostProps) {
                       totalVotes={isPoll ? media.poll?.totalVotes : undefined}
                     />
                   )}
+
+                  {isRetweeted && <RepostComponent original={resolved} />}
                 </>
               )}
             </>
@@ -224,6 +234,9 @@ export function XPost({ data }: XPostProps) {
               <button
                 aria-label="Repost"
                 className="flex items-center gap-1.5 hover:text-green-500 transition-colors text-xs cursor-pointer"
+                onClick={() => {
+                  setReshareDialog(true);
+                }}
               >
                 <Repeat2 className="h-4 w-4 " />
                 <span>{retweets || 0}</span>

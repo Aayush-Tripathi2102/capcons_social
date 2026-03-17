@@ -97,6 +97,7 @@ export function PollComponent({
           return showPercentage ? `${percentage}%` : value.toLocaleString();
         }}
         aria-disabled={isUserVoted && !allowRevote}
+        selectedOption={userVotedOptionId ?? undefined}
       />
 
       {isUserVoted && (

@@ -102,7 +102,10 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
           let text = "";
           let mediaArray: string[] = [];
 
-          if (!contentObj) return {};
+          if (!contentObj) return {
+            id: item.source_id,
+            sourceType: item.source_type,
+          } as XPostProps["data"];
 
           if ("content" in contentObj) text = contentObj.content || "";
           else if ("description" in contentObj)
@@ -172,18 +175,19 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             isVoted: contentObj.is_voted,
             voteOptionId: contentObj.vote_option_id,
             mentions: contentObj.mentions,
-
             author: contentObj.author_name || "Unknown User",
             username: contentObj.author_slug || "unknown",
             avatar: contentObj.author_pfp,
             content: text,
-            time: item.created_at
-              ? new Date(item.created_at).toLocaleDateString()
+            time: item?.created_at
+              ? new Date(item?.created_at).toLocaleDateString()
               : "",
-            likes: item.likes_count?.toString(),
-            replies: item.comment_count?.toString(),
-            retweets: item.shares?.toString(),
-            labels: item.content.tags,
+            likes: item?.likes_count?.toString(),
+            replies: item?.comment_count?.toString(),
+            retweets: item?.shares?.toString(),
+            isRetweeted:
+              item?.content?.reshare_pid === "000000000000000000000000" ? false : true,
+            labels: item?.content?.tags,
             views: "0",
             verified: true,
             verifiedType: "blue",
@@ -209,7 +213,7 @@ export const useGetPostById = (
     queryFn: () => fetchPostById(id),
     select: (response): XPostProps["data"] => {
       const item = response?.data;
-      if (!item) return {};
+      if (!item) return {} as XPostProps["data"];
 
       const text = item.content || "";
       const mediaArray: string[] = item.object_links || [];
@@ -281,6 +285,9 @@ export const useGetPostById = (
         likes: item.likes?.toString(),
         replies: "0",
         retweets: item.shares?.toString(),
+        isRetweeted: item?.reshare_pid === "000000000000000000000000"
+            ? false
+            : true,
         views: "0",
         verified: true,
         verifiedType: "blue",

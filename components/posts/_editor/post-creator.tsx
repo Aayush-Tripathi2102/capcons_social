@@ -203,6 +203,7 @@ export function PostCreator({
   disabled = false,
   className,
   showOptions = true,
+  submitBtnText = "Post",
 }: PostCreatorProps) {
   const {
     state,
@@ -554,7 +555,7 @@ export function PostCreator({
             className="rounded-full text-white"
           >
             {isSubmitting ? <Spinner /> : <Send className="size-3.5" />}
-            {isSubmitting ? "Posting…" : "Post"}
+            {isSubmitting ? "Posting…" : submitBtnText}
           </Button>
         </div>
       </div>

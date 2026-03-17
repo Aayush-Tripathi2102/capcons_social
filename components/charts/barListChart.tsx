@@ -3,10 +3,12 @@ import React from "react";
 import { cn, focusRing } from "@/lib/utils";
 
 type Bar<T> = T & {
-  key?: string;
-  href?: string;
-  value: number;
+  id: string;
   name: string;
+  percentage: number;
+  value: number;
+  votes: number;
+  href?: string;
 };
 
 interface BarListProps<
@@ -17,6 +19,7 @@ interface BarListProps<
   showAnimation?: boolean;
   onValueChange?: (payload: Bar<T>) => void;
   sortOrder?: "ascending" | "descending" | "none";
+  selectedOption?: string;
 }
 
 function BarListInner<T>(
@@ -27,6 +30,7 @@ function BarListInner<T>(
     onValueChange,
     sortOrder = "descending",
     className,
+    selectedOption,
     ...props
   }: BarListProps<T>,
   forwardedRef: React.ForwardedRef<HTMLDivElement>,
@@ -50,6 +54,8 @@ function BarListInner<T>(
 
   const rowHeight = "h-8";
 
+  console.log(selectedOption, data);
+
   return (
     <div
       ref={forwardedRef}
@@ -59,9 +65,11 @@ function BarListInner<T>(
       {...props}
     >
       <div className="relative w-full space-y-1.5">
-        {sortedData.map((item, index) => (
+        {sortedData.map((item, index) => {
+          console.log(item.id, selectedOption)
+          return (
           <Component
-            key={item.key ?? item.name}
+            key={item.id ?? item.name}
             onClick={() => {
               onValueChange?.(item);
             }}
@@ -86,8 +94,10 @@ function BarListInner<T>(
                 rowHeight,
                 // background color
                 "bg-blue-200 dark:bg-blue-900",
+                selectedOption == item.id &&
+                  "bg-blue-400! dark:bg-blue-400",
                 onValueChange
-                  ? "group-hover:bg-blue-300 dark:group-hover:bg-blue-800"
+                  ? "group-hover:bg-blue-300  dark:group-hover:bg-blue-800"
                   : "",
                 // margin and duration
                 {
@@ -132,12 +142,12 @@ function BarListInner<T>(
               </div>
             </div>
           </Component>
-        ))}
+        )})}
       </div>
       <div>
         {sortedData.map((item, index) => (
           <div
-            key={item.key ?? item.name}
+            key={item.id ?? item.name}
             className={cn(
               "flex items-center justify-end",
               rowHeight,

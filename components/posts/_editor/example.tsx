@@ -23,9 +23,11 @@ import { TCreateCommentDTO } from "@/hooks/api";
 export function MinimalExample({
   showOptions = true,
   onSubmit,
+  btnText = "Post",
 }: {
   showOptions?: boolean;
   onSubmit: (data: PostCreatorSubmitData) => void;
+  btnText?: string;
 }) {
   return (
     <PostCreator
@@ -35,6 +37,7 @@ export function MinimalExample({
         onSubmit(data);
       }}
       showOptions={showOptions}
+      submitBtnText={btnText}
     />
   );
 }

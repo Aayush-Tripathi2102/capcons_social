@@ -200,13 +200,13 @@ export const useVotePoll = () => {
   return useMutation({
     mutationFn: votePollFn,
     onMutate: async (variables) => {
-     await queryClient.cancelQueries({
+      await queryClient.cancelQueries({
         queryKey: [feedStandaloneKeys.getInfinite],
       });
 
-      const previousFeeds = queryClient.getQueryData<InfiniteData<TFeedResponse>>([
-        feedStandaloneKeys.getInfinite,
-      ]);
+      const previousFeeds = queryClient.getQueryData<
+        InfiniteData<TFeedResponse>
+      >([feedStandaloneKeys.getInfinite]);
 
       queryClient.setQueriesData<InfiniteData<TFeedResponse>>(
         { queryKey: [feedStandaloneKeys.getInfinite] },
@@ -214,7 +214,19 @@ export const useVotePoll = () => {
           if (!old) return old;
           return {
             ...old,
-          }
+            pages: old.pages.map((page) => ({
+              ...page,
+              items: page.items.map((item) => {
+                if (item.source_id !== variables.poll_id) return item;
+                return {
+                  ...item,
+                  vote_count: (item?.content?.poll?.total_vote ?? 0) + 1,
+                  isVoted: true,
+                  voteOptionId: variables.option_id,
+                };
+              }),
+            })),
+          };
         },
       );
 

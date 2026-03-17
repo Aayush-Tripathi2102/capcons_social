@@ -1,3 +1,5 @@
+"use client";
+
 import {
   FileText,
   BarChart2,
@@ -8,6 +10,7 @@ import {
 
 import Link from "next/link";
 import { MediaDoc } from "./type";
+import { useCallback } from "react";
 
 export function DocComponent({ doc }: { doc: MediaDoc }) {
   const iconMap: Record<string, typeof FileText> = {
@@ -19,6 +22,23 @@ export function DocComponent({ doc }: { doc: MediaDoc }) {
     CSV: BarChart2,
   };
   const Icon = iconMap[doc.type?.toUpperCase() ?? ""] ?? File;
+
+  const handleDownload = useCallback(async (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      const proxyUrl = `/api/download?url=${encodeURIComponent(doc.url)}&name=${encodeURIComponent(doc.name)}`;
+
+      const a = document.createElement("a");
+      a.href = proxyUrl;
+      a.download = doc.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("Download failed:", error);
+      window.open(doc.url, "_blank");
+    }
+  }, [doc.url, doc.name]);
 
   return (
     <div className="mt-3 rounded-2xl border border-border bg-muted/30 flex flex-col md:grid md:grid-cols-[4rem_1fr_3rem] overflow-hidden w-full max-w-full group">
@@ -70,11 +90,9 @@ export function DocComponent({ doc }: { doc: MediaDoc }) {
         <div className="flex flex-row md:flex-col items-center justify-center gap-2 shrink-0 md:p-0 md:border-l border-border md:bg-muted/20 md:h-full">
           <Link
             href={doc.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={handleDownload}
             className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary/10 hover:text-primary transition-all text-muted-foreground"
             aria-label="Download"
-            download={doc.name}
           >
             <Download className="w-4 h-4" />
           </Link>

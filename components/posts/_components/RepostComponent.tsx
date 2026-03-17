@@ -1,18 +1,26 @@
 import { XPostProps } from "./type";
 import { NestedMedia } from "./NestedComponent";
+import Image from "next/image";
 
 export function RepostComponent({
   original,
 }: {
-  original: NonNullable<XPostProps["data"]["media"]>["originalPost"];
+  original: XPostProps["data"];
 }) {
+  console.log(original);
+  const options = original?.media?.poll?.options;
   if (!original) return null;
   return (
     <div className="mt-3 rounded-2xl border border-border p-3">
       <div className="flex items-center gap-1.5 mb-2">
-        {original.avatar && (
-          <div className="h-5 w-5 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold shrink-0">
-            {original.avatar}
+        {original?.avatar && (
+          <div className="h-5 w-5 relative rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold shrink-0">
+            <Image
+              src={original?.avatar}
+              alt={original?.author ?? ""}
+              fill
+              className="rounded-full"
+            />
           </div>
         )}
         {original.author && (
@@ -42,7 +50,17 @@ export function RepostComponent({
         <p className="text-xs whitespace-pre-wrap">{original.content}</p>
       )}
       {original.media && (
-        <NestedMedia media={original.media} mediaType={original.mediaType} />
+        <NestedMedia
+          media={original?.media}
+          mediaType={original?.mediaType}
+          postId={original?.id}
+          isVoted={original?.isPoll ? original?.isVoted : false}
+          votedOptionId={original?.isPoll ? original?.voteOptionId : null}
+          options={original?.isPoll ? options : undefined}
+          totalVotes={
+            original?.isPoll ? original?.media?.poll?.totalVotes : undefined
+          }
+        />
       )}
     </div>
   );
