@@ -91,11 +91,11 @@ function BarListInner<T>(
                 "flex items-center rounded-sm transition-all",
                 rowHeight,
                 // background color
-                "bg-blue-200 dark:bg-blue-900",
+                "bg-primary/20 dark:bg-primary/40!",
                 selectedOption == item.id &&
-                  "bg-blue-400! dark:bg-blue-400",
+                  "bg-primary/40! dark:bg-primary!",
                 onValueChange
-                  ? "group-hover:bg-blue-300  dark:group-hover:bg-blue-800"
+                  ? "group-hover:bg-primary/30  dark:group-hover:bg-primary/80"
                   : "",
                 // margin and duration
                 {

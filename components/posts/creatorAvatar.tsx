@@ -17,11 +17,9 @@ export function CreatorAvatar({
   name,
   size,
   className,
-  username,
 }: CreatorAvatarProps) {
   const generatedFallback = generateFallback(name);
   const { data: userProfile } = useGetProfile();
-  console.log(username, name);
 
   return (
     <div className="flex gap-2">

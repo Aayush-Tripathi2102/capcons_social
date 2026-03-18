@@ -267,7 +267,7 @@ export function usePostEditor({
     },
     editorProps: {
       attributes: {
-        class: 
+        class:
           "min-h-[3rem] text-sm max-h-[20rem] overflow-y-auto prose prose-sm dark:prose-invert max-w-none focus:outline-none text-zinc-900 dark:text-zinc-100 [&_.mention]:text-primary [&_.mention]:text-sm [&_.hashtag]:text-primary [&_.hashtag]:text-sm [&_a]:text-primary [&_a]:text-sm [&_a]:no-underline [&_a]:hover:underline",
       },
     },

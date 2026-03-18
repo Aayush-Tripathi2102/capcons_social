@@ -143,7 +143,7 @@ interface WaveformBarProps {
 function WaveformBar({ amp, filled, active }: WaveformBarProps) {
   return (
     <motion.div
-      className="w-[.1875rem] rounded-full shrink-0"
+      className="w-full rounded-full"
       style={{ height: `${Math.max(15, amp * 100)}%` }}
       animate={{
         backgroundColor: active
@@ -179,7 +179,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
   const [hovered, setHovered] = useState(false);
 
   const waveform = useMemo(
-    () => audio.waveform ?? seededWaveform(52, audio.url?.charCodeAt(0) ?? 42),
+    () => audio.waveform ?? seededWaveform(72, audio.url?.charCodeAt(0) ?? 42),
     [audio.waveform, audio.url],
   );
 
@@ -359,7 +359,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
         </div>
 
         <div
-          className="flex items-center gap-px h-7 w-fit cursor-pointer group/wave"
+          className="flex items-center gap-[2px] h-12 p-2 w-full cursor-pointer group/wave"
           onClick={handleWaveformClick}
           role="slider"
           aria-label="Audio progress"

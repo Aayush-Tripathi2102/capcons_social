@@ -1,11 +1,20 @@
 import React from "react";
-import { Card } from "../ui/card";
+import { Card, CardContent } from "../ui/card";
 import Image from "next/image";
+import { Badge } from "../ui/badge";
+import { AiOutlineThunderbolt } from "react-icons/ai";
+import { RiVipCrownLine } from "react-icons/ri";
+import { PiUsers, PiUsersBold } from "react-icons/pi";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { LinkIcon } from "lucide-react";
+import { Button } from "../ui/button";
+import { RxLightningBolt } from "react-icons/rx";
 
 export default function ReferCard() {
   return (
-    <Card className="overflow-hidden! justify-end!">
-        <div className="bg-primary/20 aspect-video relative">
+    <Card className="p-4!">
+      <Card className="overflow-hidden! shadow-none! border-none! before:shadow-none!">
+        <div className="bg-primary/5 flex justify-end p-4 pb-6 flex-col aspect-video relative">
           <Image
             src={"/invite/giftbox.webp"}
             alt="Gift Box"
@@ -13,10 +22,62 @@ export default function ReferCard() {
             height={500}
             className="object-cover size-42 absolute -bottom-15 -right-12"
           />
-          <div>
-            Refer & Earn
+          <Badge className="absolute top-4 bg-white left-4 text-muted-foreground">Earn 10+ credits</Badge>
+          <div className="space-y-1">
+            <div className="text-base font-medium">Refer & Earn</div>
+            <div className="text-xs font-medium text-muted-foreground">
+              for each friend that you invite
+            </div>
           </div>
         </div>
+      </Card>
+
+      <CardContent className="p-0! mt-2!">
+        <div className="space-y-3 mt-2">
+          <div className="text-sm font-medium">How it works:</div>
+          <div className="space-y-2">
+            <div className="flex gap-2 items-start ">
+              <RxLightningBolt className="size-4! mt-1" />
+              <span className="text-xs">Share your invite link</span>
+            </div>
+            <div className="flex gap-2 items-start">
+              <RiVipCrownLine className="size-5!" />
+              <span className="text-xs">
+                Your friend gets <strong>20 xp points</strong> when they
+                subscribe
+              </span>
+            </div>
+            <div className="flex gap-2 items-start">
+              <PiUsers className="size-5!" />
+              <span className="text-xs">
+                You receive <strong>10 xp points</strong> for each referral
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-1">
+            <p className="text-xs text-muted-foreground">Your invite link:</p>
+            <InputGroup className="cursor-pointer!">
+              <InputGroupInput
+                aria-label="invite-link"
+                placeholder="Invite-link"
+                type="text"
+                readOnly
+                value="https://anshi.com/capcorns/ahad"
+                className={"*:[input]:text-xs! *:[input]:cursor-pointer"}
+              />
+              <InputGroupAddon align="inline-start" className="p-1 ml-1!">
+                <LinkIcon className="size-6 cursor-pointer" />
+              </InputGroupAddon>
+              <InputGroupAddon align="inline-end" className="p-1 mr-1!">
+                <Button size={"sm"} className="px-4">
+                  Copy
+                </Button>
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
+        </div>
+      </CardContent>
     </Card>
   );
 }

@@ -37,7 +37,7 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
               key={index}
               className={`relative cursor-zoom-in overflow-hidden bg-muted ${
                 count === 3 && index === 0 ? "row-span-2" : ""
-              }`}
+              } ${index > 3 ? "hidden" : ""}`}
               style={{
                 aspectRatio:
                   count === 2

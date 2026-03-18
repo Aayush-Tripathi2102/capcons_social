@@ -162,7 +162,8 @@ export function XPost({ data }: XPostProps) {
           {/* Reply-to context */}
           {replyTo && (
             <p className="text-xs text-muted-foreground mt-0.5">
-              Replying to <span className="text-blue-500">{replyTo}</span>
+              Replying to{" "}
+              <span className="hover:text-primary/50">{replyTo}</span>
             </p>
           )}
 
@@ -223,16 +224,14 @@ export function XPost({ data }: XPostProps) {
           )}
 
           {isRetweeted && (
-            <RepostComponent
-              resharePid={resolved.resharePid ?? ""}
-            />
+            <RepostComponent resharePid={resolved.resharePid ?? ""} />
           )}
           {(replies || retweets || likes || views || bookmarks) && (
             <div className="flex items-center justify-between mt-3 text-muted-foreground max-w-md">
               {replies !== undefined && (
                 <button
                   aria-label="Reply"
-                  className="flex items-center gap-1.5 hover:text-blue-500 transition-colors text-xs cursor-pointer"
+                  className="flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
                   onClick={() => {
                     setCommentDialogOpen(true);
                   }}
@@ -244,7 +243,7 @@ export function XPost({ data }: XPostProps) {
               {/* {retweets !== undefined && ( */}
               <button
                 aria-label="Repost"
-                className="flex items-center gap-1.5 hover:text-green-500 transition-colors text-xs cursor-pointer"
+                className="flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
                 onClick={handleRespost}
               >
                 <Repeat2 className="h-4 w-4 " />
@@ -259,8 +258,8 @@ export function XPost({ data }: XPostProps) {
                     "flex items-center gap-1.5 transition-colors text-xs",
                     isLikePending
                       ? "opacity-50 cursor-not-allowed"
-                      : "hover:text-pink-500 cursor-pointer",
-                    resolved?.isLiked ? "text-pink-500" : "",
+                      : "hover:text-red-500 cursor-pointer",
+                    resolved?.isLiked ? "text-red-500" : "",
                   )}
                   onClick={handleLike}
                 >
@@ -276,7 +275,7 @@ export function XPost({ data }: XPostProps) {
               {views !== undefined && (
                 <button
                   aria-label="Views"
-                  className="flex items-center gap-1.5 hover:text-blue-500 transition-colors text-xs cursor-pointer"
+                  className="flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
                 >
                   <svg
                     className="h-4 w-4"
@@ -294,7 +293,7 @@ export function XPost({ data }: XPostProps) {
                 <button
                   aria-label="Bookmark"
                   className={
-                    "flex items-center gap-1.5 hover:text-blue-500 transition-colors text-xs cursor-pointer"
+                    "flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
                   }
                   onClick={handleBookmark}
                   disabled={isBookmarkPending}
@@ -302,7 +301,8 @@ export function XPost({ data }: XPostProps) {
                   <Bookmark
                     className={cn(
                       "h-4 w-4",
-                      isBookmarked && "fill-blue-500 stroke-blue-500!",
+                      isBookmarked &&
+                        "fill-primary/80! dark:fill-primary! stroke-primary/80! dark:stroke-primary!",
                     )}
                   />
                   {/* <span>{bookmarks}</span> */}
@@ -311,7 +311,7 @@ export function XPost({ data }: XPostProps) {
               {bookmarks === undefined && (
                 <button
                   aria-label="Bookmark"
-                  className="hover:text-blue-500 transition-colors cursor-pointer"
+                  className="hover:text-primary/50 transition-colors cursor-pointer"
                   onClick={handleBookmark}
                   disabled={isBookmarkPending}
                 >
@@ -320,7 +320,7 @@ export function XPost({ data }: XPostProps) {
               )}
               <button
                 aria-label="Share"
-                className="hover:text-blue-500 transition-colors cursor-pointer"
+                className="hover:text-primary/50 transition-colors cursor-pointer"
               >
                 <Share className="h-4 w-4" />
               </button>

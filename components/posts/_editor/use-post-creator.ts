@@ -13,6 +13,7 @@ import type {
   PostCreatorSubmitData,
 } from "./types";
 import { PLATFORM_CONFIG } from "./types";
+import { ContentType, useUploadFile } from "@/hooks/api";
 
 type Action =
   | { type: "SET_AUDIENCE"; payload: PostAudience }
@@ -25,6 +26,7 @@ type Action =
   | { type: "TOGGLE_PREVIEW" }
   | { type: "SET_SCHEDULED"; payload: boolean }
   | { type: "SET_SCHEDULED_AT"; payload: Date | null }
+  | { type: "UPDATE_MEDIA"; payload: { id: string; url: string } }
   | { type: "RESET" };
 
 const initialState: PostCreatorState = {
@@ -84,6 +86,13 @@ function reducer(state: PostCreatorState, action: Action): PostCreatorState {
       return { ...state, isScheduled: action.payload };
     case "SET_SCHEDULED_AT":
       return { ...state, scheduledAt: action.payload };
+    case "UPDATE_MEDIA":
+      return {
+        ...state,
+        media: state.media.map((m) =>
+          m.id === action.payload.id ? { ...m, url: action.payload.url } : m,
+        ),
+      };
     case "RESET":
       return initialState;
     default:
@@ -94,13 +103,13 @@ function reducer(state: PostCreatorState, action: Action): PostCreatorState {
 export interface UsePostCreatorReturn {
   state: PostCreatorState;
   editorRef: React.MutableRefObject<Editor | null>;
-  platformConfig: (typeof PLATFORM_CONFIG);
+  platformConfig: typeof PLATFORM_CONFIG;
   charCount: number;
   charLimit: number;
   isOverLimit: boolean;
   canSubmit: boolean;
   setAudience: (audience: PostAudience) => void;
-  addMedia: (file: File) => void;
+  addMedia: (file: File) => Promise<void>;
   removeMedia: (id: string) => void;
   setPoll: (poll: Poll | null) => void;
   togglePollOpen: () => void;
@@ -108,7 +117,9 @@ export interface UsePostCreatorReturn {
   toggleGifOpen: () => void;
   togglePreview: () => void;
   insertEmoji: (emoji: string) => void;
-  handleSubmit: (onSubmit?: (data: PostCreatorSubmitData) => void | Promise<void>) => Promise<void>;
+  handleSubmit: (
+    onSubmit?: (data: PostCreatorSubmitData) => void | Promise<void>,
+  ) => Promise<void>;
   reset: () => void;
   updateCharCount: (count: number) => void;
 }
@@ -117,6 +128,22 @@ export function usePostCreator(): UsePostCreatorReturn {
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
   });
+  const { mutateAsync: uploadFile } = useUploadFile();
+
+  const handleUpload = useCallback(async ({
+    file,
+    contentType,
+  }: {
+    file: File;
+    contentType: ContentType;
+  }): Promise<string> => {
+    const result = await uploadFile({
+      contentType,
+      fileOrUrl: file,
+    });
+
+    return result[0].url;
+  }, [uploadFile]);
 
   const editorRef = useRef<Editor | null>(null);
   const [charCount, setCharCount] = useState(0);
@@ -129,32 +156,48 @@ export function usePostCreator(): UsePostCreatorReturn {
   }, []);
 
   const isOverLimit = charCount > charLimit;
-  const canSubmit =
-    charCount > 0 && !isOverLimit && state.media.length <= 4;
+  const canSubmit = charCount > 0 && !isOverLimit && state.media.length <= 4;
 
   const setAudience = useCallback((audience: PostAudience) => {
     dispatch({ type: "SET_AUDIENCE", payload: audience });
   }, []);
 
- 
-  const addMedia = useCallback((file: File) => {
-    const mediaType: MediaType = file.type.startsWith("video")
-      ? "video"
-      : file.type === "image/gif"
-        ? "gif"
-        : "image";
+  const addMedia = useCallback(
+    async (file: File) => {
+      const mediaType: MediaType = file.type.startsWith("video")
+        ? "video"
+        : file.type === "image/gif"
+          ? "gif"
+          : "image";
 
-    const attachment: MediaAttachment = {
-      id: crypto.randomUUID(),
-      type: mediaType,
-      url: URL.createObjectURL(file),
-      previewUrl: URL.createObjectURL(file),
-      file,
-      name: file.name,
-      size: file.size,
-    };
-    dispatch({ type: "ADD_MEDIA", payload: attachment });
-  }, []);
+      const id = crypto.randomUUID();
+      const previewUrl = URL.createObjectURL(file);
+
+      const attachment: MediaAttachment = {
+        id,
+        type: mediaType,
+        url: previewUrl,
+        previewUrl: previewUrl,
+        file,
+        name: file.name,
+        size: file.size,
+      };
+
+      dispatch({ type: "ADD_MEDIA", payload: attachment });
+
+      try {
+        const remoteUrl = await handleUpload({
+          file,
+          contentType: mediaType as ContentType,
+        });
+        dispatch({ type: "UPDATE_MEDIA", payload: { id, url: remoteUrl } });
+        console.log(remoteUrl);
+      } catch (error) {
+        console.error("Upload failed:", error);
+      }
+    },
+    [handleUpload],
+  );
 
   const removeMedia = useCallback((id: string) => {
     dispatch({ type: "REMOVE_MEDIA", payload: id });
@@ -186,22 +229,29 @@ export function usePostCreator(): UsePostCreatorReturn {
   }, []);
 
   const handleSubmit = useCallback(
-    async (onSubmit?: (data: PostCreatorSubmitData) => void | Promise<void>) => {
+    async (
+      onSubmit?: (data: PostCreatorSubmitData) => void | Promise<void>,
+    ) => {
       const editor = editorRef.current;
       if (!editor) return;
 
       const htmlContent = editor.getHTML();
-      const textContent = editor.getText();
+      const textContent = editor.getText({
+        textSerializers: {
+          // mention: () => "",
+          hashtag: () => "",
+        },
+      });
 
       const mentions: string[] = [];
       const hashtags: string[] = [];
       editor.state.doc.descendants((node) => {
-        if (node.type.name === "mention") mentions.push(node.attrs.id);
+        if (node.type.name === "mention") mentions.push(node.attrs.label);
         if (node.type.name === "hashtag") hashtags.push(node.attrs.label);
       });
 
       const data: PostCreatorSubmitData = {
-        content: textContent,
+        content: textContent.trim(),
         htmlContent,
         audience: state.audience,
         media: state.media,
@@ -213,7 +263,7 @@ export function usePostCreator(): UsePostCreatorReturn {
 
       await onSubmit?.(data);
     },
-    [state]
+    [state],
   );
 
   const reset = useCallback(() => {
