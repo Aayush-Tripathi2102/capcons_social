@@ -4,7 +4,9 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import Image from "next/image";
+import { Progress } from "../ui/progress";
 
 export interface OnboardingStep {
   id: string;
@@ -153,18 +155,7 @@ const StepRow = React.memo(
 
         <div className="shrink-0">
           <AnimatePresence mode="wait">
-            {completed ? (
-              <motion.span
-                key="badge"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.2 }}
-                className="rounded-[0.3125rem] border border-primary/30 bg-primary/10 px-1.75 py-0.5 text-[0.65625rem] font-semibold text-primary dark:border-primary/25 dark:bg-primary/10 dark:text-primary"
-              >
-                Done
-              </motion.span>
-            ) : (
+            {completed ? null : (
               <motion.span
                 key="arrow"
                 className="text-muted-foreground opacity-0 transition-all duration-150 group-hover:opacity-100 group-hover:text-primary"
@@ -323,7 +314,104 @@ export const OnboardingChecklist = ({
         className,
       )}
     >
-      <motion.div
+      <CardContent className="p-0!">
+        <div className="relative aspect-[1.5/1] overflow-hidden cursor-pointer">
+          <Image
+            src="/cards/cardbg.png"
+            fill
+            alt="cardbg"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 via-60% via-transparent to-transparent pointer-events-none" />
+        </div>
+
+        <div className="p-4 flex flex-col gap-1">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <span className="text-[0.875rem] font-medium tracking-[-0.02em] text-foreground">
+                {title}
+              </span>
+              <motion.span
+                className="inline-block origin-[70%_80%] text-[1.125rem]"
+                animate={{ rotate: [0, -18, 14, -7, 0] }}
+                transition={{ delay: 0.6, duration: 0.75 }}
+              >
+                {titleEmoji}
+              </motion.span>
+            </div>{" "}
+            <span className="text-xs font-medium tracking-[-0.02em] text-foreground">
+              {n}/{total}
+            </span>
+          </div>
+
+          <div className="mb-3.5">
+            <Progress value={n} max={total} className="h-1" />
+          </div>
+
+          <div className="mb-3 flex flex-col">
+            {steps.map((step, i) => (
+              <StepRow
+                key={step.id}
+                step={step}
+                completed={doneSet.has(step.id)}
+                index={i}
+                onToggle={toggle}
+              />
+            ))}
+          </div>
+
+          <Separator className="mb-3" />
+
+          <motion.button
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: steps.length * 0.07 + 0.15, duration: 0.38 }}
+            onClick={handleCta}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.99 }}
+            className={cn(
+              "relative w-full overflow-hidden rounded-[0.625rem] py-2 px-4",
+              "text-[0.8125rem] font-medium tracking-[.01em] text-white",
+              "bg-primary cursor-pointer",
+              "transition-shadow duration-200",
+            )}
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg,rgba(255,255,255,.13) 0%,transparent 100%)",
+              }}
+            />
+            <span className="relative z-1 flex items-center justify-center gap-1.5">
+              <AnimatePresence mode="wait">
+                {allDone ? (
+                  <motion.span
+                    key="done"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    You&apos;re all set 🎉
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="cta"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    {ctaLabel}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+          </motion.button>
+        </div>
+      </CardContent>
+      {/* <motion.div
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
@@ -444,7 +532,7 @@ export const OnboardingChecklist = ({
             </span>
           </motion.button>
         </div>
-      </motion.div>
+      </motion.div> */}
     </Card>
   );
 };

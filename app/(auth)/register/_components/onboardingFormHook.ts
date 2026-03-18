@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 import { useForm } from "@tanstack/react-form";
 import { multiStepRegisterSchema } from "./schema";
 import {

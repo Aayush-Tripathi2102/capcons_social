@@ -20,6 +20,7 @@ import { StorytaleLogo } from "./storytale-logo";
 import { Spinner } from "@/components/ui/spinner";
 import { SmartContactInput } from "@/components/EmailPhoneInput";
 import { useLogin } from "@/hooks/api";
+import { localStorageService } from "@/lib/localStorage";
 
 const loginSchema = z.object({
   emailOrUsername: z.union([
@@ -84,6 +85,7 @@ export function LoginForm() {
             },
             {
               onSuccess: (data) => {
+                localStorageService.setActiveUserId(data.user_id ?? "");
                 if (data.is_verified === false) {
                   const params = new URLSearchParams({
                     request_id: data.request_id,
@@ -129,9 +131,9 @@ export function LoginForm() {
       >
         <form.Field name="emailOrUsername">
           {(field) => {
-             const isInvalid =
-               (field.state.meta.isTouched || form.state.isSubmitted) &&
-               field.state.meta.errors.length > 0;
+            const isInvalid =
+              (field.state.meta.isTouched || form.state.isSubmitted) &&
+              field.state.meta.errors.length > 0;
             return (
               <Field disabled={isPending || isLoginPending}>
                 <SmartContactInput
@@ -156,7 +158,8 @@ export function LoginForm() {
                     </FieldError>
                   )}
               </Field>
-            );}}
+            );
+          }}
         </form.Field>
 
         <form.Field name="password">

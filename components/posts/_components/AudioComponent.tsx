@@ -143,14 +143,14 @@ interface WaveformBarProps {
 function WaveformBar({ amp, filled, active }: WaveformBarProps) {
   return (
     <motion.div
-      className="w-[3px] rounded-full shrink-0"
+      className="w-[.1875rem] rounded-full shrink-0"
       style={{ height: `${Math.max(15, amp * 100)}%` }}
       animate={{
         backgroundColor: active
           ? "hsl(220,80%,65%)"
           : filled
-            ? "hsl(var(--foreground))"
-            : "hsl(var(--muted-foreground) / 0.25)",
+            ? "var(--foreground)"
+            : "var(--muted-foreground)",
         scaleY: active ? [1, 1.3, 1] : 1,
       }}
       transition={{
@@ -236,21 +236,25 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
     [duration],
   );
 
-  const handleDownload = useCallback(async () => {
-    try {
-      const res = await fetch(audio.url);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = audio.title ? `${audio.title}.mp3` : "audio.mp3";
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch {
-      // fallback: open in new tab
-      window.open(audio.url, "_blank");
-    }
-  }, [audio.url, audio.title]);
+  const handleDownload = useCallback(
+    async (e: React.MouseEvent) => {
+      e.preventDefault();
+      try {
+        const proxyUrl = `/api/download?url=${encodeURIComponent(audio.url)}${audio.title ? `&name=${encodeURIComponent(audio.title)}` : ""}`;
+
+        const a = document.createElement("a");
+        a.href = proxyUrl;
+        a.download = audio.title ?? "audio";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (error) {
+        console.error("Download failed:", error);
+        window.open(audio.url, "_blank");
+      }
+    },
+    [audio.url, audio.title],
+  );
 
   const activeBarIndex = Math.floor(progress * waveform.length);
   const displayDuration =
@@ -355,7 +359,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
         </div>
 
         <div
-          className="flex items-center gap-px h-7 cursor-pointer group/wave"
+          className="flex items-center gap-px h-7 w-fit cursor-pointer group/wave"
           onClick={handleWaveformClick}
           role="slider"
           aria-label="Audio progress"

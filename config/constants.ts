@@ -41,7 +41,7 @@ export const API_ENDPOINTS = {
     userDetails: "/auth/user-details",
   },
   profile: {
-    self: "/users/profile/self",
+    user: (userId: string) => `/users/profile/${userId}`,
     update: "/users/profile",
     updatePfp: "/profile/pfpimage",
     interests: "/users/profile/interest",
@@ -60,7 +60,7 @@ export const API_ENDPOINTS = {
   feed: {
     list: (start: number, limit: number) =>
       `/feed/feed?start=${start}&limit=${limit}`,
-    post: (id?: string) => id ? `/ugc/post/${id}` : "/ugc/post/",
+    post: (id?: string) => (id ? `/ugc/post/${id}` : "/ugc/post/"),
     votePoll: "/ugc/post/poll/vote",
   },
   engagement: {

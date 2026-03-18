@@ -101,7 +101,6 @@ export function XPost({ data }: XPostProps) {
     });
   };
 
-  console.log(resolved?.resharePid, isRetweeted);
 
   const options = media?.poll?.options;
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);

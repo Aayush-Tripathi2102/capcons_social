@@ -16,6 +16,7 @@ import {
   TUpdateStep1,
   TUpdateStep2,
 } from "./types";
+import { localStorageService } from "@/lib/localStorage";
 
 /* -------------------------------------------------------------------------- */
 /*                             Query Key Setup                                */
@@ -34,9 +35,11 @@ export const profileQueryKeys = {
 /*                             Fetch Functions                                */
 /* -------------------------------------------------------------------------- */
 
-export const fetchSelfProfile = async (): Promise<TProfileResponse> => {
+export const fetchSelfProfile = async (
+  userId: string,
+): Promise<TProfileResponse> => {
   const { data } = await apiRequest.get<TProfileResponse>(
-    API_ENDPOINTS.profile.self,
+    API_ENDPOINTS.profile.user(userId),
   );
   return data;
 };
@@ -56,9 +59,10 @@ export const useGetProfile = (
     "queryKey" | "queryFn"
   > = {},
 ) => {
+  const userId = localStorageService.getActiveUserId() ?? "";
   return useSuspenseQuery({
     queryKey: profileQueryKeys.getSelf(),
-    queryFn: fetchSelfProfile,
+    queryFn: () => fetchSelfProfile(userId),
     select: (res): TProfileUI => {
       const profile = res.data;
       return {
