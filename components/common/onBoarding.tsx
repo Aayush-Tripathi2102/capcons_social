@@ -7,10 +7,12 @@ import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { Progress } from "../ui/progress";
+import { useRouter } from "next/navigation";
 
 export interface OnboardingStep {
   id: string;
   label: string;
+  href: string;
   completed?: boolean;
 }
 
@@ -83,14 +85,18 @@ const Chevron = () => (
 const StepRow = React.memo(
   ({ step, completed, index, onToggle }: StepRowProps) => {
     const [justDone, setJustDone] = useState(false);
+    const router = useRouter();
 
     const handleClick = useCallback(() => {
       if (!completed) {
+        if (step.href) {
+            router.push(step.href);
+        }
         setJustDone(true);
         setTimeout(() => setJustDone(false), 700);
       }
       onToggle(step.id);
-    }, [completed, onToggle, step.id]);
+    }, [completed, onToggle, step.id, step.href, router]);
 
     return (
       <motion.button
@@ -272,7 +278,7 @@ export const OnboardingChecklist = ({
   );
 
   const isControlled = controlledIds !== undefined;
-  const doneSet = isControlled ? new Set(controlledIds) : internalDone;
+  const doneSet = React.useMemo(() => isControlled ? new Set(controlledIds) : internalDone, [isControlled, controlledIds, internalDone]);
 
   const n = doneSet.size;
   const total = steps.length;

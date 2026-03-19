@@ -1,4 +1,5 @@
 import { fetchProfile } from "@/lib/api/profile.api";
+import { HomeSidebar } from "../../_components/HomeSidebar";
 
 interface ProfileLayoutProps {
   children: React.ReactNode;
@@ -35,5 +36,12 @@ export async function generateMetadata({
 }
 
 export default function ProfileLayout({ children }: ProfileLayoutProps) {
-  return <>{children}</>;
+  return (
+    <div className="flex">
+      {children}
+      <div className="w-100 hidden md:block shrink-0  float-right  h-screen">
+        <HomeSidebar />
+      </div>
+    </div>
+  );
 }

@@ -400,7 +400,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
           onClick={toggle}
           className={cn(
             "h-9 w-9 rounded-full flex items-center justify-center",
-            "bg-foreground text-background",
+            "bg-foreground cursor-pointer text-background",
             "hover:opacity-85 active:scale-95 transition-opacity",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           )}
@@ -448,7 +448,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
         >
           <button
             onClick={() => setMuted((m) => !m)}
-            className="text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+            className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors p-0.5 rounded"
             aria-label={muted ? "Unmute" : "Mute"}
           >
             {muted ? (
@@ -460,7 +460,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
 
           <button
             onClick={handleDownload}
-            className="text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+            className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors p-0.5 rounded"
             aria-label="Download audio"
           >
             <Download className="h-3.5 w-3.5" />

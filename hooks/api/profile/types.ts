@@ -131,6 +131,7 @@ export type TProfileUI = {
     is_current: boolean;
   };
   dob: string;
+  circle_count: number;
   interests: string[] | null;
   color_card_id: string;
   is_profile_private: boolean;

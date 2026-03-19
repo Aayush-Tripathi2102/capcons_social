@@ -24,7 +24,7 @@ export function Profile({ username, children }: ProfileProps) {
   return (
     <ProfileProvider username={username}>
       {/* max-w in rem: 37.5rem = 600px equiv */}
-      <article className="max-w-150 w-full mx-auto border-x border-border min-h-svh">
+      <article className="w-full mx-auto border-x border-border min-h-svh">
         {children}
       </article>
     </ProfileProvider>

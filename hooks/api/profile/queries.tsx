@@ -94,6 +94,7 @@ export const useGetProfile = (
         post_count: profile.post_count,
         invitation_count: profile.invitation_count,
         conn_status: profile.conn_status,
+        circle_count: profile.circle_count,
       };
     },
     ...options,

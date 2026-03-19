@@ -6,6 +6,10 @@ export const localStorageService = {
     if (typeof window === "undefined") return null;
     return localStorage.getItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE);
   },
+  getActiveUserIsVerified: (): string | null => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem(LocalStorageKey.CURRENT_ACTIVE_USER_IS_VERIFIED);
+  },
   setActiveWorkspaceId: (id: string) => {
     if (typeof window === "undefined") return;
     localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE, id);
@@ -23,6 +27,10 @@ export const localStorageService = {
   setActiveUserId(userId: string) {
     if (typeof window === "undefined") return;
     localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID, userId);
+  },
+  setActiveUserIsVerified(isVerified: string) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_USER_IS_VERIFIED, isVerified);
   },
 
   setActiveUserEmail(useremail: string) {

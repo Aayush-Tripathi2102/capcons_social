@@ -181,9 +181,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             username: contentObj.author_slug || "unknown",
             avatar: contentObj.author_pfp,
             content: text,
-            time: item?.created_at
-              ? new Date(item?.created_at).toLocaleDateString()
-              : "",
+            time: item?.created_at,
             likes: item?.likes_count?.toString(),
             replies: item?.comment_count?.toString(),
             resharePid: item?.content?.reshare_pid,
@@ -371,11 +369,11 @@ export const useCreatePost = () => {
 
   return useMutation({
     mutationFn: createPostFn,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [feedStandaloneKeys.getInfinite],
-      });
-    },
+    // onSuccess: async () => {
+    //   await queryClient.invalidateQueries({
+    //     queryKey: [feedStandaloneKeys.getInfinite],
+    //   });
+    // },
   });
 };
 

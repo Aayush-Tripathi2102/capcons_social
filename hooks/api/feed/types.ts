@@ -177,8 +177,8 @@ export type TFeedItem = {
   author_id: string;
   author_type: string;
   circle_id?: string;
-  created_at: Date;
-  edited_at?: Date;
+  created_at: string;
+  edited_at?: string;
   reshare_pid?: string;
   tags?: string[];
   image?: string;

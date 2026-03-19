@@ -20,6 +20,13 @@ import Image from "next/image";
 import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
 import CommentsDialog from "./CommentsDialog";
 import { localStorageService } from "@/lib/localStorage";
+import NumberFlow, { continuous, type Format } from "@number-flow/react";
+
+const format: Format = {
+  notation: "compact",
+  compactDisplay: "short",
+  roundingMode: "trunc",
+};
 
 export function VerifiedBadge({
   type = "blue",
@@ -72,6 +79,7 @@ export function XPost({ data }: XPostProps) {
     object_links: objectLinks,
   } = resolved ?? {};
 
+
   const handleLike = async () => {
     if (!resolved?.id || !resolved?.sourceType) return;
     await likeFeed({
@@ -100,7 +108,6 @@ export function XPost({ data }: XPostProps) {
       reshare_pid: resolved?.id || "",
     });
   };
-
 
   const options = media?.poll?.options;
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
@@ -153,7 +160,7 @@ export function XPost({ data }: XPostProps) {
               )}
               {time && (
                 <span className="text-muted-foreground text-sm">
-                  · {formatDate(time)}
+                  · {formatDate(time, false, true)}
                 </span>
               )}
             </div>
@@ -237,7 +244,14 @@ export function XPost({ data }: XPostProps) {
                   }}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>{replies}</span>
+                  <NumberFlow
+                    willChange
+                    plugins={[continuous]}
+                    value={Number(replies)}
+                    locales="en-US"
+                    format={format}
+                  />
+                  {/* <span>{replies}</span> */}
                 </button>
               )}
               {/* {retweets !== undefined && ( */}
@@ -269,7 +283,14 @@ export function XPost({ data }: XPostProps) {
                       resolved?.isLiked && "fill-current",
                     )}
                   />
-                  <span>{likes}</span>
+                  <NumberFlow
+                    willChange
+                    plugins={[continuous]}
+                    value={Number(likes)}
+                    locales="en-US"
+                    format={format}
+                  />
+                  {/* <span>{likes}</span> */}
                 </button>
               )}
               {views !== undefined && (

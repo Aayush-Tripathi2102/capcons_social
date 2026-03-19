@@ -86,6 +86,9 @@ export function LoginForm() {
             {
               onSuccess: (data) => {
                 localStorageService.setActiveUserId(data.user_id ?? "");
+                localStorageService.setActiveUserIsVerified(
+                  data.is_verified ? "true" : "false",
+                );
                 if (data.is_verified === false) {
                   const params = new URLSearchParams({
                     request_id: data.request_id,
