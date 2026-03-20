@@ -1,24 +1,104 @@
 "use client";
 
-import { Pin } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { useProfileContext } from "./Profile.context";
-import { PostCard } from "./PostCard";
+import { useCallback, useMemo, useRef } from "react";
+import { localStorageService } from "@/lib/localStorage";
+import { CapconsPost } from "@/components/posts/CapconsPost";
+import { useGetPostsInfiniteForAuthor } from "@/hooks/api/feed/queries";
+import { useGetProfile } from "@/hooks/api/profile/queries";
 
 export function ProfilePinned() {
-  const { user } = useProfileContext();
+  const authorId = localStorageService.getActiveUserId() ?? "";
+  const { data: profile } = useGetProfile();
+  const {
+    data: feedsData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGetPostsInfiniteForAuthor({ authorId });
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
-  if (!user?.pinnedPost) return null;
+  const posts = useMemo(
+    () => {
+      const seenIds = new Set<string>();
+
+      return (feedsData?.pages ?? []).flatMap((page) =>
+        page.items.flatMap((post) => {
+          const postId = post.id;
+
+          if (postId && seenIds.has(postId)) {
+            return [];
+          }
+
+          if (postId) {
+            seenIds.add(postId);
+          }
+
+          return [
+            {
+              ...post,
+              author:
+                post.author && post.author !== "Unknown User"
+                  ? post.author
+                  : profile?.name || profile?.username || "Unknown User",
+              username:
+                post.username && post.username !== "unknown"
+                  ? post.username
+                  : profile?.username || "unknown",
+              avatar: post.avatar || profile?.profile_picture,
+            },
+          ];
+        }),
+      );
+    },
+    [feedsData?.pages, profile?.name, profile?.profile_picture, profile?.username],
+  );
+
+  const rawPostCount = useMemo(
+    () =>
+      (feedsData?.pages ?? []).reduce(
+        (count, page) => count + page.items.length,
+        0,
+      ),
+    [feedsData?.pages],
+  );
+  const canLoadMore = !!hasNextPage && posts.length === rawPostCount;
+
+  const sentinelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      observerRef.current?.disconnect();
+      if (!node || !canLoadMore) return;
+
+      observerRef.current = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && !isFetchingNextPage) {
+            fetchNextPage();
+          }
+        },
+        {
+          threshold: 0.1,
+        },
+      );
+
+      observerRef.current.observe(node);
+    },
+    [canLoadMore, fetchNextPage, isFetchingNextPage],
+  );
+
+  if (!feedsData) return null;
 
   return (
-    <Card className="rounded-none border-x-0 border-t-0 border-b border-border shadow-none">
-      <CardContent className="p-[1rem]">
-        <div className="flex items-center gap-[0.375rem] text-[0.8125rem] text-text-secondary mb-[0.5rem]">
-          <Pin className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
-          <span className="font-medium">Pinned post</span>
+    <div className="flex min-w-0 flex-col">
+      {posts.map((post) => (
+        <CapconsPost key={post.id ?? `${post.authorId}-${post.time}`} data={post} />
+      ))}
+
+      {canLoadMore && (
+        <div ref={sentinelRef} className="flex w-full justify-center py-8">
+          {isFetchingNextPage && (
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          )}
         </div>
-        <PostCard post={user.pinnedPost} />
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 }

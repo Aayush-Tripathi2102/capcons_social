@@ -28,7 +28,7 @@ export const profileStandaloneKeys = {
 } as const;
 
 export const profileQueryKeys = {
-  getSelf: () => [profileStandaloneKeys.getSelf] as const,
+  getSelf: (userId: string) => [profileStandaloneKeys.getSelf, userId] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -61,7 +61,7 @@ export const useGetProfile = (
 ) => {
   const userId = localStorageService.getActiveUserId() ?? "";
   return useSuspenseQuery({
-    queryKey: profileQueryKeys.getSelf(),
+    queryKey: profileQueryKeys.getSelf(userId),
     queryFn: () => fetchSelfProfile(userId),
     select: (res): TProfileUI => {
       const profile = res.data;
@@ -187,3 +187,5 @@ export const useUpdadeStep2 = () => {
     },
   });
 };
+
+

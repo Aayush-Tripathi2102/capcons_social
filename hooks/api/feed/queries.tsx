@@ -11,6 +11,7 @@ import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
 import type { TApiBaseResponse } from "../shared/types";
 import {
+  TAuthorPostResponse,
   TBookmarkFeedDTO,
   TCreatePostDTO,
   TFeedResponse,
@@ -37,6 +38,7 @@ export const feedStandaloneKeys = {
   getList: "get-feeds",
   getInfinite: "feeds-infinite",
   getPostById: "get-post-by-id",
+  getPostsByAuthorId: "get-posts-by-author-id",
 } as const;
 
 export const feedQueryKeys = {
@@ -44,6 +46,8 @@ export const feedQueryKeys = {
     [feedStandaloneKeys.getInfinite, { ...filters }] as const,
   getPostById: (id: string) =>
     [feedStandaloneKeys.getPostById, { id }] as const,
+  getPostsByAuthorId: (id: string) =>
+    [feedStandaloneKeys.getPostsByAuthorId, { id }] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -67,9 +71,147 @@ export const fetchPostById = async (id: string): Promise<TPostResponse> => {
   return data;
 };
 
+export const fetchPostsByAuthorId = async (
+  id: string,
+  page: number,
+  limit: number,
+): Promise<TAuthorPostResponse> => {
+  const { data } = await apiRequest.get<TAuthorPostResponse>(
+    API_ENDPOINTS.feed.postsByAuthorId(id, page, limit, true),
+  );
+  return data;
+};
+
 /* -------------------------------------------------------------------------- */
 /*                              Query Hooks                                   */
 /* -------------------------------------------------------------------------- */
+
+export const useGetPostsInfiniteForAuthor = ({
+  filters,
+  authorId,
+}: {
+  filters?: TGetFeedDTO;
+  authorId: string;
+}) => {
+  const length = filters?.length ?? 10;
+
+  return useSuspenseInfiniteQuery({
+    queryKey: feedQueryKeys.getPostsByAuthorId(authorId),
+    queryFn: ({ pageParam = 0 }) =>
+      fetchPostsByAuthorId(authorId, pageParam as number, length),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      if (!lastPage || !Array.isArray(lastPage.data)) return undefined;
+
+      const totalCount = lastPage.total ?? 0;
+      const fetchedCount = allPages.reduce(
+        (acc, p) => acc + (p.data?.length ?? 0),
+        0,
+      );
+
+      if (fetchedCount < totalCount) {
+        return fetchedCount;
+      }
+
+      return undefined;
+    },
+    select: (data) => ({
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        items: page.data.map((item): XPostProps["data"] => {
+          const text = item.content || "";
+          const mediaArray: string[] = item.object_links || [];
+
+          let mType: PostMediaType | undefined = undefined;
+          let mObj: XPostProps["data"]["media"] = undefined;
+
+          if (mediaArray && mediaArray.length > 0) {
+            const firstType = getMediaType(mediaArray[0]);
+
+            if (firstType === "video") {
+              mType = mediaArray.length > 1 ? "videos" : "video";
+              mObj = {
+                videos: mediaArray.map((url) => ({ url }) as MediaVideo),
+              };
+            } else if (firstType === "audio") {
+              mType = "audio";
+              mObj = { audio: { url: mediaArray[0] } as MediaAudio };
+            } else if (firstType === "doc") {
+              mType = "doc";
+              mObj = {
+                doc: {
+                  url: mediaArray[0],
+                  name: mediaArray[0].split("/").pop() || "Document",
+                } as MediaDoc,
+              };
+            } else {
+              mType = mediaArray.length > 1 ? "gallery" : "image";
+              mObj = {
+                images: mediaArray.map((url) => ({ url }) as MediaImage),
+              };
+            }
+          }
+
+          if (item.is_poll) {
+            mType = "poll";
+            if (item.poll) {
+              mObj = {
+                poll: {
+                  options:
+                    item.poll.options?.map((o) => ({
+                      id: o.id,
+                      name: o.text || "",
+                      votes: o.votes || 0,
+                    })) || [],
+                  isVoted: item.is_voted,
+                  votedOptionId: item.vote_option_id,
+                },
+              };
+            }
+          }
+
+          return {
+            id: item._id,
+            sourceType: "post",
+            authorId: item.author_id,
+            isLiked: false,
+            isBookmarked: item.is_bookmarked,
+            isPoll: item.is_poll,
+            isVoted: item.is_voted,
+            voteOptionId: item.vote_option_id,
+            mentions: item.mentions,
+            author: item.author_name || "Unknown User",
+            username: item.author_slug || "unknown",
+            avatar: item.author_pfp,
+            content: text,
+            time: item.created_at || "",
+            likes: item.likes?.toString(),
+            replies: "0",
+            resharePid: item.reshare_pid,
+            retweets: item.shares?.toString(),
+            isRetweeted:
+              !item.reshare_pid ||
+              item.reshare_pid === "000000000000000000000000"
+                ? false
+                : true,
+            views: "0",
+            verified: true,
+            verifiedType: "blue",
+            mediaType: mType,
+            media: mObj,
+            pinned: false,
+            promoted: false,
+            sensitive: false,
+            labels: item.tags,
+            bookmarks: item.is_bookmarked ? "1" : "0",
+            object_links: item.object_links,
+          };
+        }),
+      })),
+    }),
+  });
+};
 
 export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
   const length = filters?.length ?? 10;
@@ -80,7 +222,6 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       if (!lastPage || !Array.isArray(lastPage.items)) return undefined;
-
       const totalCount = lastPage.total ?? 0;
       const fetchedCount = allPages.reduce(
         (acc, p) => acc + (p.items?.length ?? 0),
@@ -187,6 +328,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             resharePid: item?.content?.reshare_pid,
             retweets: item?.shares?.toString(),
             isRetweeted:
+              !item?.content?.reshare_pid ||
               item?.content?.reshare_pid === "000000000000000000000000"
                 ? false
                 : true,
@@ -208,13 +350,18 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
   });
 };
 
-export const useGetPostById = (
-  id: string,
-  { enabled }: { enabled?: boolean } = {},
-) => {
+export const useGetPostById = ({
+  id,
+  enabled,
+}: {
+  id: string;
+  enabled?: boolean;
+}) => {
   return useQuery({
     queryKey: feedQueryKeys.getPostById(id),
-    queryFn: () => fetchPostById(id),
+    queryFn: () => {
+      return fetchPostById(id);
+    },
     select: (response): XPostProps["data"] => {
       const item = response?.data;
       if (!item) return {} as XPostProps["data"];
@@ -289,9 +436,12 @@ export const useGetPostById = (
           : "",
         likes: item.likes?.toString(),
         replies: "0",
+        resharePid: item.reshare_pid,
         retweets: item.shares?.toString(),
         isRetweeted:
-          item?.reshare_pid === "000000000000000000000000" ? false : true,
+          !item.reshare_pid || item.reshare_pid === "000000000000000000000000"
+            ? false
+            : true,
         views: "0",
         verified: true,
         verifiedType: "blue",
@@ -369,11 +519,11 @@ export const useCreatePost = () => {
 
   return useMutation({
     mutationFn: createPostFn,
-    // onSuccess: async () => {
-    //   await queryClient.invalidateQueries({
-    //     queryKey: [feedStandaloneKeys.getInfinite],
-    //   });
-    // },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [feedStandaloneKeys.getPostsByAuthorId],
+      });
+    },
   });
 };
 

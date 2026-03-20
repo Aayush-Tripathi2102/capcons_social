@@ -14,8 +14,8 @@ export async function fetchProfile(username: string): Promise<ProfileUser> {
     username: username,
     displayName: username.charAt(0).toUpperCase() + username.slice(1),
     bio: "Passionate developer building the future of social media. 🚀 #web3 #react #typescript",
-    avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
-    coverUrl: "https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=1200&h=400",
+    avatarUrl: `https://assets.capcons.social//image/dNdnH2as_400x400_c1060cdd4c78.webp`,
+    coverUrl: "https://assets.capcons.social//image/1500x500_b850359ec55b.webp",
     isVerified: true,
     verifiedType: "blue",
     location: "San Francisco, CA",
@@ -30,23 +30,38 @@ export async function fetchProfile(username: string): Promise<ProfileUser> {
     isOwner: username === "me",
     pinnedPost: {
       id: "post-pinned",
-      content: "This is a pinned post! Check out the new Profile component implementation using TanStack Query and Zustand. 🚀",
+      content:
+        "This is a pinned post! Check out the new Profile component implementation using TanStack Query and Zustand. 🚀",
       createdAt: "2024-02-20T10:00:00Z",
       likesCount: 1540,
       repliesCount: 42,
       retweetsCount: 12,
       bookmarksCount: 88,
-      mediaUrls: ["https://images.unsplash.com/photo-1618477388954-7852f32655ec?q=80&w=800&h=450"],
+      mediaUrls: [
+        "https://images.unsplash.com/photo-1618477388954-7852f32655ec?q=80&w=800&h=450",
+      ],
       isLikedByViewer: true,
       isRetweetedByViewer: false,
       isBookmarkedByViewer: true,
-      isPinned: true
+      isPinned: true,
     },
     highlights: [
-      { id: "h1", label: "Dev Life", coverUrl: "https://api.dicebear.com/7.x/initials/svg?seed=DL" },
-      { id: "h2", label: "Setup", coverUrl: "https://api.dicebear.com/7.x/initials/svg?seed=S" },
-      { id: "h3", label: "Travel", coverUrl: "https://api.dicebear.com/7.x/initials/svg?seed=T" }
-    ]
+      {
+        id: "h1",
+        label: "Dev Life",
+        coverUrl: "https://api.dicebear.com/7.x/initials/svg?seed=DL",
+      },
+      {
+        id: "h2",
+        label: "Setup",
+        coverUrl: "https://api.dicebear.com/7.x/initials/svg?seed=S",
+      },
+      {
+        id: "h3",
+        label: "Travel",
+        coverUrl: "https://api.dicebear.com/7.x/initials/svg?seed=T",
+      },
+    ],
   };
 }
 

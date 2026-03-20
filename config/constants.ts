@@ -62,6 +62,12 @@ export const API_ENDPOINTS = {
     list: (start: number, limit: number) =>
       `/feed/feed?start=${start}&limit=${limit}`,
     post: (id?: string) => (id ? `/ugc/post/${id}` : "/ugc/post/"),
+    postsByAuthorId: (
+      id: string,
+      start: number,
+      limit: number,
+      self: boolean,
+    ) => `/ugc/post/author/${id}?page=${start}&length=${limit}&self=${self}`,
     votePoll: "/ugc/post/poll/vote",
   },
   engagement: {

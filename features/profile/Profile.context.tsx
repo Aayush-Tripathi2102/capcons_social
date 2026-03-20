@@ -2,34 +2,33 @@
 
 import { createContext, useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchProfile } from "@/lib/api/profile.api";
-import { queryKeys } from "@/lib/query-keys";
-import type { ProfileUser } from "@/lib/types/profile.types";
+import { profileQueryKeys, TProfileResponse } from "@/hooks/api";
+import { fetchSelfProfile } from "@/hooks/api/profile/queries";
 
 interface ProfileContextValue {
-  username: string;
-  user: ProfileUser | undefined;
+  userId: string;
+  user: TProfileResponse | undefined;
   isLoading: boolean;
 }
 
 const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 export function ProfileProvider({
-  username,
+  userId,
   children,
 }: {
-  username: string;
+  userId: string;
   children: React.ReactNode;
 }) {
   // useQuery handles data fetching - RSC prefetch ensures data is ready
   const { data: user, isLoading } = useQuery({
-    queryKey: queryKeys.profile(username),
-    queryFn: () => fetchProfile(username),
+    queryKey: profileQueryKeys.getSelf(userId),
+    queryFn: () => fetchSelfProfile(userId),
     staleTime: 60_000,
   });
 
   return (
-    <ProfileContext.Provider value={{ username, user, isLoading }}>
+    <ProfileContext.Provider value={{ userId, user, isLoading }}>
       {children}
     </ProfileContext.Provider>
   );

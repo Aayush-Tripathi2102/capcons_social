@@ -23,7 +23,7 @@ export default function ReshareDialog({
   onOpenChange,
   postId,
 }: ReshareDialogProps) {
-  const { data: post } = useGetPostById(postId, { enabled: open });
+  const { data: post } = useGetPostById({ id: postId, enabled: open });
 
   const {
     author,

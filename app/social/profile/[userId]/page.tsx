@@ -21,21 +21,21 @@ import {
 } from "@/features/profile/skeletons";
 
 interface ProfilePageProps {
-  params: Promise<{ username: string }>;
+  params: Promise<{ userId: string }>;
 }
 
 export default async function ProfilePage({ params }: ProfilePageProps) {
-  const { username } = await params;
+  const { userId } = await params;
   const queryClient = createQueryClient();
-
+  console.log(userId)
   await queryClient.prefetchQuery({
-    queryKey: queryKeys.profile(username),
-    queryFn: () => fetchProfile(username),
+    queryKey: queryKeys.profile(userId),
+    queryFn: () => fetchProfile(userId),
   });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Profile username={username}>
+      <Profile userId={userId} className="flex flex-col gap-4">
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileCover />
           <div className="px-4">
@@ -45,9 +45,9 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
             </div>
             <ProfileIdentity />
             <ProfileBio />
-            <ProfileMeta />
+            {/* <ProfileMeta /> */}
             <ProfileStats />
-            <ProfileHighlights />
+            {/* <ProfileHighlights /> */}
           </div>
         </Suspense>
 

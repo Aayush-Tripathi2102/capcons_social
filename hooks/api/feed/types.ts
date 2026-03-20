@@ -193,6 +193,12 @@ export type TFeedResponse = {
   total: number;
 };
 
+export type TAuthorPostResponse = {
+  data: TPost[];
+  total: number;
+  message: string;
+};
+
 export type TPost = {
   _id: string;
   author_id: string;

@@ -3,30 +3,93 @@
 import { demoXPost } from "@/lib/demo";
 import { cn, formatDate } from "@/lib/utils";
 import {
+  AlertCircle,
+  Bookmark,
   Heart,
   MessageCircle,
   Repeat2,
   Share,
-  Bookmark,
-  AlertCircle,
 } from "lucide-react";
 import { useState } from "react";
+import Image from "next/image";
+import NumberFlow, { continuous, type Format } from "@number-flow/react";
+import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
 import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
 import { NestedMedia } from "./_components/NestedComponent";
-import { XPostProps } from "./_components/type";
+import { type XPostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
-import Image from "next/image";
-import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
 import CommentsDialog from "./CommentsDialog";
-import { localStorageService } from "@/lib/localStorage";
-import NumberFlow, { continuous, type Format } from "@number-flow/react";
+import { EnhancedImage } from "../ehnanceImage";
+
+type PostData = XPostProps["data"];
+type MaybePromise = void | Promise<void>;
+
+export type CapconsPostSection =
+  | "meta"
+  | "avatar"
+  | "header"
+  | "replyContext"
+  | "labels"
+  | "content"
+  | "linkPreview"
+  | "media"
+  | "repost";
+
+export type CapconsPostEngagementAction =
+  | "reply"
+  | "repost"
+  | "like"
+  | "views"
+  | "bookmark"
+  | "share";
+
+export interface CapconsPostProps {
+  data?: PostData;
+  className?: string;
+  bodyClassName?: string;
+  headerClassName?: string;
+  contentClassName?: string;
+  engagementClassName?: string;
+  showEngagementBar?: boolean;
+  showCounts?: boolean;
+  showRetweetCount?: boolean;
+  showBookmarkCount?: boolean;
+  showCommentsDialog?: boolean;
+  disableInteractions?: boolean;
+  sections?: Partial<Record<CapconsPostSection, boolean>>;
+  engagementButtons?: Partial<Record<CapconsPostEngagementAction, boolean>>;
+  onReply?: (post: PostData) => MaybePromise;
+  onRepost?: (post: PostData) => MaybePromise;
+  onLike?: (post: PostData) => MaybePromise;
+  onBookmark?: (post: PostData) => MaybePromise;
+  onShare?: (post: PostData) => MaybePromise;
+}
 
 const format: Format = {
   notation: "compact",
   compactDisplay: "short",
   roundingMode: "trunc",
 };
+
+function MetricValue({ value }: { value?: string }) {
+  if (value === undefined) return null;
+
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) {
+    return <span>{value}</span>;
+  }
+
+  return (
+    <NumberFlow
+      willChange
+      plugins={[continuous]}
+      value={numericValue}
+      locales="en-US"
+      format={format}
+    />
+  );
+}
 
 export function VerifiedBadge({
   type = "blue",
@@ -42,11 +105,35 @@ export function VerifiedBadge({
   );
 }
 
-export function XPost({ data }: XPostProps) {
-  const resolved = data ?? (demoXPost as XPostProps["data"]);
+export function CapconsPost({
+  data,
+  className,
+  bodyClassName,
+  headerClassName,
+  contentClassName,
+  engagementClassName,
+  showEngagementBar = true,
+  showCounts = true,
+  showRetweetCount = true,
+  showBookmarkCount = false,
+  showCommentsDialog = true,
+  disableInteractions = false,
+  sections,
+  engagementButtons,
+  onReply,
+  onRepost,
+  onLike,
+  onBookmark,
+  onShare,
+}: CapconsPostProps) {
+  const resolved = data ?? (demoXPost as PostData);
   const [commentDialogOpen, setCommentDialogOpen] = useState(false);
+  const [isLiked, setIsLiked] = useState(resolved?.isLiked ?? false);
+  const [isBookmarked, setIsBookmarked] = useState(
+    resolved?.isBookmarked ?? false,
+  );
+  const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
   const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
-  const [isBookmarked, setIsBookmarked] = useState(resolved?.isBookmarked);
   const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
     useToggleBookmark();
   const { mutateAsync: createRepost, isPending: isRepostPending } =
@@ -79,108 +166,195 @@ export function XPost({ data }: XPostProps) {
     object_links: objectLinks,
   } = resolved ?? {};
 
+  const options = media?.poll?.options;
+  const hasEngagementData = [replies, retweets, likes, views, bookmarks].some(
+    (value) => value !== undefined,
+  );
+
+  const isSectionVisible = (section: CapconsPostSection, fallback = true) =>
+    sections?.[section] ?? fallback;
+
+  const isActionVisible = (
+    action: CapconsPostEngagementAction,
+    fallback: boolean,
+  ) => engagementButtons?.[action] ?? fallback;
+
+  const showMeta = isSectionVisible("meta", true);
+  const showAvatar = isSectionVisible("avatar", true);
+  const showHeader = isSectionVisible("header", true);
+  const showReplyContext = isSectionVisible("replyContext", true);
+  const showLabels = isSectionVisible("labels", true);
+  const showContent = isSectionVisible("content", true);
+  const showLinkPreview = isSectionVisible("linkPreview", true);
+  const showMedia = isSectionVisible("media", true);
+  const showRepost = isSectionVisible("repost", true);
+
+  const showReplyButton = isActionVisible("reply", replies !== undefined);
+  const showRepostButton = isActionVisible("repost", retweets !== undefined);
+  const showLikeButton = isActionVisible("like", likes !== undefined);
+  const showViewsButton = isActionVisible("views", views !== undefined);
+  const showBookmarkButton = isActionVisible(
+    "bookmark",
+    hasEngagementData || bookmarks !== undefined,
+  );
+  const showShareButton = isActionVisible("share", hasEngagementData);
+
+  const shouldRenderEngagement =
+    showEngagementBar &&
+    [
+      showReplyButton,
+      showRepostButton,
+      showLikeButton,
+      showViewsButton,
+      showBookmarkButton,
+      showShareButton,
+    ].some(Boolean);
+
+  const baseActionClassName = cn(
+    "flex items-center gap-1.5 transition-colors text-xs",
+    disableInteractions ? "cursor-default opacity-70" : "cursor-pointer",
+  );
+
+  const handleReply = async () => {
+    if (!resolved) return;
+    if (onReply) {
+      await onReply(resolved);
+      return;
+    }
+    if (showCommentsDialog) {
+      setCommentDialogOpen(true);
+    }
+  };
 
   const handleLike = async () => {
-    if (!resolved?.id || !resolved?.sourceType) return;
+    if (!resolved) return;
+    if (onLike) {
+      await onLike(resolved);
+      return;
+    }
+    if (!resolved.id || !resolved.sourceType) return;
+
     await likeFeed({
       target_id: resolved.id,
       target_type: resolved.sourceType,
-      isLiked: !!resolved.isLiked,
+      isLiked: !!isLiked,
     });
+    setIsLiked((current) => !current);
   };
 
   const handleBookmark = async () => {
-    if (!resolved?.id || !resolved?.sourceType) return;
+    if (!resolved) return;
+    if (onBookmark) {
+      await onBookmark(resolved);
+      return;
+    }
+    if (!resolved.id || !resolved.sourceType) return;
+
     await toggleBookmark({
       source_id: resolved.id,
-      isBookmarked: !!isBookmarked,
+      isBookmarked,
     });
-    setIsBookmarked(!isBookmarked);
+    setIsBookmarked((current) => !current);
   };
 
-  const handleRespost = async () => {
+  const handleRepost = async () => {
+    if (!resolved) return;
+    if (onRepost) {
+      await onRepost(resolved);
+      return;
+    }
+
     await createRepost({
-      author_id: resolved?.authorId || "",
+      author_id: resolved.authorId || "",
       author_type: "user",
       content: content || "",
       links: objectLinks || [],
       tags: labels || [],
-      reshare_pid: resolved?.id || "",
+      reshare_pid: resolved.id || "",
     });
   };
 
-  const options = media?.poll?.options;
-  const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
+  const handleShare = async () => {
+    if (!resolved || !onShare) return;
+    await onShare(resolved);
+  };
 
   if (!author && !content) return null;
 
   return (
-    <div className={cn("border-t! border-border! bg-card p-4")}>
-      <CommentsDialog
-        open={commentDialogOpen}
-        onOpenChange={setCommentDialogOpen}
-        postId={resolved?.id || ""}
-      />
+    <div className={cn("border-t! border-border! bg-card p-4", className)}>
+      {showCommentsDialog && (
+        <CommentsDialog
+          open={commentDialogOpen}
+          onOpenChange={setCommentDialogOpen}
+          postId={resolved?.id || ""}
+        />
+      )}
 
-      {/* Pinned / Promoted / Repost meta */}
-      {pinned && (
-        <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 ml-13">
+      {showMeta && pinned && (
+        <p className="mb-2 ml-13 flex items-center gap-1 text-xs text-muted-foreground">
           📌 Pinned post
         </p>
       )}
-      {promoted && (
-        <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 ml-13">
+      {showMeta && promoted && (
+        <p className="mb-2 ml-13 flex items-center gap-1 text-xs text-muted-foreground">
           ✦ Promoted
         </p>
       )}
-      {isRetweeted && (
-        <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 ml-13">
+      {showMeta && isRetweeted && (
+        <p className="mb-2 ml-13 flex items-center gap-1 text-xs text-muted-foreground">
           <Repeat2 className="h-3 w-3" /> {author} reposted
         </p>
       )}
 
       <div className="flex gap-3">
-        {/* Avatar */}
-        {avatar && (
-          <div className="h-10 w-10 rounded-full relative bg-foreground text-background flex items-center justify-center font-semibold text-sm shrink-0 rounded-full overflow-hidden">
-            <Image src={avatar} alt="pfp-image" fill className="object-cover" />
+        {showAvatar && (
+          <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-foreground text-sm font-semibold text-background">
+            <EnhancedImage
+              src={avatar?.trim() || ""}
+              alt="pfp-image"
+              fill
+              className="object-cover"
+            />
           </div>
         )}
 
-        <div className="flex-1 min-w-0">
-          {/* Header row */}
-          {(author || username || time) && (
-            <div className="flex items-center gap-1 flex-wrap">
-              {author && <span className="font-bold text-sm">{author}</span>}
+        <div className={cn("min-w-0 flex-1", bodyClassName)}>
+          {showHeader && (author || username || time) && (
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-1",
+                headerClassName,
+              )}
+            >
+              {author && <span className="text-sm font-bold">{author}</span>}
               {verified && <VerifiedBadge type={verifiedType} />}
               {username && (
-                <span className="text-muted-foreground text-sm">
+                <span className="text-sm text-muted-foreground">
                   @{username}
                 </span>
               )}
               {time && (
-                <span className="text-muted-foreground text-sm">
+                <span className="text-sm text-muted-foreground">
                   · {formatDate(time, false, true)}
                 </span>
               )}
             </div>
           )}
 
-          {/* Reply-to context */}
-          {replyTo && (
-            <p className="text-xs text-muted-foreground mt-0.5">
+          {showReplyContext && replyTo && (
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Replying to{" "}
               <span className="hover:text-primary/50">{replyTo}</span>
             </p>
           )}
 
-          {/* Labels */}
-          {labels && !isRetweeted && labels.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-1">
+          {showLabels && labels && !isRetweeted && labels.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
               {labels.map((label) => (
                 <span
                   key={label}
-                  className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground"
+                  className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
                 >
                   {label}
                 </span>
@@ -188,24 +362,38 @@ export function XPost({ data }: XPostProps) {
             </div>
           )}
 
-          {/* Content */}
-          {content && !isRetweeted && (
-            <p className="text-sm mt-1 whitespace-pre-wrap">{content}</p>
+          {showContent && content && !isRetweeted && (
+            <p
+              className={cn(
+                "mt-1 whitespace-pre-wrap text-sm",
+                contentClassName,
+              )}
+            >
+              {content}
+            </p>
           )}
 
-          {/* Link Preview — only shown if no other rich media */}
-          {!media && content && <PostLinkPreview content={content} />}
+          {showLinkPreview && !media && content && (
+            <PostLinkPreview content={content} />
+          )}
 
-          {media && (
+          {showMedia && media && (
             <>
               {sensitive && !sensitiveRevealed ? (
                 <div
-                  className="mt-3 rounded-2xl border border-border bg-muted/40 flex flex-col items-center justify-center gap-2 py-10 cursor-pointer"
-                  onClick={() => setSensitiveRevealed(true)}
+                  className={cn(
+                    "mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-muted/40 py-10",
+                    disableInteractions && "cursor-default",
+                  )}
+                  onClick={
+                    disableInteractions
+                      ? undefined
+                      : () => setSensitiveRevealed(true)
+                  }
                 >
                   <AlertCircle className="h-6 w-6 text-muted-foreground" />
-                  <p className="text-xs text-muted-foreground font-medium">
-                    Sensitive content — tap to reveal
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Sensitive content - tap to reveal
                   </p>
                 </div>
               ) : (
@@ -230,73 +418,75 @@ export function XPost({ data }: XPostProps) {
             </>
           )}
 
-          {isRetweeted && (
+          {showRepost && isRetweeted && (
             <RepostComponent resharePid={resolved.resharePid ?? ""} />
           )}
-          {(replies || retweets || likes || views || bookmarks) && (
-            <div className="flex items-center justify-between mt-3 text-muted-foreground max-w-md">
-              {replies !== undefined && (
+
+          {shouldRenderEngagement && (
+            <div
+              className={cn(
+                "mt-3 flex items-center justify-between text-muted-foreground",
+                shouldRenderEngagement ? "max-w-md" : "",
+                engagementClassName,
+              )}
+            >
+              {showReplyButton && (
                 <button
                   aria-label="Reply"
-                  className="flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
-                  onClick={() => {
-                    setCommentDialogOpen(true);
-                  }}
+                  type="button"
+                  className={cn(baseActionClassName, "hover:text-primary/50")}
+                  onClick={disableInteractions ? undefined : handleReply}
+                  disabled={disableInteractions}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <NumberFlow
-                    willChange
-                    plugins={[continuous]}
-                    value={Number(replies)}
-                    locales="en-US"
-                    format={format}
-                  />
-                  {/* <span>{replies}</span> */}
+                  {showCounts && <MetricValue value={replies} />}
                 </button>
               )}
-              {/* {retweets !== undefined && ( */}
-              <button
-                aria-label="Repost"
-                className="flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
-                onClick={handleRespost}
-              >
-                <Repeat2 className="h-4 w-4 " />
-                <span>{retweets || 0}</span>
-              </button>
-              {/* )} */}
-              {likes !== undefined && (
+
+              {showRepostButton && (
+                <button
+                  aria-label="Repost"
+                  type="button"
+                  className={cn(
+                    baseActionClassName,
+                    isRepostPending
+                      ? "cursor-not-allowed opacity-50"
+                      : "hover:text-primary/50",
+                  )}
+                  onClick={disableInteractions ? undefined : handleRepost}
+                  disabled={disableInteractions || isRepostPending}
+                >
+                  <Repeat2 className="h-4 w-4" />
+                  {showCounts && showRetweetCount && (
+                    <MetricValue value={retweets} />
+                  )}
+                </button>
+              )}
+
+              {showLikeButton && (
                 <button
                   aria-label="Like"
-                  disabled={isLikePending}
+                  type="button"
+                  disabled={disableInteractions || isLikePending}
                   className={cn(
-                    "flex items-center gap-1.5 transition-colors text-xs",
+                    baseActionClassName,
                     isLikePending
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:text-red-500 cursor-pointer",
-                    resolved?.isLiked ? "text-red-500" : "",
+                      ? "cursor-not-allowed opacity-50"
+                      : "hover:text-red-500",
+                    isLiked && "text-red-500",
                   )}
-                  onClick={handleLike}
+                  onClick={disableInteractions ? undefined : handleLike}
                 >
-                  <Heart
-                    className={cn(
-                      "h-4 w-4",
-                      resolved?.isLiked && "fill-current",
-                    )}
-                  />
-                  <NumberFlow
-                    willChange
-                    plugins={[continuous]}
-                    value={Number(likes)}
-                    locales="en-US"
-                    format={format}
-                  />
-                  {/* <span>{likes}</span> */}
+                  <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
+                  {showCounts && <MetricValue value={likes} />}
                 </button>
               )}
-              {views !== undefined && (
+
+              {showViewsButton && (
                 <button
                   aria-label="Views"
-                  className="flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
+                  type="button"
+                  className={cn(baseActionClassName, "hover:text-primary/50")}
                 >
                   <svg
                     className="h-4 w-4"
@@ -307,48 +497,52 @@ export function XPost({ data }: XPostProps) {
                   >
                     <path d="M3 12h4l3 8 4-16 3 8h4" />
                   </svg>
-                  <span>{views}</span>
+                  {showCounts && <MetricValue value={views} />}
                 </button>
               )}
-              {bookmarks !== undefined && (
+
+              {showBookmarkButton && (
                 <button
                   aria-label="Bookmark"
-                  className={
-                    "flex items-center gap-1.5 hover:text-primary/50 transition-colors text-xs cursor-pointer"
-                  }
-                  onClick={handleBookmark}
-                  disabled={isBookmarkPending}
+                  type="button"
+                  className={cn(baseActionClassName, "hover:text-primary/50")}
+                  onClick={disableInteractions ? undefined : handleBookmark}
+                  disabled={disableInteractions || isBookmarkPending}
                 >
                   <Bookmark
                     className={cn(
                       "h-4 w-4",
                       isBookmarked &&
-                        "fill-primary/80! dark:fill-primary! stroke-primary/80! dark:stroke-primary!",
+                        "fill-primary/80! stroke-primary/80! dark:fill-primary! dark:stroke-primary!",
                     )}
                   />
-                  {/* <span>{bookmarks}</span> */}
+                  {showCounts && showBookmarkCount && (
+                    <MetricValue value={bookmarks} />
+                  )}
                 </button>
               )}
-              {bookmarks === undefined && (
+
+              {showShareButton && (
                 <button
-                  aria-label="Bookmark"
-                  className="hover:text-primary/50 transition-colors cursor-pointer"
-                  onClick={handleBookmark}
-                  disabled={isBookmarkPending}
+                  aria-label="Share"
+                  type="button"
+                  className={cn(baseActionClassName, "hover:text-primary/50")}
+                  onClick={
+                    disableInteractions || !onShare ? undefined : handleShare
+                  }
+                  disabled={disableInteractions}
                 >
-                  <Bookmark className="h-4 w-4" />
+                  <Share className="h-4 w-4" />
                 </button>
               )}
-              <button
-                aria-label="Share"
-                className="hover:text-primary/50 transition-colors cursor-pointer"
-              >
-                <Share className="h-4 w-4" />
-              </button>
             </div>
           )}
         </div>
       </div>
     </div>
   );
+}
+
+export function XPost(props: CapconsPostProps) {
+  return <CapconsPost {...props} />;
 }

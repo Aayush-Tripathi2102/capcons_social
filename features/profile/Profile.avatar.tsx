@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
+import { VerifiedBadge } from "@/components/posts/CapconsPost";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -29,7 +30,8 @@ interface ProfileAvatarProps {
 }
 
 export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
-  const { user, isLoading } = useProfileContext();
+  const { user:userData, isLoading } = useProfileContext();
+  const user = userData?.data;
 
   if (isLoading) {
     return (
@@ -40,31 +42,23 @@ export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
   }
 
   return (
-    <div className={cn(avatarSizeVariants({ size }), className)}>
+    <div
+      className={cn(
+        avatarSizeVariants({ size }),
+        className,
+        "border-none! ring-1! z-10",
+      )}
+    >
       <Avatar className="w-full h-full">
         <AvatarImage
-          src={user?.avatarUrl}
-          alt={`${user?.displayName}'s profile photo`}
+          src={user?.pfp_url}
+          alt={`${user?.name}'s profile photo`}
+          className={"border-none!"}
         />
-        <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary">
-          {user?.displayName?.[0]?.toUpperCase()}
+        <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
+          {user?.name?.[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
-
-      {user?.isVerified && (
-        <Badge
-          className={cn(
-            "absolute bottom-0 right-0 w-[1.125rem] h-[1.125rem] p-0 flex items-center",
-            "justify-center rounded-full border-[0.125rem] border-bg-primary",
-            user.verifiedType === "gold"
-              ? "bg-verified-gold"
-              : "bg-verified-blue",
-          )}
-          aria-label={`Verified ${user.verifiedType}`}
-        >
-          <Check className="w-[0.625rem] h-[0.625rem] text-white" />
-        </Badge>
-      )}
     </div>
   );
 }

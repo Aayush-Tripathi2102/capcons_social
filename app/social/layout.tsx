@@ -5,9 +5,9 @@ import { MobileNavigation } from "@/components/MobileNavigation";
 export default function layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh items-center justify-center">
-      <div className=" max-w-300  mx-auto min-h-svh flex flex-row w-full">
+      <div className=" max-w-300 min-w-0  mx-auto min-h-svh flex flex-row w-full">
         <Sidebar />
-        <div className=" lg:ml-53 border! border-border! flex-1 min-h-svh flex flex-row">
+        <div className="lg:ml-53 flex-1 min-h-svh flex flex-row">
           {children}
         </div>
       </div>

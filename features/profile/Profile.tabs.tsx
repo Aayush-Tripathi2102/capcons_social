@@ -2,7 +2,6 @@
 
 import { startTransition } from "react";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { ProfileTab } from "@/lib/types/profile.types";
 import { useActiveTab, useProfileStore } from "@/stores/profile.store";
@@ -20,35 +19,44 @@ export function ProfileTabs() {
       onValueChange={(v) =>
         startTransition(() => setActiveTab(v as ProfileTab))
       }
-      className="w-full"
+      className="w-full min-w-0 gap-0!"
     >
-      <div className="sticky top-[3.3125rem] z-10 backdrop-blur-sm bg-bg-primary/80 border-b border-border">
-        <ScrollArea className="w-full">
-          <TabsList
-            variant="underline"
-            className="w-full h-[3.3125rem] bg-transparent gap-0 p-0"
-          >
-            {(["posts", "replies", "media", "likes"] as const).map((tab) => (
+      <div className="sticky top-0 z-10 flex w-full min-w-0 justify-start overflow-hidden border-b border-border rounded-none backdrop-blur-sm">
+        <div className="w-full min-w-0  max-w-full overflow-x-auto overflow-y-hidden scrollbar-hidden">
+          <TabsList className="inline-flex h-15.25 rounded-none! min-w-max flex-nowrap gap-4 pr-4 pl-4">
+            {(
+              [
+                "posts",
+                "replies",
+                "media",
+                "likes",
+                "courses",
+                "events",
+                "livestreams",
+                "ecommerce",
+              ] as const
+            ).map((tab) => (
               <TabsTab
                 key={tab}
                 value={tab}
                 className={cn(
-                  "flex-1 capitalize h-full rounded-none text-[0.9375rem] px-0",
+                  "capitalize h-full rounded-none text-[0.9375rem]",
                   "text-text-secondary hover:bg-bg-secondary transition-colors duration-150",
-                  "data-[selected]:text-text-primary data-[selected]:font-bold",
+                  "data-selected:text-text-primary data-selected:font-bold",
                   "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-[0.125rem]",
+                  "shrink-0",
                 )}
               >
                 {tab}
               </TabsTab>
             ))}
           </TabsList>
-        </ScrollArea>
+        </div>
       </div>
 
-      <TabsPanel value="posts" className="mt-0">
+      <TabsPanel value="posts" className="mt-0!">
         <ProfilePinned />
-        <ProfileFeed mode="posts" />
+        {/* <ProfileFeed mode="posts" /> */}
       </TabsPanel>
       <TabsPanel value="replies" className="mt-0">
         <ProfileFeed mode="replies" />

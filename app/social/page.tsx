@@ -1,14 +1,13 @@
 "use client";
-import React, { useCallback } from "react";
+import React from "react";
 import { FeedsHeader } from "@/components/layout/feedsHeader";
-import { XPost } from "@/components/posts/CapconsPost";
+import { CapconsPost } from "@/components/posts/CapconsPost";
 import { HomeSidebar } from "./_components/HomeSidebar";
 import { MinimalExample } from "@/components/posts/_editor/example";
 import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 import { useCreatePost, useGetFeedsInfinite } from "@/hooks/api";
 import { InfiniteScroll } from "@/components/InfiniteScroll";
 import { localStorageService } from "@/lib/localStorage";
-import { TPollPayload } from "@/hooks/api/feed/types";
 
 const Socail = () => {
   const {
@@ -16,7 +15,7 @@ const Socail = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useGetFeedsInfinite();
+  } = useGetFeedsInfinite({});
   console.log(feedsData);
   const { mutateAsync: createPost } = useCreatePost();
 
@@ -75,7 +74,7 @@ const Socail = () => {
           isLoading={isFetchingNextPage}
           onLoadMore={fetchNextPage}
           className="flex-1"
-          renderItem={(post) => <XPost data={post} />}
+          renderItem={(post) => <CapconsPost data={post} />}
         />
       </div>
       <div className="w-100 hidden md:block shrink-0  float-right  h-screen">

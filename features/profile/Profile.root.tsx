@@ -1,30 +1,23 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { ProfileProvider } from "./Profile.context";
-import { ProfileCover } from "./Profile.cover";
-import { ProfileAvatar } from "./Profile.avatar";
-import { ProfileIdentity } from "./Profile.identity";
-import { ProfileBio } from "./Profile.bio";
-import { ProfileMeta } from "./Profile.meta";
-import { ProfileStats } from "./Profile.stats";
-import { ProfileActions } from "./Profile.actions";
-import { ProfileTabs } from "./Profile.tabs";
-import { ProfileFeed } from "./Profile.feed";
-import { ProfileMedia } from "./Profile.media";
-import { ProfileHighlights } from "./Profile.highlights";
-import { ProfilePinned } from "./Profile.pinned";
-import { ProfileEditModal } from "./Profile.edit-modal";
 
 interface ProfileProps {
-  username: string;
+  userId: string;
   children: React.ReactNode;
+  className?: string;
 }
 
-export function Profile({ username, children }: ProfileProps) {
+export function Profile({ userId, children, className }: ProfileProps) {
   return (
-    <ProfileProvider username={username}>
-      {/* max-w in rem: 37.5rem = 600px equiv */}
-      <article className="w-full mx-auto border-x border-border min-h-svh">
+    <ProfileProvider userId={userId}>
+      <article
+        className={cn(
+          "mx-auto min-h-svh w-full min-w-0 max-w-150 border-x border-border",
+          className,
+        )}
+      >
         {children}
       </article>
     </ProfileProvider>

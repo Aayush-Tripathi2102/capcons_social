@@ -1,31 +1,28 @@
 "use client";
 
-import { useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { useIsBioExpanded, useProfileStore } from "@/stores/profile.store";
 
 export function ProfileBio() {
-  const { user } = useProfileContext();
+  const { user:userData } = useProfileContext();
+  const user = userData?.data;
   const isBioExpanded = useIsBioExpanded();
   const toggleBio = useProfileStore((s) => s.toggleBio);
 
-  // Derived computation for bio links - zero useEffect
-  const parsedBio = useMemo(
-    () => (user?.bio ? parseBioLinks(user.bio) : null),
-    [user?.bio],
-  );
+  // Derived computation for bio links — React Compiler auto-memoizes this
+  const parsedBio = user?.description ? parseBioLinks(user.description) : null;
 
-  const needsTruncation = (user?.bio?.length ?? 0) > 160;
+  const needsTruncation = (user?.description?.length ?? 0) > 160;
 
   if (!parsedBio) return null;
 
   return (
-    <div className="mt-[0.75rem]">
+    <div className="mt-3">
       <p
         className={cn(
-          "text-[0.9375rem] leading-[1.25rem] text-text-primary",
+          "text-[0.9375rem] leading-5 text-text-primary",
           !isBioExpanded && needsTruncation && "line-clamp-3",
         )}
       >
@@ -34,7 +31,7 @@ export function ProfileBio() {
       {needsTruncation && (
         <button
           onClick={toggleBio}
-          className="text-brand text-[0.9375rem] hover:underline mt-[0.25rem]"
+          className="text-brand text-[0.9375rem] hover:underline mt-1"
         >
           {isBioExpanded ? "Show less" : "Show more"}
         </button>

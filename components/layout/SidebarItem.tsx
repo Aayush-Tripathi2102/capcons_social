@@ -30,8 +30,8 @@ export default function SidebarItem({
 }) {
   const pathname = usePathname();
   const isActive =
-    href === "/"
-      ? pathname === "/"
+    href === "/" || href === "/social"
+      ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
 
   const LeftComponent = typeof icon === "function" ? icon : null;
@@ -45,7 +45,7 @@ export default function SidebarItem({
       <div className="flex gap-1 items-center">
         <Button
           type="button"
-          variant={isActive ? "outline" : "ghost"}
+          variant={isActive ? "secondary" : "ghost"}
           className={cn(
             "flex items-center justify-between w-full font-normal text-foreground/90 ml-1",
             isActive &&

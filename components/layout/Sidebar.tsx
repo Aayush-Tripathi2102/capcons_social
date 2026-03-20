@@ -49,36 +49,42 @@ export default function Sidebar() {
             Home
           </SidebarItem>
           <SidebarItem
+            variant="secondary"
             href="/social/profile"
             icon={<UserIcon className=" size-5 text-foreground" />}
           >
             Profile
           </SidebarItem>
           <SidebarItem
+            variant="secondary"
             href="/social/explore"
             icon={<GlobeAltIcon className=" size-5 text-foreground" />}
           >
             Explore
           </SidebarItem>
           <SidebarItem
+            variant="secondary"
             href="/social/bookmarks"
             icon={<BookmarkIcon className=" size-5 text-foreground" />}
           >
             Bookmarks
           </SidebarItem>
           <SidebarItem
+            variant="secondary"
             href="/studio"
             icon={<SparklesIcon className=" size-5 text-foreground" />}
           >
             Creator Studio
           </SidebarItem>
           <SidebarItem
+            variant="secondary"
             href="/social/settings"
             icon={<Cog6ToothIcon className=" size-5 text-foreground" />}
           >
             Settings
           </SidebarItem>
           <SidebarItem
+            variant="secondary"
             href="/social/help"
             icon={
               <QuestionMarkCircleIcon className=" size-5 text-foreground" />
@@ -90,6 +96,7 @@ export default function Sidebar() {
 
         <div className="px-3 pb-4 mt-auto">
           <SidebarItem
+            variant="secondary"
             icon={<MdLogout className=" size-5 text-foreground" />}
             onClick={handleLogout}
           >

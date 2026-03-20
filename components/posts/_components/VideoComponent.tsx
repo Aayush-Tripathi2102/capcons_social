@@ -7,6 +7,10 @@ export interface MediaVideo {
   thumbnail?: string;
 }
 
+const SINGLE_VIDEO_MAX_WIDTH = 720;
+const SINGLE_VIDEO_MAX_HEIGHT = 512;
+const EMPTY_STYLE: React.CSSProperties = {};
+
 function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
   const [loading, setLoading] = useState(true);
   const ref = useRef<HTMLVideoElement>(null);
@@ -24,7 +28,7 @@ function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
   }, [isActive]);
 
   return (
-    <div 
+    <div
       className="w-full h-full flex items-center justify-center relative inner-lightbox-video"
       onDoubleClick={(e) => e.stopPropagation()}
       onWheel={(e) => e.stopPropagation()}
@@ -53,18 +57,83 @@ function VideoCell({
   video,
   overlay,
   className = "",
-  style = {},
+  style = EMPTY_STYLE,
   isThumbnail = false,
+  onClick,
+  forcePause = false,
+  respectVideoAspectRatio = false,
+  autoPlayActive = false,
 }: {
   video: MediaVideo;
   overlay?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
   isThumbnail?: boolean;
+  onClick?: (e: React.MouseEvent) => void;
+  forcePause?: boolean;
+  respectVideoAspectRatio?: boolean;
+  autoPlayActive?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const manualPauseWhileActiveRef = useRef(false);
+  const [videoDimensions, setVideoDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (forcePause && ref.current && !ref.current.paused) {
+      ref.current.pause();
+    }
+  }, [forcePause]);
+
+  useEffect(() => {
+    const vid = ref.current;
+    if (!vid || isThumbnail) return;
+
+    if (forcePause || !autoPlayActive) {
+      if (!vid.paused) {
+        vid.pause();
+      }
+      manualPauseWhileActiveRef.current = false;
+      return;
+    }
+
+    if (manualPauseWhileActiveRef.current) return;
+
+    const tryAutoPlay = async () => {
+      try {
+        vid.muted = false;
+        await vid.play();
+      } catch {
+        vid.muted = true;
+        try {
+          await vid.play();
+        } catch {}
+      }
+    };
+
+    void tryAutoPlay();
+  }, [autoPlayActive, forcePause, isThumbnail]);
+
+  const aspectRatio = videoDimensions
+    ? `${videoDimensions.width} / ${videoDimensions.height}`
+    : "16 / 9";
+  const singleVideoMaxWidth = videoDimensions
+    ? `${Math.min(
+        SINGLE_VIDEO_MAX_WIDTH,
+        (videoDimensions.width / videoDimensions.height) * SINGLE_VIDEO_MAX_HEIGHT,
+      )}px`
+    : `${SINGLE_VIDEO_MAX_WIDTH}px`;
+  const frameStyle = respectVideoAspectRatio
+    ? {
+        ...style,
+        aspectRatio,
+        maxWidth: singleVideoMaxWidth,
+      }
+    : style;
 
   const toggle = (e: React.MouseEvent) => {
     if (isThumbnail) return;
@@ -72,11 +141,13 @@ function VideoCell({
     const vid = ref.current;
     if (!vid) return;
     if (vid.paused) {
-      vid.play();
-      setPlaying(true);
+      vid.play().catch(() => {});
+      manualPauseWhileActiveRef.current = false;
     } else {
       vid.pause();
-      setPlaying(false);
+      if (autoPlayActive) {
+        manualPauseWhileActiveRef.current = true;
+      }
     }
   };
 
@@ -89,34 +160,57 @@ function VideoCell({
 
   return (
     <div
-      className={`relative overflow-hidden bg-black group ${className} ${isThumbnail ? 'cursor-zoom-in' : ''}`}
+      className={`relative overflow-hidden bg-black group ${className} ${isThumbnail ? "cursor-zoom-in" : ""}`}
       style={style}
-      onClick={(e) => {
-        if (!isThumbnail) e.stopPropagation();
-      }}
     >
-      <video
-        ref={ref}
-        src={video.url}
-        poster={video.thumbnail ?? undefined}
-        muted
-        loop
-        playsInline
-        className="w-full h-full object-cover"
-        onPlay={() => !isThumbnail && setPlaying(true)}
-        onPause={() => !isThumbnail && setPlaying(false)}
-      />
+      <div
+        className={respectVideoAspectRatio ? "w-full max-w-full" : "aspect-square"}
+        style={frameStyle}
+      >
+        <video
+          ref={ref}
+          src={video.url}
+          poster={video.thumbnail ?? undefined}
+          muted={muted}
+          loop
+          playsInline
+          className="w-full h-full object-cover transition-all duration-300"
+          onLoadedMetadata={(event) => {
+            if (!respectVideoAspectRatio) return;
+
+            const { videoWidth, videoHeight } = event.currentTarget;
+            if (!videoWidth || !videoHeight) return;
+
+            setVideoDimensions({
+              width: videoWidth,
+              height: videoHeight,
+            });
+          }}
+          onPlay={() => !isThumbnail && setPlaying(true)}
+          onPause={() => !isThumbnail && setPlaying(false)}
+          onVolumeChange={(event) => {
+            if (!isThumbnail) {
+              setMuted(event.currentTarget.muted);
+            }
+          }}
+        />
+      </div>
 
       {overlay}
 
       {!overlay && (
-        <button
+        <div
+          role={isThumbnail ? undefined : "button"}
+          tabIndex={isThumbnail ? undefined : 0}
           onClick={toggle}
-          aria-label={playing ? "Pause" : "Play"}
-          className={`absolute inset-0 flex items-center justify-center focus:outline-none ${isThumbnail ? 'pointer-events-none' : ''}`}
+          onKeyDown={isThumbnail ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") toggle(e as unknown as React.MouseEvent); }}
+          aria-label={isThumbnail ? undefined : (playing ? "Pause" : "Play")}
+          className={`absolute inset-0 flex items-center justify-center focus:outline-none ${isThumbnail ? "pointer-events-none" : "cursor-pointer"}`}
         >
           {!playing && (
-            <span className={`bg-black/60 rounded-full p-3 backdrop-blur-sm transition-opacity opacity-90 ${isThumbnail ? '' : 'group-hover:opacity-100'}`}>
+            <span
+              className={`bg-black/60 rounded-full p-3 backdrop-blur-sm transition-opacity opacity-90 ${isThumbnail ? "" : "group-hover:opacity-100"}`}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -127,35 +221,70 @@ function VideoCell({
               </svg>
             </span>
           )}
-        </button>
+        </div>
       )}
 
       {playing && !overlay && !isThumbnail && (
-        <button
-          onClick={toggleMute}
-          aria-label={muted ? "Unmute" : "Mute"}
-          className="absolute bottom-2 right-2 bg-black/60 rounded-full p-1.5 backdrop-blur-sm focus:outline-none"
-        >
-          {muted ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="white"
-              className="w-4 h-4"
-            >
-              <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97V10.18l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zm-14.27-9L3 4.73 7.27 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.73 3zM12 4L9.91 6.09 12 8.18V4z" />
+        <div className="absolute bottom-2 right-2 flex items-center gap-2">
+          <button
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute" : "Mute"}
+            className="bg-black/60 rounded-full p-1.5 backdrop-blur-sm focus:outline-none"
+          >
+            {muted ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="white"
+                className="w-4 h-4"
+              >
+                <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97V10.18l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zm-14.27-9L3 4.73 7.27 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.73 3zM12 4L9.91 6.09 12 8.18V4z" />
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="white"
+                className="w-4 h-4"
+              >
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+              </svg>
+            )}
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              
+              if (onClick) {
+                onClick(e);
+                return;
+              }
+
+              const vid = ref.current;
+              if (!vid) return;
+
+              if (!document.fullscreenElement) {
+                if (vid.requestFullscreen) {
+                  vid.requestFullscreen().catch(() => {});
+                } else if ("webkitRequestFullscreen" in vid) {
+                  (vid as HTMLVideoElement & { webkitRequestFullscreen: () => void }).webkitRequestFullscreen();
+                }
+              } else {
+                if (document.exitFullscreen) {
+                  document.exitFullscreen().catch(() => {});
+                } else if ("webkitExitFullscreen" in document) {
+                  (document as Document & { webkitExitFullscreen: () => void }).webkitExitFullscreen();
+                }
+              }
+            }}
+            aria-label="Toggle Fullscreen"
+            className="bg-black/60 rounded-full p-1.5 backdrop-blur-sm focus:outline-none"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="white" className="w-4 h-4">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
             </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="white"
-              className="w-4 h-4"
-            >
-              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-            </svg>
-          )}
-        </button>
+          </button>
+        </div>
       )}
     </div>
   );
@@ -164,14 +293,119 @@ function VideoCell({
 export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
   const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const singleVideoRef = useRef<HTMLDivElement>(null);
+  const [autoPlayActive, setAutoPlayActive] = useState(false);
+
+  useEffect(() => {
+    if (videos.length !== 1) return;
+
+    const element = singleVideoRef.current;
+    if (!element) return;
+
+    let frameId = 0;
+
+    const measure = () => {
+      frameId = 0;
+
+      const rect = element.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+
+      if (rect.bottom <= 0 || rect.top >= viewportHeight) {
+        setAutoPlayActive(false);
+        return;
+      }
+
+      const viewportCenter = viewportHeight / 2;
+      const elementCenter = rect.top + rect.height / 2;
+      const centerTolerance = Math.min(180, rect.height * 0.35);
+      const isCentered = Math.abs(elementCenter - viewportCenter) <= centerTolerance;
+      const nearPageBottom =
+        window.scrollY + viewportHeight >=
+        document.documentElement.scrollHeight - 96;
+      const isTopAnchoredFirstCard =
+        rect.top <= 96 && rect.bottom >= Math.min(viewportCenter, 320);
+      const isBottomAnchoredLastCard =
+        nearPageBottom &&
+        rect.bottom >= viewportHeight - 96 &&
+        rect.top <= Math.max(viewportCenter, viewportHeight - 320);
+
+      setAutoPlayActive(
+        isCentered || isTopAnchoredFirstCard || isBottomAnchoredLastCard,
+      );
+    };
+
+    const requestMeasure = () => {
+      if (!frameId) {
+        frameId = window.requestAnimationFrame(measure);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) {
+          setAutoPlayActive(false);
+          return;
+        }
+
+        requestMeasure();
+      },
+      {
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      },
+    );
+
+    observer.observe(element);
+    requestMeasure();
+    window.addEventListener("scroll", requestMeasure, { passive: true });
+    window.addEventListener("resize", requestMeasure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", requestMeasure);
+      window.removeEventListener("resize", requestMeasure);
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+      }
+    };
+  }, [videos.length]);
 
   if (!videos?.length) return null;
 
   if (videos.length === 1) {
     return (
-      <div className="mt-3 rounded-2xl overflow-hidden border border-[#2f3336]/10">
-        <VideoCell video={videos[0]} className="max-h-[512px] w-full" />
-      </div>
+      <PhotoProvider
+        onVisibleChange={(vis) => setVisible(vis)}
+        onIndexChange={(index) => setActiveIndex(index)}
+      >
+        <div
+          ref={singleVideoRef}
+          className="mt-3 w-fit max-w-full overflow-hidden rounded-2xl border border-[#2f3336]/10 bg-black"
+        >
+          <PhotoView
+            width={1920}
+            height={1080}
+            render={({ attrs }) => (
+              <div
+                {...attrs}
+                className="w-full h-full flex items-center justify-center"
+              >
+                <LightboxVideo
+                  src={videos[0].url}
+                  isActive={visible && activeIndex === 0}
+                />
+              </div>
+            )}
+          >
+            <VideoCell
+              video={videos[0]}
+              className="w-full"
+              forcePause={visible}
+              respectVideoAspectRatio
+              autoPlayActive={autoPlayActive && !visible}
+            />
+          </PhotoView>
+        </div>
+      </PhotoProvider>
     );
   }
 
@@ -187,16 +421,16 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       onIndexChange={(index) => setActiveIndex(index)}
       // overlayRender={({ index, onIndexChange }) => (
       //   <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-4 pointer-events-none z-50">
-      //     <button 
-      //       onClick={(e) => { e.stopPropagation(); onIndexChange(index - 1); }} 
+      //     <button
+      //       onClick={(e) => { e.stopPropagation(); onIndexChange(index - 1); }}
       //       className={`pointer-events-auto bg-black/50 text-white p-3 rounded-full hover:bg-black/80 transition-colors ${index === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       //     >
       //       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
       //         <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
       //       </svg>
       //     </button>
-      //     <button 
-      //       onClick={(e) => { e.stopPropagation(); onIndexChange(index + 1); }} 
+      //     <button
+      //       onClick={(e) => { e.stopPropagation(); onIndexChange(index + 1); }}
       //       className={`pointer-events-auto bg-black/50 text-white p-3 rounded-full hover:bg-black/80 transition-colors ${index === videos.length - 1 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       //     >
       //       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
@@ -205,28 +439,31 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       //     </button>
       //   </div>
       // )}
-
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`mt-3 grid ${gridClass} gap-[2px] rounded-2xl overflow-hidden border border-[#2f3336]`}
-      >
+      <div className={`mt-3 grid ${gridClass} gap-[2px] rounded-2xl overflow-hidden border border-[#2f3336]`}>
         {videos.map((v, index) => (
           <PhotoView
             key={index}
             width={1920}
             height={1080}
             render={({ attrs }) => (
-              <div {...attrs} className="w-full h-full flex items-center justify-center">
-                <LightboxVideo src={v.url} isActive={visible && activeIndex === index} />
+              <div
+                {...attrs}
+                className="w-full h-full flex items-center justify-center"
+              >
+                <LightboxVideo
+                  src={v.url}
+                  isActive={visible && activeIndex === index}
+                />
               </div>
             )}
           >
-            <div
+            <button
+              type="button"
               onClick={() => setActiveIndex(index)} // Trigger setting correct index before opening
               className={`relative bg-black ${
                 count === 3 && index === 0 ? "row-span-2" : ""
-              } ${index > 3 ? "hidden" : ""}`}
+              } ${index > 3 ? "hidden" : ""} block w-full cursor-zoom-in border-0 p-0 text-left`}
               style={{
                 aspectRatio:
                   count === 2
@@ -234,13 +471,13 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                     : count === 3 && index === 0
                       ? "auto"
                       : "1/1",
-                minHeight: count === 3 && index === 0 ? "240px" : undefined
+                minHeight: count === 3 && index === 0 ? "240px" : undefined,
               }}
-            >
-              <VideoCell
-                video={v}
-                isThumbnail
-                className="w-full h-full"
+              >
+                <VideoCell
+                  video={v}
+                  isThumbnail
+                  className="w-full h-full"
                 overlay={
                   hasMore && index === 3 ? (
                     <div className="absolute inset-0 bg-black/55 flex items-center justify-center pointer-events-none">
@@ -251,7 +488,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                   ) : undefined
                 }
               />
-            </div>
+            </button>
           </PhotoView>
         ))}
       </div>
