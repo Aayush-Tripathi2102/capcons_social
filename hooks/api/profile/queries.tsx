@@ -2,8 +2,8 @@
 import {
   useMutation,
   useQueryClient,
-  useSuspenseQuery,
-  UseSuspenseQueryOptions,
+  useQuery,
+  UseQueryOptions,
 } from "@tanstack/react-query";
 
 import { apiRequest } from "@/config/clientConfig";
@@ -50,7 +50,7 @@ export const fetchSelfProfile = async (
 
 export const useGetProfile = (
   options: Omit<
-    UseSuspenseQueryOptions<
+    UseQueryOptions<
       TProfileResponse,
       Error,
       TProfileUI,
@@ -60,9 +60,10 @@ export const useGetProfile = (
   > = {},
 ) => {
   const userId = localStorageService.getActiveUserId() ?? "";
-  return useSuspenseQuery({
+  return useQuery({
     queryKey: profileQueryKeys.getSelf(userId),
     queryFn: () => fetchSelfProfile(userId),
+    enabled: !!userId,
     select: (res): TProfileUI => {
       const profile = res.data;
       return {

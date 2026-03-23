@@ -25,8 +25,8 @@ const STEPS = [
 export function HomeSidebar() {
   const { data: profileData } = useGetProfile();
   const isProfilePhoto = !!profileData?.profile_picture;
-  const isCircleCount = profileData?.circle_count >= 5;
-  const isPostCount = profileData?.post_count >= 1;
+  const isCircleCount = (profileData?.circle_count ?? 0) >= 5;
+  const isPostCount = (profileData?.post_count ?? 0) >= 1;
   const isVerified = Boolean(localStorageService.getActiveUserIsVerified());
 
   const completedStepIds = React.useMemo(() => {

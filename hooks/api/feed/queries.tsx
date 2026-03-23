@@ -110,7 +110,7 @@ export const useGetPostsInfiniteForAuthor = ({
       );
 
       if (fetchedCount < totalCount) {
-        return fetchedCount;
+        return allPages.length + 1;
       }
 
       return undefined;

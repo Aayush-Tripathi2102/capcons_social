@@ -132,7 +132,7 @@ export interface XPostProps {
     retweets?: string;
     replies?: string;
     views?: string;
-    isRetweeted: boolean;
+    isRetweeted?: boolean;
     verified?: boolean;
     /** Badge color/label for special accounts: "gold", "gray", "blue" */
     verifiedType?: "blue" | "gold" | "gray";

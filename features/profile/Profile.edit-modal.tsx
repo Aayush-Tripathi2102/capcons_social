@@ -36,7 +36,8 @@ const updateProfileSchema = z.object({
 });
 
 export function ProfileEditModal() {
-  const { user, username } = useProfileContext();
+  const { user: userData } = useProfileContext();
+  const user = userData?.data
   const isOpen = useIsEditOpen();
   const closeEdit = useProfileStore((s) => s.closeEditModal);
   const queryClient = useQueryClient();
@@ -45,10 +46,10 @@ export function ProfileEditModal() {
     resolver: zodResolver(updateProfileSchema),
     // defaultValues from query data - zero useEffect to reset
     values: {
-      displayName: user?.displayName ?? "",
-      bio: user?.bio ?? "",
-      location: user?.location ?? "",
-      websiteUrl: user?.websiteUrl ?? "",
+      displayName: user?.name ?? "",
+      bio: user?.description ?? "",
+      // location: user?.location ?? "",
+      websiteUrl: user?.business_url ?? "",
     },
   });
 
@@ -58,7 +59,7 @@ export function ProfileEditModal() {
     mutationFn: updateProfile,
     onSuccess: () => {
       toastManager.add({ title: "Profile updated" });
-      queryClient.invalidateQueries({ queryKey: queryKeys.profile(username) });
+      // queryClient.invalidateQueries({ queryKey: queryKeys.profile(user?.userslug) });
       closeEdit();
     },
     onError: () => {

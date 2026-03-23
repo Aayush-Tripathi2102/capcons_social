@@ -42,6 +42,7 @@ export const API_ENDPOINTS = {
     userDetails: "/auth/user-details",
   },
   profile: {
+    self: "/users/profile",
     user: (userId: string) => `/users/profile/${userId}`,
     update: "/users/profile",
     updatePfp: "/profile/pfpimage",

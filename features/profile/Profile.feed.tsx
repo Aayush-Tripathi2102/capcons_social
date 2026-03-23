@@ -9,16 +9,17 @@ import { PostCard } from "./PostCard";
 import type { FeedMode } from "@/lib/types/profile.types";
 
 export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
-  const { user } = useProfileContext();
+  const { user: userData } = useProfileContext();
+  const user = userData?.data
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery({
-      queryKey: queryKeys.feed(user?.id ?? "", mode),
+      queryKey: queryKeys.feed(user?._id ?? "", mode),
       queryFn: ({ pageParam }) =>
-        fetchFeed(user!.id, mode, pageParam as string | undefined),
+        fetchFeed(user!._id, mode, pageParam as string | undefined),
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-      enabled: !!user?.id,
+      enabled: !!user?._id,
       staleTime: 30_000,
     });
 
@@ -63,7 +64,7 @@ export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
           No {mode} yet
         </h3>
         <p className="text-[0.9375rem] text-text-secondary">
-          When they do, they'll show up here.
+          When they do, they&apos;ll show up here.
         </p>
       </div>
     );
