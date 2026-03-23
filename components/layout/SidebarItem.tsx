@@ -17,6 +17,7 @@ export default function SidebarItem({
   border = false,
   variant = "default",
   onClick,
+  isCompressed = false,
 }: {
   href?: string;
   icon?: IconType | React.ReactNode;
@@ -26,7 +27,8 @@ export default function SidebarItem({
   children?: React.ReactNode;
   border?: boolean;
   variant?: "secondary" | "default";
-  onClick ?: () => void;
+  onClick?: () => void;
+  isCompressed?: boolean;
 }) {
   const pathname = usePathname();
   const isActive =
@@ -47,42 +49,48 @@ export default function SidebarItem({
           type="button"
           variant={isActive ? "secondary" : "ghost"}
           className={cn(
-            "flex items-center justify-between w-full font-normal text-foreground/90 ml-1",
+            "flex items-center justify-between w-full font-normal text-foreground/90 ml-1 transition-all duration-300",
             isActive &&
               `border-none shadow-none ${
                 variant === "secondary" ? "bg-secondary" : "bg-white/50"
               }`,
+            isCompressed && "justify-center px-2"
           )}
           onClick={onClick}
         >
-          <span className="flex items-center gap-2 font-medium">
+          <span className={cn(
+            "flex items-center gap-2 font-medium",
+            isCompressed && "gap-0"
+          )}>
             {LeftComponent && (
               <LeftComponent className="-ms-1 opacity-60" size={16} />
             )}
             {isValidElement(icon) && !LeftComponent && icon}
 
-            {children}
+            {!isCompressed && children}
           </span>
 
-          <span className="flex items-center gap-2">
-            {loading && (
-              <Loader2 className="animate-spin opacity-70" size={16} />
-            )}
+          {!isCompressed && (
+            <span className="flex items-center gap-2">
+              {loading && (
+                <Loader2 className="animate-spin opacity-70" size={16} />
+              )}
 
-            {!loading && RightComponent && (
-              <RightComponent className="-me-1 opacity-60" size={16} />
-            )}
-            {!loading &&
-              isValidElement(rightIcon) &&
-              !RightComponent &&
-              rightIcon}
+              {!loading && RightComponent && (
+                <RightComponent className="-me-1 opacity-60" size={16} />
+              )}
+              {!loading &&
+                isValidElement(rightIcon) &&
+                !RightComponent &&
+                rightIcon}
 
-            {badge && (
-              <span className="text-xs bg-muted px-2 py-0.5 rounded-full opacity-80">
-                {badge}
-              </span>
-            )}
-          </span>
+              {badge && (
+                <span className="text-xs bg-muted px-2 py-0.5 rounded-full opacity-80">
+                  {badge}
+                </span>
+              )}
+            </span>
+          )}
         </Button>
       </div>
     </Link>

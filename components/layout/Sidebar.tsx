@@ -8,13 +8,17 @@ import {
   SparklesIcon,
   Cog6ToothIcon,
   QuestionMarkCircleIcon,
+  ChatBubbleLeftRightIcon,
 } from "@heroicons/react/24/outline";
 import { MdLogout } from "react-icons/md";
 import Logo from "../common/logo";
 import { useLogout } from "@/hooks/api";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function Sidebar() {
+  const pathname = usePathname();
+  const isChatPage = pathname === "/social/chat";
   const router = useRouter();
   const { mutateAsync: logout } = useLogout();
   const handleLogout = async () => {
@@ -34,10 +38,19 @@ export default function Sidebar() {
     }
   };
   return (
-    <div className="hidden lg:flex w-53 shrink-0 fixed h-screen pb-2 justify-between border-e border-border">
-      <div className="fixed bottom-0 top-0 w-53  flex flex-col">
-        <div className="px-4 pl-2 pt-2">
-          <Logo />
+    <div className={cn(
+      "hidden lg:flex fixed h-screen pb-2 justify-between border-e border-border transition-all duration-300 ease-in-out z-50",
+      isChatPage ? "w-20" : "w-53"
+    )}>
+      <div className={cn(
+        "fixed bottom-0 top-0 flex flex-col transition-all duration-300 ease-in-out",
+        isChatPage ? "w-20" : "w-53"
+      )}>
+        <div className={cn(
+          "px-4 pt-2 transition-all duration-300",
+          isChatPage ? "pl-4" : "pl-2"
+        )}>
+          <Logo hideText={isChatPage} />
         </div>
 
         <div className="flex flex-col gap-2 mt-6 px-3 flex-1 overflow-y-auto">
@@ -45,6 +58,7 @@ export default function Sidebar() {
             variant="secondary"
             href="/social"
             icon={<HomeIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
           >
             Home
           </SidebarItem>
@@ -52,13 +66,23 @@ export default function Sidebar() {
             variant="secondary"
             href="/social/profile"
             icon={<UserIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
           >
             Profile
           </SidebarItem>
           <SidebarItem
             variant="secondary"
+            href="/social/chat"
+            icon={<ChatBubbleLeftRightIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
+          >
+            Chat
+          </SidebarItem>
+          <SidebarItem
+            variant="secondary"
             href="/social/explore"
             icon={<GlobeAltIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
           >
             Explore
           </SidebarItem>
@@ -66,6 +90,7 @@ export default function Sidebar() {
             variant="secondary"
             href="/social/bookmarks"
             icon={<BookmarkIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
           >
             Bookmarks
           </SidebarItem>
@@ -73,6 +98,7 @@ export default function Sidebar() {
             variant="secondary"
             href="/studio"
             icon={<SparklesIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
           >
             Creator Studio
           </SidebarItem>
@@ -80,6 +106,7 @@ export default function Sidebar() {
             variant="secondary"
             href="/social/settings"
             icon={<Cog6ToothIcon className=" size-5 text-foreground" />}
+            isCompressed={isChatPage}
           >
             Settings
           </SidebarItem>
@@ -89,6 +116,7 @@ export default function Sidebar() {
             icon={
               <QuestionMarkCircleIcon className=" size-5 text-foreground" />
             }
+            isCompressed={isChatPage}
           >
             Help Center
           </SidebarItem>
@@ -99,6 +127,7 @@ export default function Sidebar() {
             variant="secondary"
             icon={<MdLogout className=" size-5 text-foreground" />}
             onClick={handleLogout}
+            isCompressed={isChatPage}
           >
             Log Out
           </SidebarItem>
