@@ -10,14 +10,14 @@ import { InfiniteScroll } from "@/components/InfiniteScroll";
 import { localStorageService } from "@/lib/localStorage";
 
 const Socail = () => {
-  // const {
-  //   data: feedsData,
-  //   fetchNextPage,
-  //   hasNextPage,
-  //   isFetchingNextPage,
-  // } = useGetFeedsInfinite({});
-  // console.log(feedsData);
-  // const { mutateAsync: createPost } = useCreatePost();
+  const {
+    data: feedsData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGetFeedsInfinite({});
+  console.log(feedsData);
+  const { mutateAsync: createPost } = useCreatePost();
 
   const posts = feedsData?.pages.flatMap((page) => page.items) ?? [];
   
