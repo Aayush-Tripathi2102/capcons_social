@@ -16,19 +16,19 @@ export function ProfileStats() {
 
   const stats = [
     {
-      count: user.post_count,
+      count: user?.post_count ?? 0,
       label: "Posts",
-      href: `/profile/${user.userslug}/posts`,
+      href: `/profile/${user?.userslug}/posts`,
     },
     {
-      count: user.friend_count,
+      count: user?.friend_count ?? 0,
       label: "Friends",
-      href: `/profile/${user.userslug}/friends`,
+      href: `/profile/${user?.userslug}/friends`,
     },
     {
-      count: user.invitation_count,
+      count: user?.invitation_count ?? 0,
       label: "Followers",
-      href: `/profile/${user.userslug}/followers`,
+      href: `/profile/${user?.userslug}/followers`,
     },
   ] as const;
 
@@ -49,7 +49,7 @@ export function ProfileStats() {
           </PreviewCardTrigger>
           <PreviewCardPopup className="w-75 p-4">
             <div className="text-sm">
-              Preview of {label.toLowerCase()} for @{user.userslug}
+              Preview of {label.toLowerCase()} for @{user?.userslug}
             </div>
           </PreviewCardPopup>
         </PreviewCard>

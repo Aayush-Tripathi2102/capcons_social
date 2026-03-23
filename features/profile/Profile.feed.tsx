@@ -16,7 +16,7 @@ export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
     useInfiniteQuery({
       queryKey: queryKeys.feed(user?._id ?? "", mode),
       queryFn: ({ pageParam }) =>
-        fetchFeed(user!._id, mode, pageParam as string | undefined),
+        fetchFeed(user?._id ?? "", mode, pageParam as string | undefined),
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
       enabled: !!user?._id,

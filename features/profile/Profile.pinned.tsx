@@ -56,7 +56,7 @@ export function ProfilePinned() {
   const rawPostCount = useMemo(
     () =>
       (feedsData?.pages ?? []).reduce(
-        (count, page) => count + page?.items?.length,
+        (count, page) => count + (page?.items?.length ?? 0),
         0,
       ),
     [feedsData?.pages],

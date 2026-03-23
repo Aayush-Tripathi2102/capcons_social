@@ -15,7 +15,7 @@ export function ProfileMedia() {
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.media(user?._id ?? ""),
-    queryFn: () => fetchMedia(user!._id),
+    queryFn: () => fetchMedia(user?._id ?? ""),
     enabled: !!user?._id,
   });
 

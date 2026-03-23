@@ -8,14 +8,10 @@ import {
   ProfileActions,
   ProfileIdentity,
   ProfileBio,
-  ProfileMeta,
   ProfileStats,
-  ProfileHighlights,
   ProfileTabs,
   ProfileEditModal,
 } from "@/features/profile";
-import { fetchProfile } from "@/lib/api/profile.api";
-import { queryKeys } from "@/lib/query-keys";
 import {
   ProfileHeaderSkeleton,
 } from "@/features/profile/skeletons";
