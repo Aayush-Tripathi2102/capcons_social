@@ -14,7 +14,7 @@ interface PostPageProps {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function generateStaticParams() {
-  return postsData.map((_, index) => ({
+  return postsData.map((_: any, index: number) => ({
     id: String(index),
   }));
 }

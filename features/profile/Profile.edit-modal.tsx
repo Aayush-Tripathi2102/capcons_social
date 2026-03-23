@@ -59,7 +59,7 @@ export function ProfileEditModal() {
     mutationFn: updateProfile,
     onSuccess: () => {
       toastManager.add({ title: "Profile updated" });
-      // queryClient.invalidateQueries({ queryKey: queryKeys.profile(user?.userslug) });
+      // queryClient.invalidateQueries({ queryKey: queryKeys.profile(user?.slug!) });
       closeEdit();
     },
     onError: () => {

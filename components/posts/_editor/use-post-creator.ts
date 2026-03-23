@@ -13,7 +13,7 @@ import type {
   PostCreatorSubmitData,
 } from "./types";
 import { PLATFORM_CONFIG } from "./types";
-import { ContentType, useUploadFile } from "@/hooks/api";
+import { ContentType, useUploadFile, useUploadFileMulti } from "@/hooks/api";
 
 type Action =
   | { type: "SET_AUDIENCE"; payload: PostAudience }
@@ -128,7 +128,7 @@ export function usePostCreator(): UsePostCreatorReturn {
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
   });
-  const { mutateAsync: uploadFile } = useUploadFile();
+  const { mutateAsync: uploadFile } = useUploadFileMulti("useruploaded/posts");
 
   const handleUpload = useCallback(async ({
     file,

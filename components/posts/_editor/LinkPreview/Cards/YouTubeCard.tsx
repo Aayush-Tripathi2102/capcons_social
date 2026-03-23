@@ -11,7 +11,7 @@ export function YouTubeCard({ data }: { data: LinkPreviewData }) {
   const [playing, setPlaying] = useState(false);
 
   const ytMatch = data.url.match(
-    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/,
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/|live\/)|youtu\.be\/)([^"&?\/\s]{11})/,
   );
   const ytId = ytMatch ? ytMatch[1] : null;
 
@@ -29,7 +29,15 @@ export function YouTubeCard({ data }: { data: LinkPreviewData }) {
         ) : (
           <div
             className="absolute inset-0 cursor-pointer group"
-            onClick={() => setPlaying(true)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (ytId) {
+                setPlaying(true);
+              } else {
+                window.open(data.url, "_blank", "noopener,noreferrer");
+              }
+            }}
           >
             {data.image && (
               <Image
@@ -49,11 +57,13 @@ export function YouTubeCard({ data }: { data: LinkPreviewData }) {
             {/* Dark gradient overlay */}
             <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
             {/* Play button */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="size-14 rounded-full bg-red-600/95 group-hover:bg-red-500 group-hover:scale-110 transition-all flex items-center justify-center shadow-xl">
-                <Play className="size-6 text-white fill-white ml-1" />
+            {ytId && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="size-14 rounded-full bg-red-600/95 group-hover:bg-red-500 group-hover:scale-110 transition-all flex items-center justify-center shadow-xl">
+                  <Play className="size-6 text-white fill-white ml-1" />
+                </div>
               </div>
-            </div>
+            )}
             {/* YouTube badge */}
             <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/70 backdrop-blur-sm">
               <div className="size-3 rounded-sm bg-red-600 flex items-center justify-center">

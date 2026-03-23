@@ -6,12 +6,13 @@ import { useProfileContext } from "./Profile.context";
 import { formatRelativeDate, formatUrl } from "@/lib/utils/format";
 
 export function ProfileMeta() {
-  const { user:userData } = useProfileContext();
+  const { user: userData } = useProfileContext();
   const user = userData?.data;
 
   // Pure computation in render
   const joinedDate = user ? formatRelativeDate(user?.dob) : null;
-  return null
+  return null;
+
   // return (
   //   <div className="flex flex-wrap gap-[0.75rem] mt-[0.75rem]">
   //     {user?.location && (

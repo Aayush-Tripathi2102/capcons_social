@@ -26,15 +26,15 @@ interface ProfilePageProps {
 
 export default async function ProfilePage({ params }: ProfilePageProps) {
   const { userId } = await params;
-  const queryClient = createQueryClient();
-  console.log(userId)
-  await queryClient.prefetchQuery({
-    queryKey: queryKeys.profile(userId),
-    queryFn: () => fetchProfile(userId),
-  });
+  // const queryClient = createQueryClient();
+  // console.log(userId)
+  // await queryClient.prefetchQuery({
+  //   queryKey: queryKeys.profile(userId),
+  //   queryFn: () => fetchProfile(userId),
+  // });
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    // <HydrationBoundary state={dehydrate(queryClient)}>
       <Profile userId={userId} className="flex flex-col gap-4">
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileCover />
@@ -56,6 +56,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
         {/* Feed section managed by tabs but we provide the initial structure */}
       </Profile>
-    </HydrationBoundary>
+    // </HydrationBoundary>
   );
 }

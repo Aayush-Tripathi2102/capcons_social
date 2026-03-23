@@ -1,6 +1,5 @@
 "use client";
 
-import { demoXPost } from "@/lib/demo";
 import { cn, formatDate } from "@/lib/utils";
 import {
   AlertCircle,
@@ -21,6 +20,7 @@ import { type XPostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
 import CommentsDialog from "./CommentsDialog";
 import { EnhancedImage } from "../ehnanceImage";
+import { demoXPost } from "@/lib/demo";
 
 type PostData = XPostProps["data"];
 type MaybePromise = void | Promise<void>;
@@ -351,9 +351,9 @@ export function CapconsPost({
 
           {showLabels && labels && !isRetweeted && labels.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
-              {labels.map((label) => (
+              {labels.map((label, idx) => (
                 <span
-                  key={label}
+                  key={`${label}-${idx}`}
                   className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
                 >
                   {label}

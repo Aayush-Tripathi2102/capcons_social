@@ -26,12 +26,14 @@ export function MinimalExample({
   btnText = "Post",
   quotedPost,
   placeholder,
+  className,
 }: {
   showOptions?: boolean;
   onSubmit: (data: PostCreatorSubmitData) => void;
   btnText?: string;
   quotedPost?: React.ReactNode;
   placeholder?: string;
+  className?: string;
 }) {
   return (
     <PostCreator
@@ -43,6 +45,7 @@ export function MinimalExample({
       showOptions={showOptions}
       submitBtnText={btnText}
       quotedPost={quotedPost}
+      className={className}
       placeholder={placeholder}
     />
   );

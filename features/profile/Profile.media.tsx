@@ -10,7 +10,7 @@ import { fetchMedia } from "@/lib/api/profile.api";
 import { useProfileContext } from "./Profile.context";
 
 export function ProfileMedia() {
-  const { user: userData } = useProfileContext();
+  const { user:userData } = useProfileContext();
   const user = userData?.data
 
   const { data, isLoading } = useQuery({

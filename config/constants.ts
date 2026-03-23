@@ -138,6 +138,7 @@ export const API_ENDPOINTS = {
     faqBase: "/faq",
     faqCategory: "/utils/faq/category",
     upload: "utils/upload/awsMulti",
+    uploadMulti: "utils/upload/awsMultiPath",
     categories: (circleId: string) => `utils/categories?circle_id=${circleId}`,
     categoryDetail: (slug: string) => `utils/category/${slug}`,
     categoryBase: (id: string) => `utils/category/${id}`,
