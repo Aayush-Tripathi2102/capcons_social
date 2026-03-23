@@ -18,10 +18,16 @@ export function withOnboardingGuard<T extends Props>(
   Component: React.ComponentType<T>,
 ) {
   return function Guarded(props: T) {
-    const { data } = useGetProfile();
+    const { data, isLoading } = useGetProfile();
     const pathname = usePathname();
 
-    const step = data?.onboarding_step ?? 0;
+    // Don't redirect while profile is still loading — otherwise step
+    // defaults to 0 and triggers a redirect loop.
+    if (isLoading || !data) {
+      return null;
+    }
+
+    const step = data.onboarding_step ?? 0;
 
     const redirectMap: Record<number, string> = {
       0: STEPS_ORDER[1],

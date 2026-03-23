@@ -26,12 +26,7 @@ interface ProfilePageProps {
 
 export default async function ProfilePage({ params }: ProfilePageProps) {
   const { userId } = await params;
-  // const queryClient = createQueryClient();
-  // console.log(userId)
-  // await queryClient.prefetchQuery({
-  //   queryKey: queryKeys.profile(userId),
-  //   queryFn: () => fetchProfile(userId),
-  // });
+
 
   return (
     // <HydrationBoundary state={dehydrate(queryClient)}>

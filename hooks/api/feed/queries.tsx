@@ -13,6 +13,7 @@ import type { TApiBaseResponse } from "../shared/types";
 import {
   TAuthorPostResponse,
   TBookmarkFeedDTO,
+  TBookmarkResponse,
   TCreatePostDTO,
   TFeedResponse,
   TGetFeedDTO,
@@ -39,6 +40,7 @@ export const feedStandaloneKeys = {
   getInfinite: "feeds-infinite",
   getPostById: "get-post-by-id",
   getPostsByAuthorId: "get-posts-by-author-id",
+  getBookmarks: "get-bookmarks",
 } as const;
 
 export const feedQueryKeys = {
@@ -48,6 +50,8 @@ export const feedQueryKeys = {
     [feedStandaloneKeys.getPostById, { id }] as const,
   getPostsByAuthorId: (id: string) =>
     [feedStandaloneKeys.getPostsByAuthorId, { id }] as const,
+  getBookmarks: () =>
+    [feedStandaloneKeys.getBookmarks] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -78,6 +82,13 @@ export const fetchPostsByAuthorId = async (
 ): Promise<TAuthorPostResponse> => {
   const { data } = await apiRequest.get<TAuthorPostResponse>(
     API_ENDPOINTS.feed.postsByAuthorId(id, page, limit, true),
+  );
+  return data;
+};
+
+export const fetchBookmarks = async (): Promise<TBookmarkResponse> => {
+  const { data } = await apiRequest.get<TBookmarkResponse>(
+    API_ENDPOINTS.feed.bookmarks,
   );
   return data;
 };
@@ -642,5 +653,96 @@ export const useToggleBookmark = () => {
         queryKey: [feedStandaloneKeys.getInfinite],
       });
     },
+  });
+};
+
+export const useGetBookmarks = () => {
+  return useQuery({
+    queryKey: feedQueryKeys.getBookmarks(),
+    queryFn: fetchBookmarks,
+    select: (data): XPostProps["data"][] => data.data.map((item): XPostProps["data"] => {
+      const text = item.content || "";
+      const post = item;
+
+      const mediaArray: string[] = post.object_links || [];
+
+      let mType: PostMediaType | undefined = undefined;
+      let mObj: XPostProps["data"]["media"] = undefined;
+
+      if (mediaArray.length > 0) {
+        const firstType = getMediaType(mediaArray[0]);
+
+        if (firstType === "video") {
+          mType = mediaArray.length > 1 ? "videos" : "video";
+          mObj = { videos: mediaArray.map((url) => ({ url }) as MediaVideo) };
+        } else if (firstType === "audio") {
+          mType = "audio";
+          mObj = { audio: { url: mediaArray[0] } as MediaAudio };
+        } else if (firstType === "doc") {
+          mType = "doc";
+          mObj = {
+            doc: {
+              url: mediaArray[0],
+              name: mediaArray[0].split("/").pop() || "Document",
+            } as MediaDoc,
+          };
+        } else {
+          mType = mediaArray.length > 1 ? "gallery" : "image";
+          mObj = { images: mediaArray.map((url) => ({ url }) as MediaImage) };
+        }
+      }
+
+      if (post.is_poll && post.poll) {
+        mType = "poll";
+        mObj = {
+          poll: {
+            options:
+              post.poll.options?.map((o) => ({
+                id: o.id,
+                name: o.text || "",
+                votes: o.votes || 0,
+              })) || [],
+            isVoted: post.is_voted,
+            votedOptionId: post.vote_option_id,
+          },
+        };
+      }
+
+      return {
+        id: post._id,
+        sourceType: "post",
+        authorId: post.author_id,
+        isLiked: false,
+        isBookmarked: post.is_bookmarked,
+        isPoll: post.is_poll,
+        isVoted: post.is_voted,
+        voteOptionId: post.vote_option_id,
+        mentions: post.mentions,
+        author: post.author_name || "Unknown User",
+        username: post.author_slug || "unknown",
+        avatar: post.author_pfp,
+        content: text,
+        time: post.created_at || "",
+        likes: post.likes?.toString(),
+        replies: "0",
+        resharePid: post.reshare_pid,
+        retweets: post.shares?.toString(),
+        isRetweeted:
+          !post.reshare_pid || post.reshare_pid === "000000000000000000000000"
+            ? false
+            : true,
+        views: "0",
+        verified: true,
+        verifiedType: "blue",
+        mediaType: mType,
+        media: mObj,
+        pinned: false,
+        promoted: false,
+        sensitive: false,
+        labels: post.tags,
+        bookmarks: post.is_bookmarked ? "1" : "0",
+        object_links: post.object_links,
+      };
+    }),
   });
 };

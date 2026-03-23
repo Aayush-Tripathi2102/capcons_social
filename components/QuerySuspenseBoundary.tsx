@@ -26,7 +26,15 @@ export const QueryErrorBoundary = ({
         <ErrorBoundary
           onReset={reset}
           fallbackRender={(props) => {
-            const error = props.error as Error;
+            const error = props.error as Error & { digest?: string };
+            // Re-throw Next.js built-in system errors (redirect, notFound)
+            if (error?.digest?.startsWith("NEXT_")) {
+              throw error;
+            }
+            if (error?.message?.includes("NEXT_REDIRECT") || error?.message?.includes("NEXT_NOT_FOUND")) {
+              throw error;
+            }
+
             if (error && isAxiosError(error) && error.status === 401) {
               redirect("/login");
             }
@@ -47,8 +55,8 @@ export const QueryErrorBoundary = ({
                       </EmptyTitle>
 
                       <EmptyDescription className="text-xs">
-                        The user you're looking for doesn’t exist in this circle
-                        or may have been removed.
+                        The user you&apos;re looking for doesn&apos;t exist in
+                        this circle or may have been removed.
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>

@@ -22,7 +22,7 @@ export function ProfilePinned() {
       const seenIds = new Set<string>();
 
       return (feedsData?.pages ?? []).flatMap((page) =>
-        page.items.flatMap((post) => {
+        page?.items?.flatMap((post) => {
           const postId = post.id;
 
           if (postId && seenIds.has(postId)) {
@@ -56,12 +56,12 @@ export function ProfilePinned() {
   const rawPostCount = useMemo(
     () =>
       (feedsData?.pages ?? []).reduce(
-        (count, page) => count + page.items.length,
+        (count, page) => count + page?.items?.length,
         0,
       ),
     [feedsData?.pages],
   );
-  const canLoadMore = !!hasNextPage && posts.length === rawPostCount;
+  const canLoadMore = !!hasNextPage && posts?.length === rawPostCount;
 
   const sentinelRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -89,7 +89,7 @@ export function ProfilePinned() {
   return (
     <div className="flex min-w-0 flex-col">
       {posts.map((post) => (
-        <CapconsPost key={post.id ?? `${post.authorId}-${post.time}`} data={post} />
+        <CapconsPost key={post?.id ?? `${post?.authorId}-${post?.time}`} data={post} />
       ))}
 
       {canLoadMore && (

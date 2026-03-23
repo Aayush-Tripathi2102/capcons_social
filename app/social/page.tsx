@@ -20,14 +20,12 @@ const Socail = () => {
   const { mutateAsync: createPost } = useCreatePost();
 
   const posts = feedsData?.pages.flatMap((page) => page.items) ?? [];
-  
 
   return (
     <>
       <div className="flex-1 bg-card w-full pb-20 min-h-svh">
         <FeedsHeader />
         <MinimalExample
-          className="border-none!"
           onSubmit={async (data) => {
             const autherId = localStorageService.getActiveUserId() ?? "";
             console.log(data);

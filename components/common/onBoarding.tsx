@@ -345,7 +345,7 @@ export const OnboardingChecklist = ({
                 {titleEmoji}
               </motion.span>
             </div>{" "}
-            <span className="text-xs font-medium tracking-[-0.02em] text-foreground">
+            <span suppressHydrationWarning className="text-xs font-medium tracking-[-0.02em] text-foreground">
               {n}/{total}
             </span>
           </div>

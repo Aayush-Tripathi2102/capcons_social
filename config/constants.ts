@@ -63,6 +63,7 @@ export const API_ENDPOINTS = {
     list: (start: number, limit: number) =>
       `/feed/feed?start=${start}&limit=${limit}`,
     post: (id?: string) => (id ? `/ugc/post/${id}` : "/ugc/post/"),
+    bookmarks: `/ugc/post/bookmarks`,
     postsByAuthorId: (
       id: string,
       start: number,

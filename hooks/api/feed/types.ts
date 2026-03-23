@@ -193,6 +193,11 @@ export type TFeedResponse = {
   total: number;
 };
 
+export type TBookmarkResponse = {
+  data: TPost[];
+  message: string;
+};
+
 export type TAuthorPostResponse = {
   data: TPost[];
   total: number;
