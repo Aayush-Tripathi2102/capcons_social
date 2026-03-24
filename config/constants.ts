@@ -8,10 +8,12 @@ export const API_ROOTS = {
   AI: "https://v2.api.capcons.ai",
 } as const;
 
-export const API_URL =
-  process.env.NODE_ENV === "production"
-    ? API_ROOTS.AI
-    : `${API_ROOTS.AI}/stage`;
+export const API_URL = `${API_ROOTS.AI}/stage`;
+
+// export const API_URL =
+//   process.env.NODE_ENV === "production"
+//     ? API_ROOTS.AI
+//     : `${API_ROOTS.AI}/stage`;
 
 export const CAPCONS_CIRCLE_ID = "674e9cf6477a49f180248d72";
 export const LocalStorageKey = {
