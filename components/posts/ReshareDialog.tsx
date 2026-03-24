@@ -141,7 +141,6 @@ export default function ReshareDialog({
           btnText="Reshare"
           quotedPost={quotedPostContent}
           onSubmit={(data) => {
-            console.log(data);
             onOpenChange(false);
           }}
         />

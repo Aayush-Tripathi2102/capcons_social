@@ -9,17 +9,13 @@ import {
   MenuItem,
   MenuSeparator,
 } from "@/components/ui/menu";
-import { Tooltip, TooltipTrigger, TooltipPopup } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { useProfileStore } from "@/stores/profile.store";
 import { useFollowMutation } from "@/hooks/useProfileMutations";
 
 export function ProfileActions() {
-  const { user:userData } = useProfileContext();
-  const user = userData?.data;
-  const openEdit = useProfileStore((s) => s.openEditModal);
-  const { mutate, isPending } = useFollowMutation(user?.userslug ?? "");
+  const { data: userData } = useProfileContext();
+  const user = userData;
 
   if (!user) return null;
 
@@ -64,8 +60,8 @@ export function ProfileActions() {
           <MenuItem>Add/remove from Lists</MenuItem>
           <MenuItem>View Moments</MenuItem>
           <MenuSeparator />
-          <MenuItem className="text-danger">Block @{user?.userslug}</MenuItem>
-          <MenuItem className="text-danger">Report @{user?.userslug}</MenuItem>
+          <MenuItem className="text-danger">Block @{user?.slug}</MenuItem>
+          <MenuItem className="text-danger">Report @{user?.slug}</MenuItem>
         </MenuPopup>
       </Menu>
 

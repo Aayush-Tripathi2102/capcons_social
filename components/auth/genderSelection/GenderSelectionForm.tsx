@@ -113,7 +113,7 @@ export default function GenderSelect() {
     defaultValues: { gender: "" as z.infer<typeof schema>["gender"] | "" },
     validators: { onSubmit: schema },
     onSubmit: async ({ value }) => {
-      console.log("Selected gender:", value);
+      // console.log("Selected gender:", value);
     },
   });
 

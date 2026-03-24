@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { createQueryClient } from "@/hooks/reactQuery";
+import { queryClient } from "@/hooks/reactQuery";
 import {
   Profile,
   ProfileCover,
@@ -25,8 +25,8 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
 
   return (
-    // <HydrationBoundary state={dehydrate(queryClient)}>
-      <Profile userId={userId} className="flex flex-col gap-4">
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Profile id={userId} type="user" className="flex flex-col gap-4">
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileCover />
           <div className="px-4">
@@ -47,6 +47,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
         {/* Feed section managed by tabs but we provide the initial structure */}
       </Profile>
-    // </HydrationBoundary>
+    </HydrationBoundary>
   );
 }

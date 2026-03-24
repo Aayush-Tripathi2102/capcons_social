@@ -45,7 +45,6 @@ export default function useOnboardingForm() {
           interests: value.interests,
         });
 
-        console.log("Submit success");
       } catch (error) {
         console.error("Submit failed:", error);
       }

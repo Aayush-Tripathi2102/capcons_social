@@ -23,7 +23,7 @@ export function ProfileTabs() {
     >
       <div className="sticky top-0 z-10 flex w-full min-w-0 justify-start overflow-hidden border-b border-border rounded-none backdrop-blur-sm">
         <div className="w-full min-w-0  max-w-full overflow-x-auto overflow-y-hidden scrollbar-hidden">
-          <TabsList className="inline-flex h-15.25 rounded-none! min-w-max flex-nowrap gap-4 pr-4 pl-4">
+          <TabsList variant={"underline"} className="inline-flex h-15.25 rounded-none! min-w-max flex-nowrap gap-4 pr-4 pl-4">
             {(
               [
                 "posts",
@@ -41,7 +41,7 @@ export function ProfileTabs() {
                 value={tab}
                 className={cn(
                   "capitalize h-full rounded-none text-[0.9375rem]",
-                  "text-text-secondary hover:bg-bg-secondary transition-colors duration-150",
+                  "text-text-secondary hover:bg-transparent! active:text-muted! transition-colors duration-150",
                   "data-selected:text-text-primary data-selected:font-bold",
                   "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-[0.125rem]",
                   "shrink-0",

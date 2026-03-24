@@ -3,55 +3,61 @@
 import { useCallback, useMemo, useRef } from "react";
 import { localStorageService } from "@/lib/localStorage";
 import { CapconsPost } from "@/components/posts/CapconsPost";
-import { useGetPostsInfiniteForAuthor } from "@/hooks/api/feed/queries";
+import {
+  useGetPostsInfiniteForProfile,
+} from "@/hooks/api/feed/queries";
 import { useGetProfile } from "@/hooks/api/profile/queries";
+import { useProfileContext } from "./Profile.context";
 
 export function ProfilePinned() {
-  const authorId = localStorageService.getActiveUserId() ?? "";
+  const { id, type } = useProfileContext();
+
   const { data: profile } = useGetProfile();
   const {
     data: feedsData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useGetPostsInfiniteForAuthor({ authorId });
+  } = useGetPostsInfiniteForProfile(id, type);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
-  const posts = useMemo(
-    () => {
-      const seenIds = new Set<string>();
+  const posts = useMemo(() => {
+    const seenIds = new Set<string>();
 
-      return (feedsData?.pages ?? []).flatMap((page) =>
-        page?.items?.flatMap((post) => {
-          const postId = post.id;
+    return (feedsData?.pages ?? []).flatMap((page) =>
+      page?.items?.flatMap((post) => {
+        const postId = post.id;
 
-          if (postId && seenIds.has(postId)) {
-            return [];
-          }
+        if (postId && seenIds.has(postId)) {
+          return [];
+        }
 
-          if (postId) {
-            seenIds.add(postId);
-          }
+        if (postId) {
+          seenIds.add(postId);
+        }
 
-          return [
-            {
-              ...post,
-              author:
-                post.author && post.author !== "Unknown User"
-                  ? post.author
-                  : profile?.name || profile?.username || "Unknown User",
-              username:
-                post.username && post.username !== "unknown"
-                  ? post.username
-                  : profile?.username || "unknown",
-              avatar: post.avatar || profile?.profile_picture,
-            },
-          ];
-        }),
-      );
-    },
-    [feedsData?.pages, profile?.name, profile?.profile_picture, profile?.username],
-  );
+        return [
+          {
+            ...post,
+            author:
+              post.author && post.author !== "Unknown User"
+                ? post.author
+                : profile?.name || profile?.username || "Unknown User",
+            username:
+              post.username && post.username !== "unknown"
+                ? post.username
+                : profile?.username || "unknown",
+            avatar: post.avatar || profile?.profile_picture,
+          },
+        ];
+      }),
+    );
+  }, [
+    feedsData?.pages,
+    profile?.name,
+    profile?.profile_picture,
+    profile?.username,
+  ]);
 
   const rawPostCount = useMemo(
     () =>
@@ -89,7 +95,10 @@ export function ProfilePinned() {
   return (
     <div className="flex min-w-0 flex-col">
       {posts.map((post) => (
-        <CapconsPost key={post?.id ?? `${post?.authorId}-${post?.time}`} data={post} />
+        <CapconsPost
+          key={post?.id ?? `${post?.authorId}-${post?.time}`}
+          data={post}
+        />
       ))}
 
       {canLoadMore && (

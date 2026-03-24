@@ -12,6 +12,7 @@ import { API_ENDPOINTS } from "@/config/constants";
 import { localStorageService } from "@/lib/localStorage";
 import { createNotification } from "@/components/notifications/notifications";
 import type { TApiBaseResponse } from "@/hooks/api/shared/types";
+import type { TProfileResponse } from "../profile/types";
 import {
   TCircleProfileResponse,
   TCircleProfileUI,
@@ -20,7 +21,11 @@ import {
   TMiniCircleResponse,
   TCircleMembershipRoleResponse,
   TUpdateCircleProfileDTO,
+  TProfileAccordingToType,
 } from "./types";
+import { queryKeys } from "@/lib/query-keys";
+import { profileQueryKeys } from "../profile";
+import { fetchSelfProfile } from "../profile/queries";
 
 export const circleStandaloneKeys = {
   all: "circles",
@@ -86,6 +91,45 @@ export const useGetCirclesMini = (circleIds: string[]) => {
     queryFn: () => fetchMiniCircles(circleIds),
   });
 };
+
+
+export const useGetProfileAccordingToType = (type: "circle" | "user", id: string) => {
+    const queryKey = type === "circle" ? circleQueryKeys.getProfile(id) : profileQueryKeys.getSelf(id);
+    const queryFn = type === "circle" ? () => fetchCircleProfile(id) : () => fetchSelfProfile(id);
+
+    return useSuspenseQuery({
+      queryKey,
+      queryFn: queryFn as () => Promise<TCircleProfileResponse | TProfileResponse>,
+      select: (data): TProfileAccordingToType => {
+        if (type === "circle") {
+          const circle = (data as TCircleProfileResponse).data;
+          return {
+            pfp_url: circle.logo_url,
+            cover_url: circle.cover_image_url,
+            slug: circle.slug,
+            name: circle.circle_name,
+            description: circle.description || "",
+            members_count: circle.member_count,
+            total_post: circle.total_posts,
+            tagline: circle.tagline,
+            genre: circle.genre,
+          };
+        }
+        const profile = (data as TProfileResponse).data;
+        return {
+          pfp_url: profile.pfp_url,
+          cover_url: null,
+          slug: profile.userslug,
+          name: profile.name,
+          description: profile.description || "",
+          members_count: profile.friend_count,
+          total_post: profile.post_count,
+          tagline: null,
+          genre: null,
+        };
+      }
+    });
+  }
 
 export const useGetCircleProfile = (
   options: Omit<

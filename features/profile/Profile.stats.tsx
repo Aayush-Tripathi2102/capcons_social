@@ -10,25 +10,20 @@ import { useProfileContext } from "./Profile.context";
 import { formatNumber } from "@/lib/utils/format";
 
 export function ProfileStats() {
-  const { user: userData } = useProfileContext();
-  const user = userData?.data;
+  const { data: userData } = useProfileContext();
+  const user = userData;
   if (!user) return null;
 
   const stats = [
     {
-      count: user?.post_count ?? 0,
+      count: user?.total_post ?? 0,
       label: "Posts",
-      href: `/profile/${user?.userslug}/posts`,
+      href: `/profile/${user?.slug}/posts`,
     },
     {
-      count: user?.friend_count ?? 0,
-      label: "Friends",
-      href: `/profile/${user?.userslug}/friends`,
-    },
-    {
-      count: user?.invitation_count ?? 0,
-      label: "Followers",
-      href: `/profile/${user?.userslug}/followers`,
+      count: user?.members_count ?? 0,
+      label: "Members",
+      href: `/profile/${user?.slug}/members`,
     },
   ] as const;
 
@@ -49,7 +44,7 @@ export function ProfileStats() {
           </PreviewCardTrigger>
           <PreviewCardPopup className="w-75 p-4">
             <div className="text-sm">
-              Preview of {label.toLowerCase()} for @{user?.userslug}
+              Preview of {label.toLowerCase()} for @{user?.slug}
             </div>
           </PreviewCardPopup>
         </PreviewCard>

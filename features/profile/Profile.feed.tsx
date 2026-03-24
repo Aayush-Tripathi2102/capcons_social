@@ -9,17 +9,16 @@ import { PostCard } from "./PostCard";
 import type { FeedMode } from "@/lib/types/profile.types";
 
 export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
-  const { user: userData } = useProfileContext();
-  const user = userData?.data
+  const { data: userData, id } = useProfileContext();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery({
-      queryKey: queryKeys.feed(user?._id ?? "", mode),
+      queryKey: queryKeys.feed(id, mode),
       queryFn: ({ pageParam }) =>
-        fetchFeed(user?._id ?? "", mode, pageParam as string | undefined),
+        fetchFeed(id, mode, pageParam as string | undefined),
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-      enabled: !!user?._id,
+      enabled: !!id,
       staleTime: 30_000,
     });
 

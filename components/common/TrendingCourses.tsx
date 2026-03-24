@@ -5,7 +5,7 @@ import Image from "next/image";
 
 export default function TrendingCourses() {
   return (
-    <Card className="border-none! p-0! shadow-none! before:shadow-none! gap-2!">
+    <Card className="border-none! p-0! bg-transparent shadow-none! before:shadow-none! gap-2!">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium tracking-[-0.02em] text-foreground">
           Trending Courses

@@ -40,6 +40,18 @@ export interface TCircleProfileResponse extends TApiBaseResponse {
   data: TCircleProfile;
 }
 
+export interface TProfileAccordingToType {
+  pfp_url: string;
+  cover_url: string | null;
+  slug: string;
+  name: string;
+  description: string;
+  members_count: number | null;
+  total_post: number | null;
+  tagline: string | null;
+  genre: string | null;
+}
+
 export interface TCircleProfileUI {
   id: string;
   name: string;

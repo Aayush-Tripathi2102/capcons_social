@@ -6,20 +6,30 @@ import { useProfileContext } from "./Profile.context";
 import { useIsBioExpanded, useProfileStore } from "@/stores/profile.store";
 
 export function ProfileBio() {
-  const { user:userData } = useProfileContext();
-  const user = userData?.data;
+  const { data: userData } = useProfileContext();
+  const user = userData;
   const isBioExpanded = useIsBioExpanded();
   const toggleBio = useProfileStore((s) => s.toggleBio);
 
   // Derived computation for bio links — React Compiler auto-memoizes this
   const parsedBio = user?.description ? parseBioLinks(user.description) : null;
+  const parsedTagLine = user?.tagline ? parseBioLinks(user.tagline) : null;
 
   const needsTruncation = (user?.description?.length ?? 0) > 160;
 
   if (!parsedBio) return null;
 
   return (
-    <div className="mt-3">
+    <div className="mt-3 space-y-2">
+      {parsedTagLine && (
+        <p
+          className={cn(
+            "text-[0.9375rem] leading-5 text-text-primary",
+          )}
+        >
+          {parsedTagLine}
+        </p>
+      )}
       <p
         className={cn(
           "text-[0.9375rem] leading-5 text-text-primary",

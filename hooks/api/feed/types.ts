@@ -233,3 +233,9 @@ export type TPostResponse = {
   data: TPost;
   message: string;
 };
+
+export type TCirclePostResponse = {
+  posts: TPost[];
+  count: number;
+  message: string;
+};

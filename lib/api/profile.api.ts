@@ -118,5 +118,4 @@ export async function likePost(postId: string): Promise<void> {
 
 export async function updateProfile(data: UpdateProfileInput): Promise<void> {
   await sleep(1500);
-  console.log("Updating profile with:", data);
 }

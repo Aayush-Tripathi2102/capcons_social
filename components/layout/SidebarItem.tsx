@@ -52,7 +52,7 @@ export default function SidebarItem({
             "flex items-center justify-between w-full font-normal text-foreground/90 ml-1 transition-all duration-300",
             isActive &&
               `border-none shadow-none ${
-                variant === "secondary" ? "bg-secondary" : "bg-white/50"
+                variant === "secondary" ? "bg-secondary" : "bg-transparent"
               }`,
             isCompressed && "justify-center px-2"
           )}

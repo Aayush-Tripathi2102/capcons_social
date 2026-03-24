@@ -6,11 +6,10 @@ import { useProfileContext } from "./Profile.context";
 import { formatRelativeDate, formatUrl } from "@/lib/utils/format";
 
 export function ProfileMeta() {
-  const { user: userData } = useProfileContext();
-  const user = userData?.data;
+  const { data: userData } = useProfileContext();
 
   // Pure computation in render
-  const joinedDate = user ? formatRelativeDate(user?.dob) : null;
+  // const joinedDate = user ? formatRelativeDate(user?.dob) : null;
   return null;
 
   // return (

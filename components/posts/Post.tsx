@@ -31,7 +31,6 @@ function VerifiedBadge({ type = "blue" }: { type?: "blue" | "gold" | "gray" }) {
 
 export function XPost({ data }: { data: TFeedResponse["items"][number] }) {
   const resolved = data;
-  console.log(data);
 
   const {
     source_type,

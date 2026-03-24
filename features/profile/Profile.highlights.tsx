@@ -8,11 +8,10 @@ import { useProfileContext } from "./Profile.context";
 import { useProfileStore } from "@/stores/profile.store";
 
 export function ProfileHighlights() {
-  const { user:userData } = useProfileContext();
-  const user = userData?.data
+  const { data: userData } = useProfileContext();
+  const user = userData;
   const openEdit = useProfileStore((s) => s.openEditModal);
 
-  // if (!user?..length && !user?.isOwner) return null;
   if(true) return null;
 
   return (

@@ -14,6 +14,7 @@ import TrendingCourses from "@/components/common/TrendingCourses";
 import { localStorageService } from "@/lib/localStorage";
 import ReferCard from "@/components/common/ReferCard";
 import { useGetProfile } from "@/hooks/api";
+import { WorkspaceSwitcher } from "@/components/teamSwitcher";
 
 const STEPS = [
   { id: "photo", href: "/social/profile/photo", label: "Add profile photo" },
@@ -62,14 +63,13 @@ export function HomeSidebar() {
             <UserIcon aria-hidden="true" />
           </Button>
         </Link>
+
+        <WorkspaceSwitcher />
       </div>
       <div className="p-4 space-y-6 overflow-y-auto h-[calc(100vh-3rem)] pb-10 scrollbar-hidden">
         <OnboardingChecklist
           steps={STEPS}
           defaultCompletedIds={completedStepIds}
-          onCtaClick={(ids) => console.log("CTA clicked, done:", ids)}
-          onDismiss={() => console.log("dismissed")}
-          onAllComplete={() => console.log("all complete")}
         />
         <TrendingCourses />
         <ReferCard />

@@ -8,6 +8,7 @@ import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 import { useCreatePost, useGetFeedsInfinite } from "@/hooks/api";
 import { InfiniteScroll } from "@/components/InfiniteScroll";
 import { localStorageService } from "@/lib/localStorage";
+import Loading from "./loading";
 
 const Socail = () => {
   const {
@@ -16,11 +17,9 @@ const Socail = () => {
     hasNextPage,
     isFetchingNextPage,
   } = useGetFeedsInfinite({});
-  console.log(feedsData);
   const { mutateAsync: createPost } = useCreatePost();
 
   const posts = feedsData?.pages.flatMap((page) => page.items) ?? [];
-
   return (
     <>
       <div className="flex-1 bg-card w-full pb-20 min-h-svh">
@@ -28,9 +27,7 @@ const Socail = () => {
         <MinimalExample
           onSubmit={async (data) => {
             const autherId = localStorageService.getActiveUserId() ?? "";
-            console.log(data);
             const media = data.media.map((item) => item.url);
-            console.log(media);
             const isPoll = data.poll !== null ? true : false;
 
             if (!isPoll) {

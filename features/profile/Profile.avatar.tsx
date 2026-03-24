@@ -1,13 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { cva } from "class-variance-authority";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
-import { VerifiedBadge } from "@/components/posts/CapconsPost";
+import {  BlobShape } from "./BlobAvatar";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -30,8 +28,8 @@ interface ProfileAvatarProps {
 }
 
 export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
-  const { user:userData, isLoading } = useProfileContext();
-  const user = userData?.data;
+  const { data: userData, isLoading } = useProfileContext();
+  const user = userData;
 
   if (isLoading) {
     return (
@@ -42,23 +40,31 @@ export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
   }
 
   return (
-    <div
-      className={cn(
-        avatarSizeVariants({ size }),
-        className,
-        "border-none! ring-1! z-10",
+    <>
+      {userData?.cover_url === "" || userData?.cover_url === null ? (
+        <div
+          className={cn(
+            avatarSizeVariants({ size }),
+            className,
+            "border-none! ring-1! z-10",
+          )}
+        >
+          <Avatar className="w-full h-full">
+            <AvatarImage
+              src={user?.pfp_url}
+              alt={`${user?.name}'s profile photo`}
+              className={"border-none!"}
+            />
+            <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
+              {user?.name?.[0]?.toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        </div>
+      ) : (
+        <BlobShape size={120} bumps={11} variance={3} className="z-10 dark:[&_path]:stroke-border [&_path]:stroke-white" border borderWidth={2}>
+          <img src={user?.pfp_url} className="w-full h-full object-cover" />
+        </BlobShape>
       )}
-    >
-      <Avatar className="w-full h-full">
-        <AvatarImage
-          src={user?.pfp_url}
-          alt={`${user?.name}'s profile photo`}
-          className={"border-none!"}
-        />
-        <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
-          {user?.name?.[0]?.toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-    </div>
+    </>
   );
 }

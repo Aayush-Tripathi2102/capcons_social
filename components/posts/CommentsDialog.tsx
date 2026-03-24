@@ -24,10 +24,8 @@ export default function CommentsDialog({
   onOpenChange,
   postId,
 }: CommentsDialogProps) {
-  console.log(postId);
   const { data: post } = useGetPostById({ id: postId, enabled: open });
   const { mutateAsync: createComment } = useCreateComment();
-  console.log(post);
 
   const quotedPostContent = (
     <>
@@ -55,8 +53,6 @@ export default function CommentsDialog({
           quotedPost={quotedPostContent}
           placeholder="Post your reply"
           onSubmit={(data) => {
-            console.log(data);
-
             createComment({
               target_type: "post",
               target_id: postId,

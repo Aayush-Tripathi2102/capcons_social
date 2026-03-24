@@ -130,20 +130,23 @@ export function usePostCreator(): UsePostCreatorReturn {
   });
   const { mutateAsync: uploadFile } = useUploadFileMulti("useruploaded/posts");
 
-  const handleUpload = useCallback(async ({
-    file,
-    contentType,
-  }: {
-    file: File;
-    contentType: ContentType;
-  }): Promise<string> => {
-    const result = await uploadFile({
+  const handleUpload = useCallback(
+    async ({
+      file,
       contentType,
-      fileOrUrl: file,
-    });
+    }: {
+      file: File;
+      contentType: ContentType;
+    }): Promise<string> => {
+      const result = await uploadFile({
+        contentType,
+        fileOrUrl: file,
+      });
 
-    return result[0].url;
-  }, [uploadFile]);
+      return result[0].url;
+    },
+    [uploadFile],
+  );
 
   const editorRef = useRef<Editor | null>(null);
   const [charCount, setCharCount] = useState(0);
@@ -166,9 +169,7 @@ export function usePostCreator(): UsePostCreatorReturn {
     async (file: File) => {
       const mediaType: MediaType = file.type.startsWith("video")
         ? "video"
-        : file.type === "image/gif"
-          ? "gif"
-          : "image";
+        : "image";
 
       const id = crypto.randomUUID();
       const previewUrl = URL.createObjectURL(file);
@@ -191,7 +192,6 @@ export function usePostCreator(): UsePostCreatorReturn {
           contentType: mediaType as ContentType,
         });
         dispatch({ type: "UPDATE_MEDIA", payload: { id, url: remoteUrl } });
-        console.log(remoteUrl);
       } catch (error) {
         console.error("Upload failed:", error);
       }

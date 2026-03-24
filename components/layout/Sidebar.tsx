@@ -124,7 +124,7 @@ export default function Sidebar() {
 
         <div className="px-3 pb-4 mt-auto">
           <SidebarItem
-            variant="secondary"
+            variant="default"
             icon={<MdLogout className=" size-5 text-foreground" />}
             onClick={handleLogout}
             isCompressed={isChatPage}

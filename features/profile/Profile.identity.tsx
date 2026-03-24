@@ -9,8 +9,8 @@ import { localStorageService } from "@/lib/localStorage";
 import { VerifiedBadge } from "@/components/posts/CapconsPost";
 
 export function ProfileIdentity() {
-  const { user:userData, isLoading } = useProfileContext();
-  const user = userData?.data;
+  const { data: userData, isLoading } = useProfileContext();
+  const user = userData;
   const isVerified = Boolean(localStorageService.getActiveUserIsVerified());
 
   if (isLoading) {
@@ -25,17 +25,18 @@ export function ProfileIdentity() {
   return (
     <div className="mt-1 flex flex-col gap-1">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <h1 className="text-lg font-medium text-text-primary leading-6">
+        <h1 className="text-lg font-medium text-text-primary leading-6 ">
           {user?.name}
         </h1>
-        {isVerified && (
-          <VerifiedBadge />
-        )}
+        {isVerified && <VerifiedBadge />}
+        {user?.genre && <Badge variant={"secondary"} className="bg-primary/70 text-white">
+          {user?.genre}
+        </Badge>}
       </div>
 
       <div className="flex items-center gap-2">
         <span className="text-[0.9375rem] text-text-secondary">
-          @{user?.userslug}
+          @{user?.slug}
         </span>
       </div>
     </div>

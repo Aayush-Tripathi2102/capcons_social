@@ -86,6 +86,7 @@ export function LoginForm() {
             {
               onSuccess: (data) => {
                 localStorageService.setActiveUserId(data.user_id ?? "");
+                localStorageService.setActiveWorkspaceId("");
                 localStorageService.setActiveUserIsVerified(
                   data.is_verified ? "true" : "false",
                 );

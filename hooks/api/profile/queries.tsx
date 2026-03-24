@@ -110,7 +110,6 @@ export const updateProfileFn = async (
   payload: TUpdateProfileDTO,
 ): Promise<TProfileResponse> => {
   const endpoint = API_ENDPOINTS.profile.update;
-  console.log(endpoint);
 
   const { data } = await apiRequest.put<TProfileResponse>(endpoint, payload);
   return data;
@@ -120,7 +119,6 @@ export const updateStep1Fn = async (
   payload: TUpdateStep1,
 ): Promise<TUpdateStep1> => {
   const endpoint = API_ENDPOINTS.profile.username;
-  console.log(endpoint);
 
   const { data } = await apiRequest.put<TUpdateStep1>(endpoint, payload);
   return data;
@@ -130,7 +128,6 @@ export const updateStep2Fn = async (
   payload: TUpdateStep2,
 ): Promise<TUpdateStep2> => {
   const endpoint = API_ENDPOINTS.profile.interests;
-  console.log(endpoint);
 
   const { data } = await apiRequest.patch<TUpdateStep2>(endpoint, payload);
   return data;

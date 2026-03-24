@@ -41,7 +41,6 @@ export default function DescriptionPage() {
       hasErrors = true;
     }
     if (!hasErrors) router.push("/register/interest");
-    console.log(dob, description, username)
   };
   //   const form = useForm({
   //     defaultValues: {
