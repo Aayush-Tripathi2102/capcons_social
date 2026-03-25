@@ -26,7 +26,11 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Profile id={userId} type="user" className="flex flex-col gap-4 border-none!">
+      <Profile
+        id={userId}
+        type="user"
+        className="flex flex-col gap-4 border-none!"
+      >
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileCover />
           <div className="px-4">

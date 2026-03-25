@@ -5,7 +5,8 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
-import {  BlobShape } from "./BlobAvatar";
+import { BlobShape } from "./BlobAvatar";
+import { useState } from "react";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -29,6 +30,10 @@ interface ProfileAvatarProps {
 
 export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
   const { data: userData, isLoading } = useProfileContext();
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">(
+    "loading",
+  );
+
   const user = userData;
 
   if (isLoading) {
@@ -54,15 +59,29 @@ export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
               src={user?.pfp_url}
               alt={`${user?.name}'s profile photo`}
               className={"border-none!"}
+              onLoad={() => setStatus("loaded")}
+              onError={() => setStatus("error")}
             />
-            <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
-              {user?.name?.[0]?.toUpperCase()}
-            </AvatarFallback>
+            {status === "loading" && (
+              <Skeleton className="size-40 rounded-full"/>
+            )}
+            {status === "error" && (
+              <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
+                {user?.name?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            )}
           </Avatar>
         </div>
       ) : (
-        <BlobShape size={120} bumps={11} variance={3} className="z-10 dark:[&_path]:stroke-border [&_path]:stroke-white" border borderWidth={2}>
-          <img src={user?.pfp_url} className="w-full h-full object-cover" />
+        <BlobShape
+          size={120}
+          bumps={11}
+          variance={3}
+          className="z-10 dark:[&_path]:stroke-border [&_path]:stroke-white"
+          border
+          borderWidth={2}
+        >
+          <img src={user?.pfp_url} className="w-full h-full object-fill!" />
         </BlobShape>
       )}
     </>
