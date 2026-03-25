@@ -17,7 +17,7 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
             <img
               src={images[0].url}
               alt={images[0].alt ?? "Post image"}
-              className="block h-auto max-h-100 w-full object-cover!"
+              className="block h-auto max-h-120 w-full object-cover!"
             />
           </div>
         </PhotoView>

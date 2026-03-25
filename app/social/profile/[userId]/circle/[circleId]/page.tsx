@@ -1,6 +1,5 @@
 import React from "react";
 import CircleHeader from "./_components/CircleHeader";
-import { HomeSidebar } from "@/app/social/_components/HomeSidebar";
 import {
   Profile,
   ProfileActions,
@@ -11,8 +10,6 @@ import {
   ProfileStats,
   ProfileTabs,
 } from "@/features/profile";
-import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { queryClient } from "@/hooks/reactQuery";
 
 export default async function CircleProfilePage({
   params,
@@ -22,7 +19,6 @@ export default async function CircleProfilePage({
   const { circleId } = await params;
   return (
     <>
-      <HydrationBoundary state={dehydrate(queryClient)}>
         <Profile id={circleId} type="circle" className="border-none!">
           <div className="flex-1 bg-card w-full pb-20 min-h-svh">
             <CircleHeader />
@@ -46,7 +42,6 @@ export default async function CircleProfilePage({
             </div>
           </div>
         </Profile>
-      </HydrationBoundary>
     </>
   );
 }
