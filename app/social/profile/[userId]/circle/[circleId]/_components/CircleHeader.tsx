@@ -19,7 +19,7 @@ function CircleProfileData() {
         <h1 className="text-base font-medium">{userData?.name}</h1>
         <VerifiedBadge />
       </span>
-      <p className="text-sm text-muted-foreground">@{userData?.slug}</p>
+      <p className="text-xs text-muted-foreground">@{userData?.slug}</p>
     </>
   );
 }

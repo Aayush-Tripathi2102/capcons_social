@@ -143,7 +143,7 @@ interface WaveformBarProps {
 function WaveformBar({ amp, filled, active }: WaveformBarProps) {
   return (
     <motion.div
-      className="w-full rounded-full"
+      className="flex-1 w-[3px] sm:w-[4px] rounded-full"
       style={{ height: `${Math.max(15, amp * 100)}%` }}
       animate={{
         backgroundColor: active
@@ -170,6 +170,7 @@ interface AudioBlockProps {
 
 export function AudioComponent({ audio, className }: AudioBlockProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const waveformRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0); // 0–1
@@ -177,11 +178,39 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
   const [duration, setDuration] = useState(0);
   const [loading, setLoading] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [containerWidth, setContainerWidth] = useState(0);
 
-  const waveform = useMemo(
-    () => audio.waveform ?? seededWaveform(72, audio.url?.charCodeAt(0) ?? 42),
+  useEffect(() => {
+    const el = waveformRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      setContainerWidth(entries[0].contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const originalWaveform = useMemo(
+    () => audio.waveform ?? seededWaveform(120, audio.url?.charCodeAt(0) ?? 42),
     [audio.waveform, audio.url],
   );
+
+  const waveform = useMemo(() => {
+    const footprint = 7;
+    const padding = 16;
+    const activeWidth = containerWidth > padding ? containerWidth - padding : 300;
+    const targetCount = Math.max(25, Math.floor(activeWidth / footprint));
+    
+    if (originalWaveform.length === targetCount || originalWaveform.length === 0) {
+      return originalWaveform;
+    }
+    
+    const step = originalWaveform.length / targetCount;
+    return Array.from({ length: targetCount }, (_, i) => {
+      const idx = Math.min(originalWaveform.length - 1, Math.floor(i * step));
+      return originalWaveform[idx];
+    });
+  }, [originalWaveform, containerWidth]);
 
   const toggle = useCallback(async () => {
     const el = audioRef.current;
@@ -359,7 +388,8 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
         </div>
 
         <div
-          className="flex items-center gap-[2px] h-12 p-2 w-full cursor-pointer group/wave"
+          ref={waveformRef}
+          className="flex items-center gap-[2px] sm:gap-[2px] h-12 p-2 w-full cursor-pointer group/wave"
           onClick={handleWaveformClick}
           role="slider"
           aria-label="Audio progress"

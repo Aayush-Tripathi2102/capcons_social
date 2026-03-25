@@ -91,7 +91,7 @@ export function PollComponent({
       />
 
       {isUserVoted && (
-        <p className="flex items-center gap-1 px-1 text-[13px] text-zinc-500 dark:text-zinc-400 select-none">
+        <p className="flex items-center gap-1 px-1 text-[13px] text-zinc-500 dark:text-zinc-400 select-none whitespace-nowrap">
           <span>
             {totalVotes?.toLocaleString()} vote{totalVotes !== 1 ? "s" : ""}
           </span>
@@ -100,7 +100,7 @@ export function PollComponent({
           {isUserVoted && userVotedOptionId && (
             <>
               <span aria-hidden>·</span>
-              <span>
+              <span className="truncate">
                 You voted for{" "}
                 <strong className="text-zinc-700 dark:text-zinc-300 font-medium">
                   {options?.find((o) => o.id === votedOptionId)?.name}

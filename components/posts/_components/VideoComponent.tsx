@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface MediaVideo {
   url: string;
@@ -81,6 +82,7 @@ function VideoCell({
   autoPlayActive?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const manualPauseWhileActiveRef = useRef(false);
@@ -181,6 +183,8 @@ function VideoCell({
           loop
           playsInline
           className="w-full h-full object-cover transition-all duration-300"
+          onLoadedData={() => setStatus("loaded")}
+          onError={() => setStatus("error")}
           onLoadedMetadata={(event) => {
             if (!respectVideoAspectRatio) return;
 
@@ -200,6 +204,7 @@ function VideoCell({
             }
           }}
         />
+        {status === "loading" && <Skeleton className="absolute inset-0 w-full h-full pointer-events-none" />}
       </div>
 
       {overlay}
@@ -431,26 +436,6 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
     <PhotoProvider
       onVisibleChange={(vis) => setVisible(vis)}
       onIndexChange={(index) => setActiveIndex(index)}
-      // overlayRender={({ index, onIndexChange }) => (
-      //   <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-4 pointer-events-none z-50">
-      //     <button
-      //       onClick={(e) => { e.stopPropagation(); onIndexChange(index - 1); }}
-      //       className={`pointer-events-auto bg-black/50 text-white p-3 rounded-full hover:bg-black/80 transition-colors ${index === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-      //     >
-      //       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
-      //         <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-      //       </svg>
-      //     </button>
-      //     <button
-      //       onClick={(e) => { e.stopPropagation(); onIndexChange(index + 1); }}
-      //       className={`pointer-events-auto bg-black/50 text-white p-3 rounded-full hover:bg-black/80 transition-colors ${index === videos.length - 1 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-      //     >
-      //       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
-      //         <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-      //       </svg>
-      //     </button>
-      //   </div>
-      // )}
     >
       <div className={`mt-3 grid ${gridClass} gap-[2px] rounded-2xl overflow-hidden border border-[#2f3336]`}>
         {videos.map((v, index) => (

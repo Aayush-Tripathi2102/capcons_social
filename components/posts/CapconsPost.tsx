@@ -327,15 +327,17 @@ export function CapconsPost({
                 headerClassName,
               )}
             >
-              {author && <span className="text-sm font-bold truncate">{author}</span>}
+              {author && (
+                <span className="text-sm font-bold truncate">{author}</span>
+              )}
               {verified && <VerifiedBadge type={verifiedType} />}
               {username && (
-                <span className="text-sm text-muted-foreground truncate">
+                <span className="text-xs sm:text-sm text-muted-foreground truncate">
                   @{username}
                 </span>
               )}
               {time && (
-                <span className="text-sm text-muted-foreground shrink-0">
+                <span className="text-xs sm:text-sm text-muted-foreground shrink-0">
                   · {formatDate(time, false, true)}
                 </span>
               )}
@@ -350,11 +352,11 @@ export function CapconsPost({
           )}
 
           {showLabels && labels && !isRetweeted && labels.length > 0 && (
-            <div className="mt-1 flex flex-wrap gap-1">
+            <div className="mt-1 flex flex-wrap gap-2">
               {labels.map((label, idx) => (
                 <span
                   key={`${label}-${idx}`}
-                  className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
+                  className=" text-xs text-primary cursor-pointer"
                 >
                   {label}
                 </span>
@@ -363,7 +365,12 @@ export function CapconsPost({
           )}
 
           {showContent && content && !isRetweeted && (
-            <p className={cn("mt-1 text-sm truncate", contentClassName)}>
+            <p
+              className={cn(
+                "mt-1 text-sm break-words",
+                contentClassName,
+              )}
+            >
               {content}
             </p>
           )}

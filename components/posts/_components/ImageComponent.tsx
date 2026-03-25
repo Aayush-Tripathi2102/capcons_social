@@ -1,8 +1,15 @@
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
 import { MediaImage } from "./type";
+import { useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ImageComponent({ images }: { images: MediaImage[] }) {
+  const [statuses, setStatuses] = useState<Record<number, "loading" | "loaded" | "error">>(() => {
+    const init: Record<number, "loading" | "loaded" | "error"> = {};
+    images.forEach((_, i) => (init[i] = "loading"));
+    return init;
+  });
   const count = Math.min(images.length, 4);
   const hasMore = images.length > 4;
 
@@ -18,7 +25,11 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
               src={images[0].url}
               alt={images[0].alt ?? "Post image"}
               className="block h-auto max-h-120 w-full object-cover!"
+              onLoad={() => setStatuses((prev) => ({ ...prev, 0: "loaded" }))}
+              onError={() => setStatuses((prev) => ({ ...prev, 0: "error" }))}
             />
+            {statuses[0] === "loading" && <Skeleton className="w-200! h-120!" />}
+            {statuses[0] === "error" && null}
           </div>
         </PhotoView>
       </PhotoProvider>
@@ -51,7 +62,10 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
                 src={img.url}
                 alt={img.alt ?? `Image ${index + 1}`}
                 className="w-full h-full object-cover hover:opacity-90 transition-opacity"
+                onLoad={() => setStatuses((prev) => ({ ...prev, [index]: "loaded" }))}
+                onError={() => setStatuses((prev) => ({ ...prev, [index]: "error" }))}
               />
+              {statuses[index] === "loading" && <Skeleton className="absolute inset-0 w-full h-full" />}
               {hasMore && index === 3 && (
                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-2xl">
                   +{images.length - 4}

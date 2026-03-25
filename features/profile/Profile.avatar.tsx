@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { BlobShape } from "./BlobAvatar";
 import { useState } from "react";
+import { PhotoProvider, PhotoView } from "react-photo-view";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -54,16 +55,20 @@ export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
             "border-none! ring-1! z-10",
           )}
         >
-          <Avatar className="w-full h-full">
-            <AvatarImage
-              src={user?.pfp_url}
-              alt={`${user?.name}'s profile photo`}
-              className={"border-none!"}
-              onLoad={() => setStatus("loaded")}
-              onError={() => setStatus("error")}
-            />
+          <Avatar className="w-full h-full cursor-pointer">
+            <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
+              <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
+                <AvatarImage
+                  src={user?.pfp_url}
+                  alt={`${user?.name}'s profile photo`}
+                  className={"border-none!"}
+                  onLoad={() => setStatus("loaded")}
+                  onError={() => setStatus("error")}
+                />
+              </PhotoView>
+            </PhotoProvider>
             {status === "loading" && (
-              <Skeleton className="size-40 rounded-full"/>
+              <Skeleton className="size-40 rounded-full" />
             )}
             {status === "error" && (
               <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
@@ -77,11 +82,15 @@ export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
           size={120}
           bumps={11}
           variance={3}
-          className="z-10 dark:[&_path]:stroke-border [&_path]:stroke-white"
+          className="z-10 dark:[&_path]:stroke-border [&_path]:stroke-white cursor-pointer"
           border
           borderWidth={2}
         >
-          <img src={user?.pfp_url} className="w-full h-full object-fill!" />
+          <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
+            <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
+              <img src={user?.pfp_url} className="w-full h-full object-fill!" />
+            </PhotoView>
+          </PhotoProvider>
         </BlobShape>
       )}
     </>

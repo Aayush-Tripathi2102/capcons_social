@@ -7,6 +7,7 @@ import {
 } from "@/hooks/api/feed/queries";
 import { useGetProfile } from "@/hooks/api/profile/queries";
 import { useProfileContext } from "./Profile.context";
+import SuggestedCard from "../common/suggestedCard";
 
 export function ProfilePinned() {
   const { id, type } = useProfileContext();
@@ -93,6 +94,7 @@ export function ProfilePinned() {
 
   return (
     <div className="flex min-w-0 flex-col">
+      <SuggestedCard type={type} />
       {posts.map((post) => (
         <CapconsPost
           key={post?.id ?? `${post?.authorId}-${post?.time}`}

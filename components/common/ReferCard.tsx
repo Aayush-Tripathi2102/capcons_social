@@ -14,7 +14,7 @@ export default function ReferCard() {
   return (
     <Card className="p-4!">
       <Card className="overflow-hidden! shadow-none! border-none! before:shadow-none!">
-        <div className="bg-primary/5 flex justify-end p-4 pb-6 flex-col aspect-video relative">
+        <div className="bg-primary/5 dark:bg-muted flex justify-end p-4 pb-6 flex-col aspect-video relative">
           <Image
             src={"/invite/giftbox.webp"}
             alt="Gift Box"
@@ -22,7 +22,7 @@ export default function ReferCard() {
             height={500}
             className="object-cover size-42 absolute -bottom-15 -right-12"
           />
-          <Badge className="absolute top-4 bg-white left-4 text-muted-foreground">Earn 10+ credits</Badge>
+          <Badge className="absolute top-4 bg-white left-4 text-muted-foreground px-4! py-3!">Earn 10+ credits</Badge>
           <div className="space-y-1">
             <div className="text-base font-medium">Refer & Earn</div>
             <div className="text-xs font-medium text-muted-foreground">
