@@ -11,6 +11,12 @@ const SINGLE_VIDEO_MAX_WIDTH = 720;
 const SINGLE_VIDEO_MAX_HEIGHT = 512;
 const EMPTY_STYLE: React.CSSProperties = {};
 
+const MOBILE_BREAKPOINT = 768;
+const MOBILE_CENTER_TOLERANCE = 250;
+const DESKTOP_CENTER_TOLERANCE = 180;
+const MOBILE_HEIGHT_TOLERANCE_FACTOR = 0.6;
+const DESKTOP_HEIGHT_TOLERANCE_FACTOR = 0.35;
+
 function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
   const [loading, setLoading] = useState(true);
   const ref = useRef<HTMLVideoElement>(null);
@@ -317,7 +323,10 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
 
       const viewportCenter = viewportHeight / 2;
       const elementCenter = rect.top + rect.height / 2;
-      const centerTolerance = Math.min(180, rect.height * 0.35);
+      const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+      const baseTolerance = isMobile ? MOBILE_CENTER_TOLERANCE : DESKTOP_CENTER_TOLERANCE;
+      const heightFactor = isMobile ? MOBILE_HEIGHT_TOLERANCE_FACTOR : DESKTOP_HEIGHT_TOLERANCE_FACTOR;
+      const centerTolerance = Math.min(baseTolerance, rect.height * heightFactor);
       const isCentered = Math.abs(elementCenter - viewportCenter) <= centerTolerance;
       const nearPageBottom =
         window.scrollY + viewportHeight >=
@@ -371,6 +380,9 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
 
   if (!videos?.length) return null;
 
+  const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1920;
+  const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 1080;
+
   if (videos.length === 1) {
     return (
       <PhotoProvider
@@ -382,8 +394,8 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
           className="mt-3 w-fit max-w-full overflow-hidden rounded-2xl border border-[#2f3336]/10 bg-black"
         >
           <PhotoView
-            width={1920}
-            height={1080}
+            width={viewportWidth}
+            height={viewportHeight}
             render={({ attrs }) => (
               <div
                 {...attrs}
@@ -444,8 +456,8 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
         {videos.map((v, index) => (
           <PhotoView
             key={index}
-            width={1920}
-            height={1080}
+            width={viewportWidth}
+            height={viewportHeight}
             render={({ attrs }) => (
               <div
                 {...attrs}

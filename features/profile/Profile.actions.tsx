@@ -14,7 +14,7 @@ import { useProfileStore } from "@/stores/profile.store";
 import { useFollowMutation } from "@/hooks/useProfileMutations";
 
 export function ProfileActions() {
-  const { data: userData } = useProfileContext();
+  const { data: userData , type} = useProfileContext();
   const user = userData;
 
   if (!user) return null;
@@ -42,9 +42,12 @@ export function ProfileActions() {
   return (
     <div className="flex items-center gap-2">
       {/* More options menu */}
-      <Button variant="outline" size="sm" aria-label="manage-store">
+     {type === "circle" && <Button variant="outline" size="sm" aria-label="manage-store">
         Manage Store
-      </Button>
+      </Button>}
+     {type === "user" && <Button variant="outline" size="sm" aria-label="manage-store">
+        Share Profile
+      </Button>}
       <Button variant="default" size="sm" aria-label="edit-profile">
         Edit Profile
       </Button>

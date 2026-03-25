@@ -28,6 +28,7 @@ export default function Sidebar() {
         router.refresh();
       },
     });
+    localStorage.clear()
     const res = await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",

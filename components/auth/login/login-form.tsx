@@ -86,7 +86,9 @@ export function LoginForm() {
             {
               onSuccess: (data) => {
                 localStorageService.setActiveUserId(data.user_id ?? "");
-                localStorageService.setActiveWorkspaceId("");
+                localStorageService.setActiveWorkspaceId(
+                  "674e9cf6477a49f180248d72",
+                );
                 localStorageService.setActiveUserIsVerified(
                   data.is_verified ? "true" : "false",
                 );
@@ -180,7 +182,7 @@ export function LoginForm() {
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
-                    className={"bg-white"}
+                    className={"bg-white text-xs"}
                     placeholder="Password"
                     autoComplete="current-password"
                     aria-invalid={hasError ? true : undefined}
