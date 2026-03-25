@@ -40,7 +40,7 @@ export function HomeSidebar() {
   }, [isProfilePhoto, isPostCount, isCircleCount, isVerified]);
 
   return (
-    <div className=" h-full w-100 fixed top-0 bottom-0 overflow-x-clip border-l! border-border!">
+    <div className=" h-full w-100 fixed top-0 bottom-0 overflow-x-clip border-x! border-border!">
       <div className=" border-b! border-border! bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 px-3 py-3 h-15 flex gap-2">
         <InputGroup className={"border! shadow-none border-border!"}>
           <InputGroupInput

@@ -39,7 +39,7 @@ export default function Sidebar() {
   };
   return (
     <div className={cn(
-      "hidden lg:flex fixed h-screen pb-2 justify-between border-l! border-border transition-all duration-300 ease-in-out z-50",
+      "hidden lg:flex fixed h-screen pb-2 justify-between border-r! border-border transition-all duration-300 ease-in-out z-50",
       isChatPage ? "w-20" : "w-53"
     )}>
       <div className={cn(

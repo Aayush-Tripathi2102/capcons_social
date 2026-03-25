@@ -13,7 +13,7 @@ export const SocialContainer = ({ children }: SocialContainerProps) => {
   return (
     <div
       className={cn(
-        " border-x! border-border! transition-all duration-300 ease-in-out flex-1 min-h-svh flex flex-row",
+        " border-none! w-full! border-border! transition-all duration-300 ease-in-out flex-1 min-h-svh flex flex-row",
         isChatPage ? "w-20 lg:ml-20" : "w-53 lg:ml-53",
       )}
     >

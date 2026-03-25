@@ -19,11 +19,11 @@ export function ProfileTabs() {
       onValueChange={(v) =>
         startTransition(() => setActiveTab(v as ProfileTab))
       }
-      className="w-full min-w-0 gap-0!"
+      className="w-full min-w-0 gap-0! py-0!"
     >
       <div className="sticky top-0 z-10 flex w-full min-w-0 p-0! justify-start overflow-hidden border-b border-border rounded-none backdrop-blur-sm">
         <div className="w-full min-w-0  max-w-full overflow-x-auto overflow-y-hidden scrollbar-hidden">
-          <TabsList variant={"underline"} className="inline-flex h-15 rounded-none! min-w-max flex-nowrap gap-4 pr-4 pl-4">
+          <TabsList variant={"underline"} className="inline-flex h-15 rounded-none! min-w-max flex-nowrap gap-4 py-0! pr-4 pl-4">
             {(
               [
                 "posts",
@@ -40,7 +40,7 @@ export function ProfileTabs() {
                 key={tab}
                 value={tab}
                 className={cn(
-                  "capitalize h-full rounded-none text-sm!",
+                  "capitalize h-full rounded-none text-sm! py-0!",
                   "text-text-secondary hover:bg-transparent! active:text-muted! transition-colors duration-150",
                   "data-selected:text-text-primary data-selected:font-bold",
                   "focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-[0.125rem]",

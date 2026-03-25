@@ -23,7 +23,7 @@ export default async function CircleProfilePage({
   return (
     <>
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <Profile id={circleId} type="circle">
+        <Profile id={circleId} type="circle" className="border-none!">
           <div className="flex-1 bg-card w-full pb-20 min-h-svh">
             <CircleHeader />
             <div className="flex flex-col">

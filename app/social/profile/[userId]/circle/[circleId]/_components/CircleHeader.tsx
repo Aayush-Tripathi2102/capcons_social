@@ -1,8 +1,7 @@
 "use client"
-import { ModeToggle } from "@/components/mode-toggle";
 import { VerifiedBadge } from "@/components/posts/CapconsPost";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Profile, useProfileContext } from "@/features/profile";
+import { useProfileContext } from "@/features/profile";
 import { ArrowLeft } from "lucide-react";
 
 
@@ -29,7 +28,7 @@ function CircleProfileData() {
 export default function CircleHeader() {
   return (
     <div className="sticky top-0 z-12  border-b  border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 ">
-      <div className="flex items-center justify-start border-t h-16 gap-4 px-4 py-3">
+      <div className="flex items-center justify-start border-t h-15 gap-4 px-4 py-3">
         <ArrowLeft className="size-5 cursor-pointer" />
         <div>
             <CircleProfileData/>
