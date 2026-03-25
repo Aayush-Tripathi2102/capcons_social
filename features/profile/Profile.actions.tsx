@@ -42,7 +42,14 @@ export function ProfileActions() {
   return (
     <div className="flex items-center gap-2">
       {/* More options menu */}
-      <Menu>
+      <Button variant="outline" size="sm" aria-label="manage-store">
+        Manage Store
+      </Button>
+      <Button variant="default" size="sm" aria-label="edit-profile">
+        Edit Profile
+      </Button>
+        
+      {/* <Menu>
         <MenuTrigger
         className="before:shadow-none!"
           render={
@@ -63,7 +70,7 @@ export function ProfileActions() {
           <MenuItem className="text-danger">Block @{user?.slug}</MenuItem>
           <MenuItem className="text-danger">Report @{user?.slug}</MenuItem>
         </MenuPopup>
-      </Menu>
+      </Menu> */}
 
       {/* Message button (only when following) */}
       {/* {user.isFollowedByViewer && (

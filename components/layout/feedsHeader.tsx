@@ -19,7 +19,7 @@ import { ModeToggle } from "@/components/mode-toggle";
 export function FeedsHeader() {
   return (
     <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="flex items-center justify-between px-4 py-3">
+      <div className="flex items-center justify-between px-4 py-3 h-15">
         <h1 className="text-base font-medium">Scroll</h1>
         <Group aria-label="File actions" className="gap-2! hidden md:flex">
           <Link href="/">

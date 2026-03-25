@@ -29,7 +29,7 @@ export function ProfileIdentity() {
           {user?.name}
         </h1>
         {isVerified && <VerifiedBadge />}
-        {user?.genre && <Badge variant={"secondary"} className="bg-primary/70 text-white">
+        {user?.genre && <Badge variant={"secondary"} className="bg-primary/20 rounded-full p-2! ml-2 text-primary">
           {user?.genre}
         </Badge>}
       </div>

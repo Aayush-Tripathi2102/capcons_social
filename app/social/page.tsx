@@ -25,6 +25,7 @@ const Socail = () => {
       <div className="flex-1 bg-card w-full pb-20 min-h-svh">
         <FeedsHeader />
         <MinimalExample
+        className="border-t-0!"
           onSubmit={async (data) => {
             const autherId = localStorageService.getActiveUserId() ?? "";
             const media = data.media.map((item) => item.url);

@@ -31,7 +31,7 @@ export default async function CircleProfilePage({
               <div className="px-4">
                 <div className="flex items-end justify-between -mt-16 mb-3">
                   <ProfileAvatar size="xl" className="" />
-                  {/* <ProfileActions /> */}
+                  <ProfileActions />
                 </div>
                 <ProfileIdentity />
                 <ProfileBio />
