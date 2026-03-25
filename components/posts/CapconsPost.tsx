@@ -327,15 +327,15 @@ export function CapconsPost({
                 headerClassName,
               )}
             >
-              {author && <span className="text-sm font-bold">{author}</span>}
+              {author && <span className="text-sm font-bold truncate">{author}</span>}
               {verified && <VerifiedBadge type={verifiedType} />}
               {username && (
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-muted-foreground truncate">
                   @{username}
                 </span>
               )}
               {time && (
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-muted-foreground shrink-0">
                   · {formatDate(time, false, true)}
                 </span>
               )}
@@ -363,12 +363,7 @@ export function CapconsPost({
           )}
 
           {showContent && content && !isRetweeted && (
-            <p
-              className={cn(
-                "mt-1 whitespace-pre-wrap text-sm",
-                contentClassName,
-              )}
-            >
+            <p className={cn("mt-1 text-sm truncate", contentClassName)}>
               {content}
             </p>
           )}

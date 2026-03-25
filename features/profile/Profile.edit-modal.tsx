@@ -36,8 +36,8 @@ const updateProfileSchema = z.object({
 });
 
 export function ProfileEditModal() {
-  const { user: userData } = useProfileContext();
-  const user = userData?.data
+  const { data: userData } = useProfileContext();
+  const user = userData
   const isOpen = useIsEditOpen();
   const closeEdit = useProfileStore((s) => s.closeEditModal);
   const queryClient = useQueryClient();
@@ -49,7 +49,7 @@ export function ProfileEditModal() {
       displayName: user?.name ?? "",
       bio: user?.description ?? "",
       // location: user?.location ?? "",
-      websiteUrl: user?.business_url ?? "",
+      // websiteUrl: user?.business_url ?? "",
     },
   });
 

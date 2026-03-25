@@ -35,10 +35,10 @@ export function ProfileStats() {
             render={<Link href={href} />}
             className="flex gap-1 hover:underline decoration-text-primary group h-auto p-0"
           >
-            <span className="text-[0.9375rem] font-bold text-text-primary">
+            <span className="text-sm font-bold text-text-primary">
               {formatNumber(count)}
             </span>
-            <span className="text-[0.9375rem] text-text-secondary">
+            <span className="text-sm text-text-secondary">
               {label}
             </span>
           </PreviewCardTrigger>

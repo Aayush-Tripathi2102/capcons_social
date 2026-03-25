@@ -117,6 +117,93 @@ export const fetchBookmarks = async (): Promise<TBookmarkResponse> => {
 /*                              Query Hooks                                   */
 /* -------------------------------------------------------------------------- */
 
+export const mapTPostToXPost = (item: Partial<TPost> | undefined | null): XPostProps["data"] => {
+  if (!item) return {} as XPostProps["data"];
+
+  const text = item?.content || "";
+  const mediaArray: string[] = item.object_links || [];
+
+  let mType: PostMediaType | undefined = undefined;
+  let mObj: XPostProps["data"]["media"] = undefined;
+
+  if (mediaArray && mediaArray?.length > 0) {
+    const firstType = getMediaType(mediaArray?.[0]);
+
+    if (firstType === "video") {
+      mType = mediaArray?.length > 1 ? "videos" : "video";
+      mObj = {
+        videos: mediaArray?.map((url) => ({ url }) as MediaVideo),
+      };
+    } else if (firstType === "audio") {
+      mType = "audio";
+      mObj = { audio: { url: mediaArray?.[0] } as MediaAudio };
+    } else if (firstType === "doc") {
+      mType = "doc";
+      mObj = {
+        doc: {
+          url: mediaArray?.[0],
+          name: mediaArray?.[0]?.split("/").pop() || "Document",
+        } as MediaDoc,
+      };
+    } else {
+      mType = mediaArray?.length > 1 ? "gallery" : "image";
+      mObj = {
+        images: mediaArray?.map((url) => ({ url }) as MediaImage),
+      };
+    }
+  }
+
+  if (item?.is_poll) {
+    mType = "poll";
+    if (item?.poll) {
+      mObj = {
+        poll: {
+          options: (item?.poll?.options || []).map((o) => ({
+            id: o?.id || "unknown",
+            name: o?.text || "",
+            votes: o?.votes || 0,
+          })),
+          isVoted: item?.is_voted ?? false,
+          votedOptionId: item?.vote_option_id,
+        },
+      };
+    }
+  }
+
+  return {
+    id: item?._id || "",
+    sourceType: "post",
+    authorId: item?.author_id || "",
+    isLiked: false,
+    isBookmarked: item?.is_bookmarked ?? false,
+    isPoll: item?.is_poll ?? false,
+    isVoted: item?.is_voted ?? false,
+    voteOptionId: item?.vote_option_id,
+    mentions: item?.mentions || [],
+    author: item?.author_name || "Unknown User",
+    username: item?.author_slug || "unknown",
+    avatar: item?.author_pfp || "",
+    content: text,
+    time: item?.created_at || "",
+    likes: (item?.likes ?? 0).toString(),
+    replies: "0",
+    resharePid: item?.reshare_pid,
+    retweets: (item?.shares ?? 0).toString(),
+    isRetweeted: !(!item?.reshare_pid || item?.reshare_pid === "000000000000000000000000"),
+    views: "0",
+    verified: true,
+    verifiedType: "blue",
+    mediaType: mType,
+    media: mObj,
+    pinned: false,
+    promoted: false,
+    sensitive: false,
+    labels: item?.tags || [],
+    bookmarks: item?.is_bookmarked ? "1" : "0",
+    object_links: item?.object_links || [],
+  };
+};
+
 
 
 export const useGetPostsInfiniteForCircle = ({
@@ -151,97 +238,9 @@ export const useGetPostsInfiniteForCircle = ({
     },
     select: (data) => ({
       ...data,
-      pages: data.pages.map((page) => ({
+      pages: (data?.pages || []).map((page) => ({
         ...page,
-        items: page.data.map((item): XPostProps["data"] => {
-          const text = item.content || "";
-          const mediaArray: string[] = item.object_links || [];
-
-          let mType: PostMediaType | undefined = undefined;
-          let mObj: XPostProps["data"]["media"] = undefined;
-
-          if (mediaArray && mediaArray.length > 0) {
-            const firstType = getMediaType(mediaArray[0]);
-
-            if (firstType === "video") {
-              mType = mediaArray.length > 1 ? "videos" : "video";
-              mObj = {
-                videos: mediaArray.map((url) => ({ url }) as MediaVideo),
-              };
-            } else if (firstType === "audio") {
-              mType = "audio";
-              mObj = { audio: { url: mediaArray[0] } as MediaAudio };
-            } else if (firstType === "doc") {
-              mType = "doc";
-              mObj = {
-                doc: {
-                  url: mediaArray[0],
-                  name: mediaArray[0].split("/").pop() || "Document",
-                } as MediaDoc,
-              };
-            } else {
-              mType = mediaArray.length > 1 ? "gallery" : "image";
-              mObj = {
-                images: mediaArray.map((url) => ({ url }) as MediaImage),
-              };
-            }
-          }
-
-          if (item.is_poll) {
-            mType = "poll";
-            if (item.poll) {
-              mObj = {
-                poll: {
-                  options:
-                    item.poll.options?.map((o) => ({
-                      id: o.id,
-                      name: o.text || "",
-                      votes: o.votes || 0,
-                    })) || [],
-                  isVoted: item.is_voted,
-                  votedOptionId: item.vote_option_id,
-                },
-              };
-            }
-          }
-
-          return {
-            id: item._id,
-            sourceType: "post",
-            authorId: item.author_id,
-            isLiked: false,
-            isBookmarked: item.is_bookmarked,
-            isPoll: item.is_poll,
-            isVoted: item.is_voted,
-            voteOptionId: item.vote_option_id,
-            mentions: item.mentions,
-            author: item.author_name || "Unknown User",
-            username: item.author_slug || "unknown",
-            avatar: item.author_pfp,
-            content: text,
-            time: item.created_at || "",
-            likes: item.likes?.toString(),
-            replies: "0",
-            resharePid: item.reshare_pid,
-            retweets: item.shares?.toString(),
-            isRetweeted:
-              !item.reshare_pid ||
-              item.reshare_pid === "000000000000000000000000"
-                ? false
-                : true,
-            views: "0",
-            verified: true,
-            verifiedType: "blue",
-            mediaType: mType,
-            media: mObj,
-            pinned: false,
-            promoted: false,
-            sensitive: false,
-            labels: item.tags,
-            bookmarks: item.is_bookmarked ? "1" : "0",
-            object_links: item.object_links,
-          };
-        }),
+        items: (page?.data || []).map(mapTPostToXPost),
       })),
     }),
   });
@@ -281,97 +280,9 @@ export const useGetPostsInfiniteForAuthor = ({
     },
     select: (data) => ({
       ...data,
-      pages: data.pages.map((page) => ({
+      pages: (data?.pages || []).map((page) => ({
         ...page,
-        items: page.data.map((item): XPostProps["data"] => {
-          const text = item.content || "";
-          const mediaArray: string[] = item.object_links || [];
-
-          let mType: PostMediaType | undefined = undefined;
-          let mObj: XPostProps["data"]["media"] = undefined;
-
-          if (mediaArray && mediaArray.length > 0) {
-            const firstType = getMediaType(mediaArray[0]);
-
-            if (firstType === "video") {
-              mType = mediaArray.length > 1 ? "videos" : "video";
-              mObj = {
-                videos: mediaArray.map((url) => ({ url }) as MediaVideo),
-              };
-            } else if (firstType === "audio") {
-              mType = "audio";
-              mObj = { audio: { url: mediaArray[0] } as MediaAudio };
-            } else if (firstType === "doc") {
-              mType = "doc";
-              mObj = {
-                doc: {
-                  url: mediaArray[0],
-                  name: mediaArray[0].split("/").pop() || "Document",
-                } as MediaDoc,
-              };
-            } else {
-              mType = mediaArray.length > 1 ? "gallery" : "image";
-              mObj = {
-                images: mediaArray.map((url) => ({ url }) as MediaImage),
-              };
-            }
-          }
-
-          if (item.is_poll) {
-            mType = "poll";
-            if (item.poll) {
-              mObj = {
-                poll: {
-                  options:
-                    item.poll.options?.map((o) => ({
-                      id: o.id,
-                      name: o.text || "",
-                      votes: o.votes || 0,
-                    })) || [],
-                  isVoted: item.is_voted,
-                  votedOptionId: item.vote_option_id,
-                },
-              };
-            }
-          }
-
-          return {
-            id: item._id,
-            sourceType: "post",
-            authorId: item.author_id,
-            isLiked: false,
-            isBookmarked: item.is_bookmarked,
-            isPoll: item.is_poll,
-            isVoted: item.is_voted,
-            voteOptionId: item.vote_option_id,
-            mentions: item.mentions,
-            author: item.author_name || "Unknown User",
-            username: item.author_slug || "unknown",
-            avatar: item.author_pfp,
-            content: text,
-            time: item.created_at || "",
-            likes: item.likes?.toString(),
-            replies: "0",
-            resharePid: item.reshare_pid,
-            retweets: item.shares?.toString(),
-            isRetweeted:
-              !item.reshare_pid ||
-              item.reshare_pid === "000000000000000000000000"
-                ? false
-                : true,
-            views: "0",
-            verified: true,
-            verifiedType: "blue",
-            mediaType: mType,
-            media: mObj,
-            pinned: false,
-            promoted: false,
-            sensitive: false,
-            labels: item.tags,
-            bookmarks: item.is_bookmarked ? "1" : "0",
-            object_links: item.object_links,
-          };
-        }),
+        items: (page?.data || []).map(mapTPostToXPost),
       })),
     }),
   });
@@ -409,99 +320,11 @@ export const useGetPostsInfiniteForProfile = (
     },
     select: (data) => ({
       ...data,
-      pages: data.pages.map((page) => {
-        const sourceItems = page.data;
+      pages: (data?.pages || []).map((page) => {
+        const sourceItems = page?.data || [];
         return {
           ...page,
-          items: (sourceItems || []).map((item: TPost): XPostProps["data"] => {
-            const text = item.content || "";
-            const mediaArray: string[] = item.object_links || [];
-
-            let mType: PostMediaType | undefined = undefined;
-            let mObj: XPostProps["data"]["media"] = undefined;
-
-            if (mediaArray && mediaArray.length > 0) {
-              const firstType = getMediaType(mediaArray[0]);
-
-              if (firstType === "video") {
-                mType = mediaArray.length > 1 ? "videos" : "video";
-                mObj = {
-                  videos: mediaArray.map((url) => ({ url }) as MediaVideo),
-                };
-              } else if (firstType === "audio") {
-                mType = "audio";
-                mObj = { audio: { url: mediaArray[0] } as MediaAudio };
-              } else if (firstType === "doc") {
-                mType = "doc";
-                mObj = {
-                  doc: {
-                    url: mediaArray[0],
-                    name: mediaArray[0].split("/").pop() || "Document",
-                  } as MediaDoc,
-                };
-              } else {
-                mType = mediaArray.length > 1 ? "gallery" : "image";
-                mObj = {
-                  images: mediaArray.map((url) => ({ url }) as MediaImage),
-                };
-              }
-            }
-
-            if (item.is_poll) {
-              mType = "poll";
-              if (item.poll) {
-                mObj = {
-                  poll: {
-                    options:
-                      item.poll.options?.map((o) => ({
-                        id: o.id,
-                        name: o.text || "",
-                        votes: o.votes || 0,
-                      })) || [],
-                    isVoted: item.is_voted,
-                    votedOptionId: item.vote_option_id,
-                  },
-                };
-              }
-            }
-
-            return {
-              id: item._id,
-              sourceType: "post",
-              authorId: item.author_id,
-              isLiked: false,
-              isBookmarked: item.is_bookmarked,
-              isPoll: item.is_poll,
-              isVoted: item.is_voted,
-              voteOptionId: item.vote_option_id,
-              mentions: item.mentions,
-              author: item.author_name || "Unknown User",
-              username: item.author_slug || "unknown",
-              avatar: item.author_pfp,
-              content: text,
-              time: item.created_at || "",
-              likes: item.likes?.toString(),
-              replies: "0",
-              resharePid: item.reshare_pid,
-              retweets: item.shares?.toString(),
-              isRetweeted:
-                !item.reshare_pid ||
-                item.reshare_pid === "000000000000000000000000"
-                  ? false
-                  : true,
-              views: "0",
-              verified: true,
-              verifiedType: "blue",
-              mediaType: mType,
-              media: mObj,
-              pinned: false,
-              promoted: false,
-              sensitive: false,
-              labels: item.tags,
-              bookmarks: item.is_bookmarked ? "1" : "0",
-              object_links: item.object_links,
-            };
-          }),
+          items: sourceItems.map(mapTPostToXPost),
         };
       }),
     }),
@@ -531,17 +354,18 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
     },
     select: (data) => ({
       ...data,
-      pages: data.pages.map((page) => ({
+      pages: (data?.pages || []).map((page) => ({
         ...page,
-        items: page.items.map((item): XPostProps["data"] => {
-          const contentObj = item.content;
+        items: (page?.items || []).map((item): XPostProps["data"] => {
+          if (!item) return {} as XPostProps["data"];
+          const contentObj = item?.content;
           let text = "";
           let mediaArray: string[] = [];
 
           if (!contentObj)
             return {
-              id: item.source_id,
-              sourceType: item.source_type,
+              id: item?.source_id,
+              sourceType: item?.source_type,
             } as XPostProps["data"];
 
           if ("content" in contentObj) text = contentObj.content || "";
@@ -591,12 +415,12 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
               mObj = {
                 poll: {
                   options:
-                    contentObj.poll.options?.map((o) => ({
-                      id: o.id,
-                      name: o.text || "",
-                      votes: o.votes || 0,
-                    })) || [],
-                  isVoted: contentObj.is_voted,
+                    (contentObj.poll.options || []).map((o) => ({
+                      id: o?.id || "unknown",
+                      name: o?.text || "",
+                      votes: o?.votes || 0,
+                    })),
+                  isVoted: contentObj.is_voted ?? false,
                   votedOptionId: contentObj.vote_option_id,
                 },
               };
@@ -604,30 +428,30 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
           }
 
           return {
-            id: item.source_id,
-            sourceType: item.source_type,
-            isLiked: item.is_liked,
-            isBookmarked: item.content.is_bookmarked,
-            isPoll: contentObj.is_poll,
-            isVoted: contentObj.is_voted,
+            id: item?.source_id || "",
+            sourceType: item?.source_type || "post",
+            isLiked: item?.is_liked ?? false,
+            isBookmarked: contentObj.is_bookmarked ?? false,
+            isPoll: contentObj.is_poll ?? false,
+            isVoted: contentObj.is_voted ?? false,
             voteOptionId: contentObj.vote_option_id,
-            mentions: contentObj.mentions,
+            mentions: contentObj.mentions || [],
             author: contentObj.author_name || "Unknown User",
-            authorId: item.author_id,
+            authorId: item?.author_id || "",
             username: contentObj.author_slug || "unknown",
-            avatar: contentObj.author_pfp,
+            avatar: contentObj.author_pfp || "",
             content: text,
-            time: item?.created_at,
-            likes: item?.likes_count?.toString(),
-            replies: item?.comment_count?.toString(),
+            time: item?.created_at || "",
+            likes: (item?.likes_count ?? 0).toString(),
+            replies: (item?.comment_count ?? 0).toString(),
             resharePid: item?.content?.reshare_pid,
-            retweets: item?.shares?.toString(),
+            retweets: (item?.shares ?? 0).toString(),
             isRetweeted:
               !item?.content?.reshare_pid ||
               item?.content?.reshare_pid === "000000000000000000000000"
                 ? false
                 : true,
-            labels: item?.content?.tags,
+            labels: item?.content?.tags || [],
             views: "0",
             verified: true,
             verifiedType: "blue",
@@ -636,8 +460,8 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             pinned: false,
             promoted: false,
             sensitive: false,
-            bookmarks: item.content.is_bookmarked ? "1" : "0",
-            object_links: item?.content?.object_links,
+            bookmarks: contentObj.is_bookmarked ? "1" : "0",
+            object_links: item?.content?.object_links || [],
           };
         }),
       })),
@@ -659,95 +483,7 @@ export const useGetPostById = ({
     },
     select: (response): XPostProps["data"] => {
       const item = response?.data;
-      if (!item) return {} as XPostProps["data"];
-
-      const text = item.content || "";
-      const mediaArray: string[] = item.object_links || [];
-
-      let mType: PostMediaType | undefined = undefined;
-      let mObj: XPostProps["data"]["media"] = undefined;
-
-      if (mediaArray && mediaArray.length > 0) {
-        const firstType = getMediaType(mediaArray[0]);
-
-        if (firstType === "video") {
-          mType = mediaArray.length > 1 ? "videos" : "video";
-          mObj = {
-            videos: mediaArray.map((url) => ({ url }) as MediaVideo),
-          };
-        } else if (firstType === "audio") {
-          mType = "audio";
-          mObj = { audio: { url: mediaArray[0] } as MediaAudio };
-        } else if (firstType === "doc") {
-          mType = "doc";
-          mObj = {
-            doc: {
-              url: mediaArray[0],
-              name: mediaArray[0].split("/").pop() || "Document",
-            } as MediaDoc,
-          };
-        } else {
-          mType = mediaArray.length > 1 ? "gallery" : "image";
-          mObj = {
-            images: mediaArray.map((url) => ({ url }) as MediaImage),
-          };
-        }
-      }
-
-      if (item.is_poll) {
-        mType = "poll";
-        if (item.poll) {
-          mObj = {
-            poll: {
-              options:
-                item.poll.options?.map((o) => ({
-                  id: o.id,
-                  name: o.text || "",
-                  votes: o.votes || 0,
-                })) || [],
-              isVoted: item.is_voted,
-              votedOptionId: item.vote_option_id,
-            },
-          };
-        }
-      }
-
-      return {
-        id: item._id,
-        sourceType: "post",
-        authorId: item.author_id,
-        isLiked: false,
-        isBookmarked: item.is_bookmarked,
-        isPoll: item.is_poll,
-        isVoted: item.is_voted,
-        voteOptionId: item.vote_option_id,
-        mentions: item.mentions,
-        author: item.author_name || "Unknown User",
-        username: item.author_slug || "unknown",
-        avatar: item.author_pfp,
-        content: text,
-        time: item.created_at
-          ? new Date(item.created_at).toLocaleDateString()
-          : "",
-        likes: item.likes?.toString(),
-        replies: "0",
-        resharePid: item.reshare_pid,
-        retweets: item.shares?.toString(),
-        isRetweeted:
-          !item.reshare_pid || item.reshare_pid === "000000000000000000000000"
-            ? false
-            : true,
-        views: "0",
-        verified: true,
-        verifiedType: "blue",
-        mediaType: mType,
-        media: mObj,
-        pinned: false,
-        promoted: false,
-        sensitive: false,
-        labels: item.tags,
-        bookmarks: item.is_bookmarked ? "1" : "0",
-      };
+      return mapTPostToXPost(item);
     },
     enabled,
   });

@@ -25,7 +25,7 @@ export function ProfileIdentity() {
   return (
     <div className="mt-1 flex flex-col gap-1">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <h1 className="text-lg font-medium text-text-primary leading-6 ">
+        <h1 className="text-base font-medium text-text-primary leading-6 ">
           {user?.name}
         </h1>
         {isVerified && <VerifiedBadge />}
@@ -35,7 +35,7 @@ export function ProfileIdentity() {
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-[0.9375rem] text-text-secondary">
+        <span className="text-sm text-text-secondary">
           @{user?.slug}
         </span>
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useRef } from "react";
-import { localStorageService } from "@/lib/localStorage";
 import { CapconsPost } from "@/components/posts/CapconsPost";
 import {
   useGetPostsInfiniteForProfile,

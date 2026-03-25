@@ -11,6 +11,8 @@ import {
   ProfileStats,
   ProfileTabs,
 } from "@/features/profile";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { queryClient } from "@/hooks/reactQuery";
 
 export default async function CircleProfilePage({
   params,
@@ -20,29 +22,31 @@ export default async function CircleProfilePage({
   const { circleId } = await params;
   return (
     <>
-      <Profile id={circleId} type="circle">
-        <div className="flex-1 bg-card w-full pb-20 min-h-svh">
-          <CircleHeader />
-          <div className="flex flex-col">
-            <ProfileCover />
-            <div className="px-4">
-              <div className="flex items-end justify-between -mt-16 mb-3">
-                <ProfileAvatar size="xl" className="" />
-                {/* <ProfileActions /> */}
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <Profile id={circleId} type="circle">
+          <div className="flex-1 bg-card w-full pb-20 min-h-svh">
+            <CircleHeader />
+            <div className="flex flex-col">
+              <ProfileCover />
+              <div className="px-4">
+                <div className="flex items-end justify-between -mt-16 mb-3">
+                  <ProfileAvatar size="xl" className="" />
+                  {/* <ProfileActions /> */}
+                </div>
+                <ProfileIdentity />
+                <ProfileBio />
+                {/* <ProfileMeta /> */}
+                <ProfileStats />
+                {/* <ProfileHighlights /> */}
               </div>
-              <ProfileIdentity />
-              <ProfileBio />
-              {/* <ProfileMeta /> */}
-              <ProfileStats />
-              {/* <ProfileHighlights /> */}
-            </div>
-            <ProfileTabs/>
-            {/* {(posts ?? []).map((post) => (
+              <ProfileTabs />
+              {/* {(posts ?? []).map((post) => (
               <CapconsPost data={post} key={post.id} />
               ))} */}
+            </div>
           </div>
-        </div>
-      </Profile>
+        </Profile>
+      </HydrationBoundary>
     </>
   );
 }

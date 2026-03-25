@@ -24,7 +24,7 @@ export function ProfileBio() {
       {parsedTagLine && (
         <p
           className={cn(
-            "text-[0.9375rem] leading-5 text-text-primary",
+            "text-sm leading-5 text-text-primary",
           )}
         >
           {parsedTagLine}
@@ -32,7 +32,7 @@ export function ProfileBio() {
       )}
       <p
         className={cn(
-          "text-[0.9375rem] leading-5 text-text-primary",
+          "text-sm leading-5 text-text-primary",
           !isBioExpanded && needsTruncation && "line-clamp-3",
         )}
       >
@@ -41,7 +41,7 @@ export function ProfileBio() {
       {needsTruncation && (
         <button
           onClick={toggleBio}
-          className="text-brand text-[0.9375rem] hover:underline mt-1"
+          className="text-brand text-sm hover:underline mt-1"
         >
           {isBioExpanded ? "Show less" : "Show more"}
         </button>
