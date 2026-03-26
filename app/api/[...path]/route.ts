@@ -1,29 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { API_URL } from "@/config/constants";
-import {
-  formatUploadLimit,
-  getUploadLimitForFile,
-  resolveMimeType,
-} from "@/lib/upload/limits";
 
 const PROD_DOMAIN = ".capcons.com";
-const UPLOAD_PROXY_PATHS = new Set([
-  "utils/upload/awsMulti",
-  "utils/upload/awsMultiPath",
-]);
 
-type ProxyRequestBody =
-  | {
-      body: BodyInit | undefined;
-      headers: Headers;
-      response?: never;
-    }
-  | {
-      body?: never;
-      headers?: never;
-      response: NextResponse;
-    };
+export const runtime = "nodejs";
 
 export async function GET(
   req: NextRequest,
@@ -73,18 +54,19 @@ async function proxy(req: NextRequest, { path }: { path: string[] }) {
     headers.delete("host");
     headers.delete("connection");
 
-    const requestBody = await getProxyRequestBody(req, targetPath, headers);
-    if ("response" in requestBody) {
-      return requestBody.response;
-    }
-
-    const response = await fetch(url.toString(), {
+    const requestInit: RequestInit & { duplex?: "half" } = {
       method: req.method,
-      headers: requestBody.headers,
-      body: requestBody.body,
+      headers,
+      body: ["GET", "HEAD"].includes(req.method) ? undefined : req.body,
       signal: controller.signal,
       cache: "no-store",
-    });
+    };
+
+    if (!["GET", "HEAD"].includes(req.method)) {
+      requestInit.duplex = "half";
+    }
+
+    const response = await fetch(url.toString(), requestInit);
 
     clearTimeout(timeoutId);
 
@@ -132,69 +114,4 @@ async function proxy(req: NextRequest, { path }: { path: string[] }) {
       { status: 500 },
     );
   }
-}
-
-async function getProxyRequestBody(
-  req: NextRequest,
-  targetPath: string,
-  headers: Headers,
-): Promise<ProxyRequestBody> {
-  if (["GET", "HEAD"].includes(req.method)) {
-    return { body: undefined, headers };
-  }
-
-  const contentType = req.headers.get("content-type") || "";
-  const isMultipartRequest = contentType
-    .toLowerCase()
-    .startsWith("multipart/form-data");
-
-  if (!isMultipartRequest || !UPLOAD_PROXY_PATHS.has(targetPath)) {
-    return {
-      body: await req.arrayBuffer(),
-      headers,
-    };
-  }
-
-  const formData = await req.formData();
-  const forwardedFormData = new FormData();
-
-  for (const [key, value] of formData.entries()) {
-    if (value instanceof File) {
-      const resolvedMimeType = resolveMimeType({
-        mimeType: value.type,
-        fileName: value.name,
-      });
-      const maxSizeBytes = getUploadLimitForFile({
-        mimeType: value.type,
-        fileName: value.name,
-      });
-
-      if (value.size > maxSizeBytes) {
-        return {
-          response: NextResponse.json(
-            {
-              error: `File "${value.name}" exceeds the ${formatUploadLimit(maxSizeBytes)} limit for ${resolvedMimeType || "this file type"}.`,
-            },
-            { status: 413 },
-          ),
-        };
-      }
-    }
-
-    forwardedFormData.append(key, value);
-  }
-
-  headers.delete("content-type");
-  headers.delete("content-length");
-
-  return {
-    body: forwardedFormData,
-    headers,
-  };
-}
-
-export const config = {
-  api: {
-    responseLimit: false,
-  },
 }

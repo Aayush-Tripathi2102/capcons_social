@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  
   experimental: {
     proxyClientMaxBodySize: NEXT_UPLOAD_BODY_SIZE_LIMIT,
     serverActions: {

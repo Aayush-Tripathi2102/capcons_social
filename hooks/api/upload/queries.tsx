@@ -1,13 +1,10 @@
 // hooks/api/upload/queries.tsx
 import { isAxiosError } from "axios";
+import { lookup as lookupMimeType } from "mime-types";
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS, CAPCONS_CIRCLE_ID } from "@/config/constants";
-import {
-  formatUploadLimit,
-  getUploadLimitForFile,
-  resolveMimeType,
-} from "@/lib/upload/limits";
+import { formatUploadLimit, getUploadLimitForFile } from "@/lib/upload/limits";
 import type {
   TUploadResponse,
   TUploadError,
@@ -42,14 +39,44 @@ const UPLOAD_CONTENT_RULES: Record<
   },
 };
 
+const resolveUploadMimeType = (file: File) => {
+  const normalizedMimeType = file.type.toLowerCase().trim();
+
+  if (normalizedMimeType) {
+    return normalizedMimeType;
+  }
+
+  const inferredMimeType = lookupMimeType(file.name);
+
+  return typeof inferredMimeType === "string"
+    ? inferredMimeType.toLowerCase()
+    : "";
+};
+
+const inferMimeTypeFromFileName = (fileName: string) => {
+  const inferredMimeType = lookupMimeType(fileName);
+
+  return typeof inferredMimeType === "string"
+    ? inferredMimeType
+    : "application/octet-stream";
+};
+
+const getFileNameFromUrl = (fileUrl: string) => {
+  try {
+    const url = new URL(fileUrl);
+    const pathName = url.pathname.split("/").pop();
+
+    return pathName || "file";
+  } catch {
+    return fileUrl.split("/").pop() || "file";
+  }
+};
+
 const validateUploadFile = (contentType: ContentType, file: File) => {
   const rule = UPLOAD_CONTENT_RULES[contentType];
-  const resolvedMimeType = resolveMimeType({
-    mimeType: file.type,
-    fileName: file.name,
-  });
+  const resolvedMimeType = resolveUploadMimeType(file);
   const maxSizeBytes = getUploadLimitForFile({
-    mimeType: file.type,
+    mimeType: resolvedMimeType,
     fileName: file.name,
   });
 
@@ -86,9 +113,9 @@ export const uploadFile = async (
       const res = await fetch(fileOrUrl);
       if (!res.ok) throw new Error("Failed to fetch file from URL");
       const blob = await res.blob();
-      const fileName = fileOrUrl.split("/").pop() || "file";
+      const fileName = getFileNameFromUrl(fileOrUrl);
       file = new File([blob], fileName, {
-        type: blob.type || "application/octet-stream",
+        type: blob.type || inferMimeTypeFromFileName(fileName),
       });
     } else {
       file = fileOrUrl;
@@ -146,9 +173,9 @@ export const uploadFileMulti = async (
       const res = await fetch(fileOrUrl);
       if (!res.ok) throw new Error("Failed to fetch file from URL");
       const blob = await res.blob();
-      const fileName = fileOrUrl.split("/").pop() || "file";
+      const fileName = getFileNameFromUrl(fileOrUrl);
       file = new File([blob], fileName, {
-        type: blob.type || "application/octet-stream",
+        type: blob.type || inferMimeTypeFromFileName(fileName),
       });
     } else {
       file = fileOrUrl;
