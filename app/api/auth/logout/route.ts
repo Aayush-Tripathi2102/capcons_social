@@ -7,7 +7,7 @@ const PROD_DOMAIN = ".capcons.com";
 
 export async function POST(req: NextRequest) {
   try {
-    const isProd = process.env.NODE_ENV === "production";
+    // const isProd = process.env.NODE_ENV === "production";
     const cookieStore = await cookies();
 
     await fetch(`${API_URL}/auth/logout`, {
@@ -22,13 +22,13 @@ export async function POST(req: NextRequest) {
     const cookieOptions: any = {
       path: "/",
       maxAge: 0,
-      sameSite: isProd ? "none" : "lax",
-      secure: isProd,
+      sameSite: "lax",
+      secure: false,
     };
 
-    if (isProd) {
-      cookieOptions.domain = PROD_DOMAIN;
-    }
+    // if (isProd) {
+    //   cookieOptions.domain = PROD_DOMAIN;
+    // }
 
     [
       COOKIE_NAMES.ACCESS_TOKEN,

@@ -1,14 +1,68 @@
 // hooks/api/upload/queries.tsx
+import { isAxiosError } from "axios";
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS, CAPCONS_CIRCLE_ID } from "@/config/constants";
-import { localStorageService } from "@/lib/localStorage";
+import {
+  formatUploadLimit,
+  getUploadLimitForFile,
+  resolveMimeType,
+} from "@/lib/upload/limits";
 import type {
   TUploadResponse,
   TUploadError,
   ContentType,
   TFileItem,
 } from "./types";
+
+const UPLOAD_CONTENT_RULES: Record<
+  ContentType,
+  {
+    types: string[];
+  }
+> = {
+  image: {
+    types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+  },
+  video: {
+    types: ["video/mp4", "video/webm", "video/mov"],
+  },
+  audio: {
+    types: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg"],
+  },
+  docs: {
+    types: [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "text/plain",
+      "text/csv",
+      "application/zip",
+    ],
+  },
+};
+
+const validateUploadFile = (contentType: ContentType, file: File) => {
+  const rule = UPLOAD_CONTENT_RULES[contentType];
+  const resolvedMimeType = resolveMimeType({
+    mimeType: file.type,
+    fileName: file.name,
+  });
+  const maxSizeBytes = getUploadLimitForFile({
+    mimeType: file.type,
+    fileName: file.name,
+  });
+
+  if (file.size > maxSizeBytes) {
+    throw new Error(
+      `File too large. Max ${formatUploadLimit(maxSizeBytes)} for ${resolvedMimeType || "this file type"}`,
+    );
+  }
+
+  if (!resolvedMimeType || !rule.types.includes(resolvedMimeType)) {
+    throw new Error(`Invalid file type: ${resolvedMimeType || "unknown"}`);
+  }
+};
 
 /**
  * Unified upload function for file or remote URL.
@@ -19,8 +73,7 @@ export const uploadFile = async (
   fileOrUrl: File | string,
   circleId?: string,
 ): Promise<TFileItem[]> => {
-  const activeCircleId =
-    circleId || localStorageService.getActiveWorkspaceId() || "";
+  const effectiveCircleId = circleId ?? CAPCONS_CIRCLE_ID;
 
   try {
     if (!["audio", "video", "image", "docs"].includes(contentType)) {
@@ -42,47 +95,12 @@ export const uploadFile = async (
     }
 
     if (!file) throw new Error("No file found for upload");
-
-    const limits = {
-      image: {
-        size: 10 * 1024 * 1024,
-        types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
-      },
-      video: {
-        size: 100 * 1024 * 1024,
-        types: ["video/mp4", "video/webm", "video/mov"],
-      },
-      audio: {
-        size: 50 * 1024 * 1024,
-        types: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg"],
-      },
-      docs: {
-        size: 25 * 1024 * 1024,
-        types: [
-          "application/pdf",
-          "application/msword",
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "text/plain",
-          "text/csv",
-          "application/zip",
-        ],
-      },
-    };
-
-    const rule = limits[contentType];
-    if (file.size > rule.size) {
-      throw new Error(
-        `File too large. Max ${Math.round(rule.size / 1024 / 1024)}MB`,
-      );
-    }
-    if (!file.type || !rule.types.includes(file.type)) {
-      throw new Error(`Invalid file type: ${file.type || "unknown"}`);
-    }
+    validateUploadFile(contentType, file);
 
     const formData = new FormData();
     formData.append("files", file);
     formData.append("contentType", contentType);
-    formData.append("CIRCLE_ID", CAPCONS_CIRCLE_ID);
+    formData.append("CIRCLE_ID", effectiveCircleId);
     formData.append("bucket", "capconscom");
 
     const { data } = await apiRequest.post<TUploadResponse>(
@@ -95,15 +113,17 @@ export const uploadFile = async (
     );
 
     return data.files;
-  } catch (error: any) {
-    if (error.response) {
+  } catch (error: unknown) {
+    if (isAxiosError<TUploadError>(error) && error.response) {
       throw {
         message: error.response.data?.message || "Upload failed",
         field: error.response.data?.field,
         code: error.response.data?.code,
       } as TUploadError;
     }
-    throw new Error(error.message || "Unexpected upload error");
+    throw new Error(
+      error instanceof Error ? error.message : "Unexpected upload error",
+    );
   }
 };
 
@@ -113,8 +133,7 @@ export const uploadFileMulti = async (
   uploadPath: string,
   circleId?: string,
 ): Promise<TFileItem[]> => {
-  const activeCircleId =
-    circleId || localStorageService.getActiveWorkspaceId() || "";
+  const effectiveCircleId = circleId ?? CAPCONS_CIRCLE_ID;
 
   try {
     if (!["audio", "video", "image", "docs"].includes(contentType)) {
@@ -136,48 +155,13 @@ export const uploadFileMulti = async (
     }
 
     if (!file) throw new Error("No file found for upload");
-
-    const limits = {
-      image: {
-        size: 10 * 1024 * 1024,
-        types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
-      },
-      video: {
-        size: 100 * 1024 * 1024,
-        types: ["video/mp4", "video/webm", "video/mov"],
-      },
-      audio: {
-        size: 50 * 1024 * 1024,
-        types: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg"],
-      },
-      docs: {
-        size: 25 * 1024 * 1024,
-        types: [
-          "application/pdf",
-          "application/msword",
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "text/plain",
-          "text/csv",
-          "application/zip",
-        ],
-      },
-    };
-
-    const rule = limits[contentType];
-    if (file.size > rule.size) {
-      throw new Error(
-        `File too large. Max ${Math.round(rule.size / 1024 / 1024)}MB`,
-      );
-    }
-    if (!file.type || !rule.types.includes(file.type)) {
-      throw new Error(`Invalid file type: ${file.type || "unknown"}`);
-    }
+    validateUploadFile(contentType, file);
 
     const formData = new FormData();
     formData.append("files", file);
     formData.append("contentType", contentType);
     formData.append("uploadPath", uploadPath);
-    formData.append("CIRCLE_ID", CAPCONS_CIRCLE_ID);
+    formData.append("CIRCLE_ID", effectiveCircleId);
     formData.append("bucket", "capconscom");
 
     const { data } = await apiRequest.post<TUploadResponse>(
@@ -190,15 +174,17 @@ export const uploadFileMulti = async (
     );
 
     return data.files;
-  } catch (error: any) {
-    if (error.response) {
+  } catch (error: unknown) {
+    if (isAxiosError<TUploadError>(error) && error.response) {
       throw {
         message: error.response.data?.message || "Upload failed",
         field: error.response.data?.field,
         code: error.response.data?.code,
       } as TUploadError;
     }
-    throw new Error(error.message || "Unexpected upload error");
+    throw new Error(
+      error instanceof Error ? error.message : "Unexpected upload error",
+    );
   }
 };
 

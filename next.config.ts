@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { NEXT_UPLOAD_BODY_SIZE_LIMIT } from "./lib/upload/limits";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: [
@@ -49,6 +50,12 @@ const nextConfig: NextConfig = {
         hostname: "i.pinimg.com",
       },
     ],
+  },
+  experimental: {
+    proxyClientMaxBodySize: NEXT_UPLOAD_BODY_SIZE_LIMIT,
+    serverActions: {
+      bodySizeLimit: NEXT_UPLOAD_BODY_SIZE_LIMIT,
+    },
   },
 };
 
