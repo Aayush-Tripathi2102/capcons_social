@@ -192,3 +192,9 @@ async function getProxyRequestBody(
     headers,
   };
 }
+
+export const config = {
+  api: {
+    responseLimit: false,
+  },
+}
