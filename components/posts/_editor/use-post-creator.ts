@@ -90,7 +90,7 @@ function reducer(state: PostCreatorState, action: Action): PostCreatorState {
       return {
         ...state,
         media: state.media.map((m) =>
-          m.id === action.payload.id ? { ...m, url: action.payload.url } : m,
+          m.id === action.payload.id ? { ...m, url: action.payload.url, isUploading: false } : m,
         ),
       };
     case "RESET":
@@ -159,7 +159,8 @@ export function usePostCreator(): UsePostCreatorReturn {
   }, []);
 
   const isOverLimit = charCount > charLimit;
-  const canSubmit = charCount > 0 && !isOverLimit && state.media.length <= 4;
+  const isUploadingAny = state.media.some((m) => m.isUploading);
+  const canSubmit = charCount > 0 && !isOverLimit && state.media.length <= 4 && !isUploadingAny;
 
   const setAudience = useCallback((audience: PostAudience) => {
     dispatch({ type: "SET_AUDIENCE", payload: audience });
@@ -182,6 +183,7 @@ export function usePostCreator(): UsePostCreatorReturn {
         file,
         name: file.name,
         size: file.size,
+        isUploading: true,
       };
 
       dispatch({ type: "ADD_MEDIA", payload: attachment });
@@ -194,6 +196,7 @@ export function usePostCreator(): UsePostCreatorReturn {
         dispatch({ type: "UPDATE_MEDIA", payload: { id, url: remoteUrl } });
       } catch (error) {
         console.error("Upload failed:", error);
+        dispatch({ type: "REMOVE_MEDIA", payload: id });
       }
     },
     [handleUpload],

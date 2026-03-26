@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Play, FileVideo } from "lucide-react";
+import { X, Play, FileVideo, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MediaAttachment } from "./types";
 import Image from "next/image";
@@ -89,6 +89,13 @@ function MediaItem({ attachment, onRemove, className }: MediaItemProps) {
           <span className="text-[0.625rem] text-white font-bold tracking-wide">
             GIF
           </span>
+        </div>
+      )}
+
+      {attachment.isUploading && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px]">
+          <Loader2 className="size-6 text-white animate-spin mb-2" />
+          <span className="text-white text-xs font-medium">Uploading...</span>
         </div>
       )}
 

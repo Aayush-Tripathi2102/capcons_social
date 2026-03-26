@@ -10,6 +10,7 @@ export interface MediaAttachment {
   previewUrl: string;
   name: string;
   size?: number;
+  isUploading?: boolean;
 }
 
 export interface PollOption {

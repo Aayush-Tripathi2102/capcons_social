@@ -18,7 +18,7 @@ const DESKTOP_CENTER_TOLERANCE = 180;
 const MOBILE_HEIGHT_TOLERANCE_FACTOR = 0.6;
 const DESKTOP_HEIGHT_TOLERANCE_FACTOR = 0.35;
 
-function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
+function LightboxVideo({ src, isActive, timeMapRef }: { src: string; isActive: boolean; timeMapRef?: React.MutableRefObject<Record<string, number>> }) {
   const [loading, setLoading] = useState(true);
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -27,12 +27,14 @@ function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
     if (!vid) return;
 
     if (isActive) {
+      if (timeMapRef && timeMapRef.current[src] && vid.readyState >= 1) {
+        vid.currentTime = timeMapRef.current[src];
+      }
       vid.play().catch(() => {});
     } else {
       vid.pause();
-      vid.currentTime = 0;
     }
-  }, [isActive]);
+  }, [isActive, src, timeMapRef]);
 
   return (
     <div
@@ -56,6 +58,16 @@ function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
         onCanPlay={() => setLoading(false)}
         onWaiting={() => setLoading(true)}
         onPlaying={() => setLoading(false)}
+        onLoadedMetadata={(e) => {
+          if (timeMapRef && timeMapRef.current[src] && isActive) {
+            e.currentTarget.currentTime = timeMapRef.current[src];
+          }
+        }}
+        onTimeUpdate={(e) => {
+          if (timeMapRef && isActive) {
+            timeMapRef.current[src] = e.currentTarget.currentTime;
+          }
+        }}
         onClick={(e) => e.stopPropagation()} // Prevent closing lightbox when clicking video
       />
     </div>
@@ -72,6 +84,7 @@ function VideoCell({
   forcePause = false,
   respectVideoAspectRatio = false,
   autoPlayActive = false,
+  timeMapRef,
 }: {
   video: MediaVideo;
   overlay?: React.ReactNode;
@@ -82,6 +95,7 @@ function VideoCell({
   forcePause?: boolean;
   respectVideoAspectRatio?: boolean;
   autoPlayActive?: boolean;
+  timeMapRef?: React.MutableRefObject<Record<string, number>>;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
@@ -102,34 +116,55 @@ function VideoCell({
   }, [forcePause]);
 
   useEffect(() => {
-    const vid = ref.current;
-    if (!vid || isThumbnail) return;
+    manualPauseWhileActiveRef.current = false;
+  }, [video.url]);
 
-    if (forcePause || !autoPlayActive) {
-      if (!vid.paused) {
-        vid.pause();
-      }
+  useEffect(() => {
+    const vid = ref.current;
+    if (!vid) return;
+
+    let isEffectActive = true;
+
+    if (isThumbnail) {
+      vid.pause();
       vid.currentTime = 0.001;
-      manualPauseWhileActiveRef.current = false;
-      return;
+      return () => { isEffectActive = false; };
     }
 
-    if (manualPauseWhileActiveRef.current) return;
+    if (forcePause || !autoPlayActive) {
+      vid.pause();
+      return () => { isEffectActive = false; };
+    }
+
+    if (manualPauseWhileActiveRef.current) {
+      if (timeMapRef && timeMapRef.current[video.url] && vid.readyState >= 1) {
+        vid.currentTime = timeMapRef.current[video.url];
+      }
+      return () => { isEffectActive = false; };
+    }
 
     const tryAutoPlay = async () => {
+      if (timeMapRef && timeMapRef.current[video.url] && vid.readyState >= 1) {
+        vid.currentTime = timeMapRef.current[video.url];
+      }
       try {
         vid.muted = false;
         await vid.play();
-      } catch {
+      } catch (err: unknown) {
+        if (!isEffectActive || (err instanceof Error && err.name === 'AbortError')) return;
         vid.muted = true;
         try {
-          await vid.play();
+          if (isEffectActive) await vid.play();
         } catch {}
       }
     };
 
     void tryAutoPlay();
-  }, [autoPlayActive, forcePause, isThumbnail]);
+
+    return () => {
+      isEffectActive = false;
+    };
+  }, [autoPlayActive, forcePause, isThumbnail, video.url, timeMapRef]);
 
   const aspectRatio = videoDimensions
     ? `${videoDimensions.width} / ${videoDimensions.height}`
@@ -196,6 +231,9 @@ function VideoCell({
           onLoadedData={() => setStatus("loaded")}
           onError={() => setStatus("error")}
           onLoadedMetadata={(event) => {
+            if (timeMapRef && timeMapRef.current[video.url]) {
+              event.currentTarget.currentTime = timeMapRef.current[video.url];
+            }
             if (!respectVideoAspectRatio) return;
 
             const { videoWidth, videoHeight } = event.currentTarget;
@@ -206,8 +244,19 @@ function VideoCell({
               height: videoHeight,
             });
           }}
-          onPlay={() => !isThumbnail && setPlaying(true)}
+          onPlay={(e) => {
+            if (isThumbnail) {
+              e.currentTarget.pause();
+            } else {
+              setPlaying(true);
+            }
+          }}
           onPause={() => !isThumbnail && setPlaying(false)}
+          onTimeUpdate={(e) => {
+            if (timeMapRef && !isThumbnail && !forcePause) {
+              timeMapRef.current[video.url] = e.currentTarget.currentTime;
+            }
+          }}
           onVolumeChange={(event) => {
             if (!isThumbnail) {
               setMuted(event.currentTarget.muted);
@@ -342,6 +391,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const singleVideoRef = useRef<HTMLDivElement>(null);
   const [autoPlayActive, setAutoPlayActive] = useState(false);
+  const timeMapRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
     if (videos.length !== 1) return;
@@ -455,6 +505,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                 <LightboxVideo
                   src={videos[0].url}
                   isActive={visible && activeIndex === 0}
+                  timeMapRef={timeMapRef}
                 />
               </div>
             )}
@@ -465,6 +516,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
               forcePause={visible}
               respectVideoAspectRatio
               autoPlayActive={autoPlayActive && !visible}
+              timeMapRef={timeMapRef}
             />
           </PhotoView>
         </div>
@@ -499,6 +551,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                 <LightboxVideo
                   src={v.url}
                   isActive={visible && activeIndex === index}
+                  timeMapRef={timeMapRef}
                 />
               </div>
             )}
@@ -524,6 +577,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                 isThumbnail
                 className="w-full h-full"
                 autoPlayActive={autoPlayActive && !visible}
+                timeMapRef={timeMapRef}
                 overlay={
                   hasMore && index === 3 ? (
                     <div className="absolute inset-0 bg-black/55 flex items-center justify-center pointer-events-none">

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type DragEvent as ReactDragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { EditorContent } from "@tiptap/react";
@@ -253,8 +254,41 @@ export function PostCreator({
 
   const charCount = editor?.storage.characterCount.characters() ?? 0;
   const actualIsOverLimit = charCount > charLimit;
+  const isUploadingAny = state.media.some((m) => m.isUploading);
   const actualCanSubmit =
-    !disabled && !isSubmitting && charCount > 0 && !actualIsOverLimit;
+    !disabled && !isSubmitting && !isUploadingAny && charCount > 0 && !actualIsOverLimit;
+
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleDragOver = useCallback((e: ReactDragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (disabled || state.media.length >= 4) return;
+    setIsDragging(true);
+  }, [disabled, state.media.length]);
+
+  const handleDragLeave = useCallback((e: ReactDragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback((e: ReactDragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    if (disabled || state.media.length >= 4) return;
+
+    const files = Array.from(e.dataTransfer.files).filter(f => 
+      f.type.startsWith("image/") || f.type.startsWith("video/")
+    );
+    
+    const availableSlots = 4 - state.media.length;
+    const filesToAdd = files.slice(0, availableSlots);
+    
+    filesToAdd.forEach((f) => addMedia(f));
+  }, [addMedia, disabled, state.media.length]);
 
   const handleFileChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
@@ -370,10 +404,22 @@ export function PostCreator({
       className={cn(
         "relative border-t! border-border!",
         "transition-shadow duration-200 focus-within:border-zinc-300 dark:focus-within:border-zinc-700",
+        isDragging && "ring-2 ring-primary bg-primary/5",
         className,
       )}
       onKeyDown={handleKeyDown}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
     >
+      {isDragging && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm border-2 border-dashed border-primary rounded-xl m-2 pointer-events-none">
+          <div className="flex flex-col items-center text-primary">
+            <ImageIcon className="size-8 mb-2" />
+            <span className="font-medium text-sm">Drop images or videos here</span>
+          </div>
+        </div>
+      )}
       <div className="flex items-center justify-between px-4 pt-3.5 pb-2 border-b border-zinc-100 dark:border-zinc-800/80">
         <CreatorAvatar
           src={avatarUrl}

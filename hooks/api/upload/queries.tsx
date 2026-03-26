@@ -1,6 +1,7 @@
 // hooks/api/upload/queries.tsx
 import { isAxiosError } from "axios";
 import { lookup as lookupMimeType } from "mime-types";
+import { toast } from "sonner";
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS, CAPCONS_CIRCLE_ID } from "@/config/constants";
@@ -309,5 +310,11 @@ export const useUploadFileMulti = (
     mutationFn: ({ contentType, fileOrUrl, circleId }) =>
       uploadFileMulti(contentType, fileOrUrl, uploadPath, circleId),
     ...options,
+    onSuccess: () => {
+      toast.success("File uploaded successfully");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to upload file");
+    },
   });
 };
