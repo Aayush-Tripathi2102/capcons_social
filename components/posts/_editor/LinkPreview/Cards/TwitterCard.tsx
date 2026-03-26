@@ -18,21 +18,21 @@ export function TwitterCard({ data }: { data: LinkPreviewData }) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="#1DA1F2">
           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.743l7.732-8.835L1.254 2.25H8.08l4.259 5.63L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
         </svg>
-        <span className="text-[0.6875rem] font-bold text-[#1DA1F2] uppercase tracking-wider">
+        <span className="text-xs sm:text-sm font-semibold text-[#1DA1F2] uppercase tracking-wider">
           X / Twitter
         </span>
       </div>
 
       {/* Author */}
       {data.authorName && (
-        <p className="text-[0.8125rem] font-semibold text-foreground mb-1">
+        <p className="text-xs sm:text-sm font-semibold text-foreground mb-1">
           {data.authorName}
         </p>
       )}
 
       {/* Tweet text */}
       {data.description && (
-        <p className="text-sm text-foreground leading-relaxed line-clamp-4 mb-2">
+        <p className="text-xs sm:text-sm text-foreground leading-relaxed line-clamp-4 mb-2">
           {data.description}
         </p>
       )}
