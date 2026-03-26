@@ -39,6 +39,56 @@ const UPLOAD_CONTENT_RULES: Record<
   },
 };
 
+const FILE_NAME_EMOJI_PATTERN =
+  /[\p{Extended_Pictographic}\p{Regional_Indicator}\u200D\uFE0F]/gu;
+const FILE_NAME_INVALID_CHAR_PATTERN = /[<>:"/\\|?*\u0000-\u001F]/g;
+const FILE_NAME_TRAILING_DOTS_PATTERN = /\.+$/g;
+const FILE_NAME_WHITESPACE_PATTERN = /\s+/g;
+
+const decodeFileName = (fileName: string) => {
+  try {
+    return decodeURIComponent(fileName);
+  } catch {
+    return fileName;
+  }
+};
+
+const splitFileName = (fileName: string) => {
+  const lastDotIndex = fileName.lastIndexOf(".");
+
+  if (lastDotIndex <= 0) {
+    return {
+      baseName: fileName,
+      extension: "",
+    };
+  }
+
+  return {
+    baseName: fileName.slice(0, lastDotIndex),
+    extension: fileName.slice(lastDotIndex),
+  };
+};
+
+const normalizeUploadFileName = (fileName: string) => {
+  const decodedFileName = decodeFileName(fileName).normalize("NFKC").trim();
+  const { baseName, extension } = splitFileName(decodedFileName);
+
+  const normalizedBaseName = baseName
+    .replace(FILE_NAME_EMOJI_PATTERN, "")
+    .replace(FILE_NAME_INVALID_CHAR_PATTERN, " ")
+    .replace(FILE_NAME_TRAILING_DOTS_PATTERN, "")
+    .replace(FILE_NAME_WHITESPACE_PATTERN, " ")
+    .trim();
+
+  const normalizedExtension = extension
+    .replace(FILE_NAME_EMOJI_PATTERN, "")
+    .replace(FILE_NAME_INVALID_CHAR_PATTERN, "")
+    .replace(FILE_NAME_WHITESPACE_PATTERN, "")
+    .toLowerCase();
+
+  return `${normalizedBaseName || "file"}${normalizedExtension}`;
+};
+
 const resolveUploadMimeType = (file: File) => {
   const normalizedMimeType = file.type.toLowerCase().trim();
 
@@ -66,10 +116,23 @@ const getFileNameFromUrl = (fileUrl: string) => {
     const url = new URL(fileUrl);
     const pathName = url.pathname.split("/").pop();
 
-    return pathName || "file";
+    return normalizeUploadFileName(pathName || "file");
   } catch {
-    return fileUrl.split("/").pop() || "file";
+    return normalizeUploadFileName(fileUrl.split("/").pop() || "file");
   }
+};
+
+const normalizeUploadFile = (file: File) => {
+  const normalizedFileName = normalizeUploadFileName(file.name);
+
+  if (normalizedFileName === file.name) {
+    return file;
+  }
+
+  return new File([file], normalizedFileName, {
+    type: file.type || inferMimeTypeFromFileName(normalizedFileName),
+    lastModified: file.lastModified,
+  });
 };
 
 const validateUploadFile = (contentType: ContentType, file: File) => {
@@ -118,7 +181,7 @@ export const uploadFile = async (
         type: blob.type || inferMimeTypeFromFileName(fileName),
       });
     } else {
-      file = fileOrUrl;
+      file = normalizeUploadFile(fileOrUrl);
     }
 
     if (!file) throw new Error("No file found for upload");
@@ -178,7 +241,7 @@ export const uploadFileMulti = async (
         type: blob.type || inferMimeTypeFromFileName(fileName),
       });
     } else {
-      file = fileOrUrl;
+      file = normalizeUploadFile(fileOrUrl);
     }
 
     if (!file) throw new Error("No file found for upload");
