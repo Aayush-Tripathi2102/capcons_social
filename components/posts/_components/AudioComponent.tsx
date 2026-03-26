@@ -196,7 +196,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
   );
 
   const waveform = useMemo(() => {
-    const footprint = 7;
+    const footprint = 4;
     const padding = 16;
     const activeWidth = containerWidth > padding ? containerWidth - padding : 300;
     const targetCount = Math.max(25, Math.floor(activeWidth / footprint));
