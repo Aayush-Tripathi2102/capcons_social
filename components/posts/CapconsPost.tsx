@@ -367,7 +367,7 @@ export function CapconsPost({
           {showContent && content && !isRetweeted && (
             <p
               className={cn(
-                "mt-1 text-sm break-words",
+                "mt-1 text-xs sm:text-sm wrap-break-word",
                 contentClassName,
               )}
             >

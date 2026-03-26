@@ -9,7 +9,7 @@ import { localStorageService } from "@/lib/localStorage";
 import { VerifiedBadge } from "@/components/posts/CapconsPost";
 
 export function ProfileIdentity() {
-  const { data: userData, isLoading } = useProfileContext();
+  const { data: userData, isLoading, type } = useProfileContext();
   const user = userData;
   const isVerified = Boolean(localStorageService.getActiveUserIsVerified());
 
@@ -23,19 +23,19 @@ export function ProfileIdentity() {
   }
 
   return (
-    <div className="mt-1 flex flex-col gap-1">
+    <div className="mt-1">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <h1 className="text-base font-medium text-text-primary leading-6 ">
+        <h1 className="text-sm sm:text-base font-semibold leading-6">
           {user?.name}
         </h1>
         {isVerified && <VerifiedBadge />}
-        {user?.genre && <Badge variant={"secondary"} className="bg-primary/20 rounded-full p-2! ml-2 text-primary">
+        {user?.genre && type==="circle" && <Badge variant={"secondary"} className="bg-primary/20 rounded-full p-2! ml-2 text-primary">
           {user?.genre}
         </Badge>}
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-sm text-text-secondary">
+        <span className="text-xs sm:text-sm text-text-secondary">
           @{user?.slug}
         </span>
       </div>

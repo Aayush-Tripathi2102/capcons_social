@@ -5,7 +5,7 @@ import React from "react";
 export default function SuggestedCard({ type }: { type: "user" | "circle" }) {
   return (
     <div className="py-6 space-y-4">
-      <p className="text-base px-6 font-semibold">
+      <p className="text-sm sm:text-base px-6 font-semibold">
         Suggested {type === "user" ? "Individuals" : "Circles"}
       </p>
       <div className="flex gap-0 w-full! flex-nowrap overflow-x-auto scrollbar-hidden">
@@ -25,11 +25,11 @@ export default function SuggestedCard({ type }: { type: "user" | "circle" }) {
               />
             </div>
             <div className="flex items-center flex-col gap-2">
-              <p className="text-sm font-medium select-none">sTupid Fellow</p>
+              <p className="text-xs sm:text-sm font-medium select-none">sTupid Fellow</p>
               <Button
                 variant={"outline"}
                 size={"xs"}
-                className="border-primary! rounded-full hover:bg-primary! active:bg-primary/80! px-4 hover:text-white! transition-all duration-200 active:text-white! select-none"
+                className="border-primary! rounded-full hover:bg-primary! active:bg-primary/80! px-2 sm:px-4 hover:text-white! transition-all duration-200 active:text-white! select-none text-xs! sm:text-sm!"
               >
                 {type === "user" ? "Follow" : "Join"}
               </Button>

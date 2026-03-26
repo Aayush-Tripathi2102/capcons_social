@@ -35,15 +35,15 @@ export function ProfileStats() {
             render={<Link href={href} />}
             className="flex gap-1 hover:underline decoration-text-primary group h-auto p-0"
           >
-            <span className="text-sm font-bold text-text-primary">
+            <span className="text-xs sm:text-sm font-medium! text-text-primary">
               {formatNumber(count)}
             </span>
-            <span className="text-sm text-text-secondary">
+            <span className="text-xs sm:text-sm text-text-secondary">
               {label}
             </span>
           </PreviewCardTrigger>
-          <PreviewCardPopup className="w-75 p-4">
-            <div className="text-sm">
+          <PreviewCardPopup className="px-4 py-2 w-full!">
+            <div className="text-xs">
               Preview of {label.toLowerCase()} for @{user?.slug}
             </div>
           </PreviewCardPopup>

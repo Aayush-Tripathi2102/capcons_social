@@ -22,30 +22,26 @@ export function ProfileBio() {
   return (
     <div className="mt-3 space-y-2">
       {parsedTagLine && (
-        <p
-          className={cn(
-            "text-sm leading-5 text-text-primary",
-          )}
-        >
+        <p className={cn("text-xs sm:text-sm leading-5 text-text-primary")}>
           {parsedTagLine}
         </p>
       )}
       <p
         className={cn(
-          "text-sm leading-5 text-text-primary",
+          "text-xs sm:text-sm leading-5 text-text-primary",
           !isBioExpanded && needsTruncation && "line-clamp-3",
         )}
       >
-        {parsedBio}
+        {parsedBio}{" "}
+        {needsTruncation && (
+          <button
+            onClick={toggleBio}
+            className="text-primary text-xs sm:text-sm hover:underline"
+          >
+            {isBioExpanded ? "Show less" : "Show more"}
+          </button>
+        )}
       </p>
-      {needsTruncation && (
-        <button
-          onClick={toggleBio}
-          className="text-brand text-sm hover:underline mt-1"
-        >
-          {isBioExpanded ? "Show less" : "Show more"}
-        </button>
-      )}
     </div>
   );
 }
