@@ -8,6 +8,7 @@ import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 import { useCreatePost, useGetFeedsInfinite } from "@/hooks/api";
 import { InfiniteScroll } from "@/components/InfiniteScroll";
 import { localStorageService } from "@/lib/localStorage";
+import Loading from "./loading";
 
 const Socail = () => {
   const {
@@ -20,9 +21,11 @@ const Socail = () => {
 
   const posts = feedsData?.pages.flatMap((page) => page.items) ?? [];
 
+  // return <Loading/>
+
   return (
     <>
-      <div className="flex-1 bg-card w-150! pb-20 min-h-svh">
+      <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">
           <FeedsHeader />
           <MinimalExample
             className="border-t-0!"

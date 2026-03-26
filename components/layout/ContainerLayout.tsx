@@ -13,14 +13,19 @@ export default function ContainerLayout({
   className?: string;
 }) {
   return (
-    <>
-      <div className={cn("flex-1 bg-card w-150 pb-20 min-h-svh", className)}>
+    <div className="w-full flex-1 flex flex-row">
+      <div
+        className={cn(
+          "bg-card max-w-150! w-full min-w-0  pb-20 min-h-svh",
+          className,
+        )}
+      >
         {header}
         <div className="flex flex-col">{leftChildren}</div>
       </div>
       <div className="w-100 hidden md:block shrink-0  float-right  h-screen">
         {rightChildren}
       </div>
-    </>
+    </div>
   );
 }

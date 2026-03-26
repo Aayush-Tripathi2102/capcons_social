@@ -15,7 +15,7 @@ export function Profile({ id, children, className, type = "user" }: ProfileProps
     <ProfileProvider id={id} type={type}>
       <article
         className={cn(
-          "mx-auto min-h-svh w-full min-w-0 max-w-150 border-x border-border",
+          "min-h-svh border-x border-border w-full",
           className,
         )}
       >

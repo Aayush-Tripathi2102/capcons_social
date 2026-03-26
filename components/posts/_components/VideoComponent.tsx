@@ -49,7 +49,9 @@ function LightboxVideo({ src, isActive }: { src: string; isActive: boolean }) {
         ref={ref}
         src={src}
         controls
+        autoPlay={false}
         playsInline
+        preload="metadata"
         className="max-w-[100vw] max-h-[100vh] object-contain"
         onCanPlay={() => setLoading(false)}
         onWaiting={() => setLoading(true)}
@@ -82,7 +84,9 @@ function VideoCell({
   autoPlayActive?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">(
+    "loading",
+  );
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const manualPauseWhileActiveRef = useRef(false);
@@ -105,6 +109,7 @@ function VideoCell({
       if (!vid.paused) {
         vid.pause();
       }
+      vid.currentTime = 0.001;
       manualPauseWhileActiveRef.current = false;
       return;
     }
@@ -132,7 +137,8 @@ function VideoCell({
   const singleVideoMaxWidth = videoDimensions
     ? `${Math.min(
         SINGLE_VIDEO_MAX_WIDTH,
-        (videoDimensions.width / videoDimensions.height) * SINGLE_VIDEO_MAX_HEIGHT,
+        (videoDimensions.width / videoDimensions.height) *
+          SINGLE_VIDEO_MAX_HEIGHT,
       )}px`
     : `${SINGLE_VIDEO_MAX_WIDTH}px`;
   const frameStyle = respectVideoAspectRatio
@@ -172,16 +178,20 @@ function VideoCell({
       style={style}
     >
       <div
-        className={respectVideoAspectRatio ? "w-full max-w-full" : "aspect-square"}
+        className={
+          respectVideoAspectRatio ? "w-full max-w-full" : "aspect-square"
+        }
         style={frameStyle}
       >
         <video
           ref={ref}
-          src={video.url}
+          src={video.url.includes("#t=") ? video.url : `${video.url}#t=0.001`}
           poster={video.thumbnail ?? undefined}
           muted={muted}
           loop
+          autoPlay={false}
           playsInline
+          preload="metadata"
           className="w-full h-full object-cover transition-all duration-300"
           onLoadedData={() => setStatus("loaded")}
           onError={() => setStatus("error")}
@@ -204,7 +214,9 @@ function VideoCell({
             }
           }}
         />
-        {status === "loading" && <Skeleton className="absolute inset-0 w-full h-full pointer-events-none" />}
+        {status === "loading" && (
+          <Skeleton className="absolute inset-0 w-full h-full pointer-events-none" />
+        )}
       </div>
 
       {overlay}
@@ -214,8 +226,15 @@ function VideoCell({
           role={isThumbnail ? undefined : "button"}
           tabIndex={isThumbnail ? undefined : 0}
           onClick={toggle}
-          onKeyDown={isThumbnail ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") toggle(e as unknown as React.MouseEvent); }}
-          aria-label={isThumbnail ? undefined : (playing ? "Pause" : "Play")}
+          onKeyDown={
+            isThumbnail
+              ? undefined
+              : (e) => {
+                  if (e.key === "Enter" || e.key === " ")
+                    toggle(e as unknown as React.MouseEvent);
+                }
+          }
+          aria-label={isThumbnail ? undefined : playing ? "Pause" : "Play"}
           className={`absolute inset-0 flex items-center justify-center focus:outline-none ${isThumbnail ? "pointer-events-none" : "cursor-pointer"}`}
         >
           {!playing && (
@@ -265,7 +284,7 @@ function VideoCell({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              
+
               if (onClick) {
                 onClick(e);
                 return;
@@ -278,21 +297,38 @@ function VideoCell({
                 if (vid.requestFullscreen) {
                   vid.requestFullscreen().catch(() => {});
                 } else if ("webkitRequestFullscreen" in vid) {
-                  (vid as HTMLVideoElement & { webkitRequestFullscreen: () => void }).webkitRequestFullscreen();
+                  (
+                    vid as HTMLVideoElement & {
+                      webkitRequestFullscreen: () => void;
+                    }
+                  ).webkitRequestFullscreen();
                 }
               } else {
                 if (document.exitFullscreen) {
                   document.exitFullscreen().catch(() => {});
                 } else if ("webkitExitFullscreen" in document) {
-                  (document as Document & { webkitExitFullscreen: () => void }).webkitExitFullscreen();
+                  (
+                    document as Document & { webkitExitFullscreen: () => void }
+                  ).webkitExitFullscreen();
                 }
               }
             }}
             aria-label="Toggle Fullscreen"
             className="bg-black/60 rounded-full p-1.5 backdrop-blur-sm focus:outline-none"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="white" className="w-4 h-4">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2.5}
+              stroke="white"
+              className="w-4 h-4"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"
+              />
             </svg>
           </button>
         </div>
@@ -329,10 +365,18 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       const viewportCenter = viewportHeight / 2;
       const elementCenter = rect.top + rect.height / 2;
       const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
-      const baseTolerance = isMobile ? MOBILE_CENTER_TOLERANCE : DESKTOP_CENTER_TOLERANCE;
-      const heightFactor = isMobile ? MOBILE_HEIGHT_TOLERANCE_FACTOR : DESKTOP_HEIGHT_TOLERANCE_FACTOR;
-      const centerTolerance = Math.min(baseTolerance, rect.height * heightFactor);
-      const isCentered = Math.abs(elementCenter - viewportCenter) <= centerTolerance;
+      const baseTolerance = isMobile
+        ? MOBILE_CENTER_TOLERANCE
+        : DESKTOP_CENTER_TOLERANCE;
+      const heightFactor = isMobile
+        ? MOBILE_HEIGHT_TOLERANCE_FACTOR
+        : DESKTOP_HEIGHT_TOLERANCE_FACTOR;
+      const centerTolerance = Math.min(
+        baseTolerance,
+        rect.height * heightFactor,
+      );
+      const isCentered =
+        Math.abs(elementCenter - viewportCenter) <= centerTolerance;
       const nearPageBottom =
         window.scrollY + viewportHeight >=
         document.documentElement.scrollHeight - 96;
@@ -385,8 +429,10 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
 
   if (!videos?.length) return null;
 
-  const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1920;
-  const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 1080;
+  const viewportWidth =
+    typeof window !== "undefined" ? window.innerWidth : 1920;
+  const viewportHeight =
+    typeof window !== "undefined" ? window.innerHeight : 1080;
 
   if (videos.length === 1) {
     return (
@@ -437,7 +483,9 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       onVisibleChange={(vis) => setVisible(vis)}
       onIndexChange={(index) => setActiveIndex(index)}
     >
-      <div className={`mt-3 grid ${gridClass} gap-[2px] rounded-2xl overflow-hidden border border-[#2f3336]`}>
+      <div
+        className={`mt-3 grid ${gridClass} gap-[2px] rounded-2xl overflow-hidden border border-[#2f3336]`}
+      >
         {videos.map((v, index) => (
           <PhotoView
             key={index}
@@ -470,11 +518,12 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                       : "1/1",
                 minHeight: count === 3 && index === 0 ? "240px" : undefined,
               }}
-              >
-                <VideoCell
-                  video={v}
-                  isThumbnail
-                  className="w-full h-full"
+            >
+              <VideoCell
+                video={v}
+                isThumbnail
+                className="w-full h-full"
+                autoPlayActive={autoPlayActive && !visible}
                 overlay={
                   hasMore && index === 3 ? (
                     <div className="absolute inset-0 bg-black/55 flex items-center justify-center pointer-events-none">

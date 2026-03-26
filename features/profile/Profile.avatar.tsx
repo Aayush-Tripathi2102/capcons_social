@@ -14,10 +14,10 @@ const avatarSizeVariants = cva(
   {
     variants: {
       size: {
-        xl: "w-[8rem]   h-[8rem]", // 128px
-        lg: "w-[3rem]   h-[3rem]", // 48px
-        md: "w-[2.5rem] h-[2.5rem]", // 40px
-        sm: "w-[2rem]   h-[2rem]", // 32px
+        xl: "w-[5rem] h-[5rem] sm:w-[6rem] sm:h-[6rem] md:w-[8rem] md:h-[8rem]",
+        lg: "w-[2.5rem] h-[2.5rem] sm:w-[2.75rem] sm:h-[2.75rem] md:w-[3rem] md:h-[3rem]",
+        md: "w-[2rem] h-[2rem] sm:w-[2.25rem] sm:h-[2.25rem] md:w-[2.5rem] md:h-[2.5rem]",
+        sm: "w-[1.5rem] h-[1.5rem] sm:w-[1.75rem] sm:h-[1.75rem] md:w-[2rem] md:h-[2rem]",
       },
     },
     defaultVariants: { size: "md" },
@@ -29,7 +29,7 @@ interface ProfileAvatarProps {
   className?: string;
 }
 
-export function ProfileAvatar({ size = "md", className }: ProfileAvatarProps) {
+export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
   const { data: userData, isLoading } = useProfileContext();
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
     "loading",

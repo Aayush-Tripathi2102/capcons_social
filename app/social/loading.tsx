@@ -6,7 +6,7 @@ export default function Loading() {
       <div className="flex-1 bg-card w-150! pb-20 min-h-svh">
         <div className="h-15.5 border-b border-border w-full justify-between flex items-center px-4 md:px-6">
           <Skeleton className="h-6 w-15" />
-          <div className="flex gap-2 items-center">
+          <div className="gap-2 hidden md:flex items-center">
             <Skeleton className="h-6 w-20" />
             <Skeleton className="h-6 w-20" />
           </div>

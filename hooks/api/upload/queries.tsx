@@ -1,7 +1,7 @@
 // hooks/api/upload/queries.tsx
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import { apiRequest } from "@/config/clientConfig";
-import { API_ENDPOINTS } from "@/config/constants";
+import { API_ENDPOINTS, CAPCONS_CIRCLE_ID } from "@/config/constants";
 import { localStorageService } from "@/lib/localStorage";
 import type {
   TUploadResponse,
@@ -82,7 +82,7 @@ export const uploadFile = async (
     const formData = new FormData();
     formData.append("files", file);
     formData.append("contentType", contentType);
-    formData.append("CIRCLE_ID", activeCircleId);
+    formData.append("CIRCLE_ID", CAPCONS_CIRCLE_ID);
     formData.append("bucket", "capconscom");
 
     const { data } = await apiRequest.post<TUploadResponse>(
@@ -177,7 +177,7 @@ export const uploadFileMulti = async (
     formData.append("files", file);
     formData.append("contentType", contentType);
     formData.append("uploadPath", uploadPath);
-    formData.append("CIRCLE_ID", activeCircleId);
+    formData.append("CIRCLE_ID", CAPCONS_CIRCLE_ID);
     formData.append("bucket", "capconscom");
 
     const { data } = await apiRequest.post<TUploadResponse>(

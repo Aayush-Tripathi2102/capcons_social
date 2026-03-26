@@ -66,7 +66,7 @@ export function HomeSidebar() {
 
         {/* <WorkspaceSwitcher /> */}
       </div>
-      <div className="p-4 space-y-6 overflow-y-auto h-[calc(100vh-3rem)] pb-10 scrollbar-hidden">
+      <div className="p-4 space-y-6 overflow-y-auto h-[calc(100vh-3rem)] pb-25 lg:pb-10 scrollbar-hidden">
         <OnboardingChecklist
           steps={STEPS}
           defaultCompletedIds={completedStepIds}

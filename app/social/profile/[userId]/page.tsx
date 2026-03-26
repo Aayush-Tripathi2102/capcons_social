@@ -30,8 +30,8 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       <Suspense fallback={<ProfileHeaderSkeleton />}>
         <ProfileCover />
         <div className="px-4">
-          <div className="flex items-end justify-between -mt-16 mb-3">
-            <ProfileAvatar size="xl" />
+          <div className="flex items-end relative justify-end">
+            <ProfileAvatar className="absolute! bottom-5 left-0" />
             <ProfileActions />
           </div>
           <ProfileIdentity />
