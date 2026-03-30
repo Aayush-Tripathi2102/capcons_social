@@ -5,10 +5,10 @@ import { HomeSidebar } from "./_components/HomeSidebar";
 import { MinimalExample } from "@/components/posts/_editor/example";
 import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 import { useCreatePost, useGetFeedsInfinite } from "@/hooks/api";
-import { InfiniteScroll } from "@/components/InfiniteScroll";
 import { localStorageService } from "@/lib/localStorage";
 import Loading from "./loading";
 import CapconsPost from "@/components/feed/CapconsPost";
+import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 
 const Socail = () => {
   const {
@@ -70,12 +70,23 @@ const Socail = () => {
         />
         <InfiniteScroll
           items={posts}
-          // estimateSize={160}
-          hasMore={!!hasNextPage}
+          hasNextPage={hasNextPage}
           isLoading={isFetchingNextPage}
-          onLoadMore={fetchNextPage}
-          // className="flex-1"
+          onLoadMore={async () => {
+            await fetchNextPage();
+          }}
           renderItem={(post) => <CapconsPost data={post} />}
+          className="space-y-3 p-4"
+          threshold={100}
+          loader={() => (
+            <div className="flex justify-center py-4">
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                <span>Loading more items...</span>
+              </div>
+            </div>
+          )}
+          endMessage={null}
         />
       </div>
       <div className="w-100 hidden md:block shrink-0  float-right  h-screen">
