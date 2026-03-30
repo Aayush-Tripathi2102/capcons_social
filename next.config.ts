@@ -50,8 +50,9 @@ const nextConfig: NextConfig = {
         hostname: "i.pinimg.com",
       },
     ],
+    unoptimized: true,
   },
-  
+
   experimental: {
     proxyClientMaxBodySize: NEXT_UPLOAD_BODY_SIZE_LIMIT,
     serverActions: {

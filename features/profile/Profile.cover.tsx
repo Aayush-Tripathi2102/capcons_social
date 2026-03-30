@@ -53,7 +53,6 @@ export function ProfileCover() {
           alt=""
           fill
           className="object-cover"
-          priority
           sizes="37.5rem"
         />
         {user?.cover_url && (

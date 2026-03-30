@@ -6,22 +6,18 @@ import { MinimalExample } from "@/components/posts/_editor/example";
 import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 import { useCreatePost, useGetFeedsInfinite } from "@/hooks/api";
 import { localStorageService } from "@/lib/localStorage";
-import Loading from "./loading";
 import CapconsPost from "@/components/feed/CapconsPost";
 import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 
 const Socail = () => {
   const {
-    data: feedsData,
+    data: posts,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useGetFeedsInfinite({});
+  } = useGetFeedsInfinite();
   const { mutateAsync: createPost } = useCreatePost();
 
-  const posts = feedsData?.pages.flatMap((page) => page.items) ?? [];
-
-  // return <Loading/>
 
   return (
     <>

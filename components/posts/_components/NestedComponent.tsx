@@ -3,12 +3,13 @@ import { AudioComponent } from "./AudioComponent";
 import { BlogComponent } from "./BlogComponent";
 import { DocComponent } from "./DocumentComponent";
 import { EventComponent } from "./EventComponent";
-import { ImageComponent } from "./ImageComponent";
 import { LinkComponent } from "./LinkComponent";
 import { LocationComponent } from "./LocationComponent";
 import { PollComponent } from "./PollComponent";
 import { ThreadComponent } from "./ThreadComponent";
-import { VideoComponent } from "./VideoComponent";
+// import { VideoComponent } from "./VideoComponent";
+import { ImageComponent } from "@/components/common/Images/ImageComponent";
+import { VideoComponent } from "@/components/common/Videso/VideoComponent";
 
 export function NestedMedia({
   media,
