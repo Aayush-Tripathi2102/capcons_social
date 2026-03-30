@@ -30,6 +30,7 @@ export default function CapconsPost({
   onLike,
   onBookmark,
   onShare,
+  isRepostContent = false,
 }: CapconsPostProps) {
   const resolvedData = data;
 
@@ -109,7 +110,9 @@ export default function CapconsPost({
     ].some(Boolean);
 
   return (
-    <div className={cn("border-t! border-border! bg-card p-4", className)}>
+    <div
+      className={cn("border-t! border-border! bg-card w-full! p-4", className)}
+    >
       {/* Post Meta */}
       {pinned && <PostMeta pinned={pinned} author={author || ""} />}
       {promoted && <PostMeta promoted={promoted} author={author || ""} />}
@@ -119,6 +122,7 @@ export default function CapconsPost({
 
       {/* Post Body */}
       <PostBody
+        isRepostContent={isRepostContent}
         showReplyContext={showReplyContext}
         showLabels={showLabels}
         showContent={showContent}

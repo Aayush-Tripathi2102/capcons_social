@@ -72,7 +72,6 @@ const Socail = () => {
             await fetchNextPage();
           }}
           renderItem={(post) => <CapconsPost data={post} />}
-          className="space-y-3 p-4"
           threshold={100}
           loader={() => (
             <div className="flex justify-center py-4">

@@ -18,7 +18,7 @@ export default function PostBodyHeader({
   headerClassName?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-1", headerClassName)}>
+    <div className={cn("flex items-center gap-1", headerClassName)}>
       {author && <span className="text-sm font-bold truncate">{author}</span>}
       {verified && <VerificationBadge type={verifiedType} />}
       {username && (

@@ -188,7 +188,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
           >
             <button
               type="button"
-              onClick={() => setActiveIndex(index)} // Trigger setting correct index before opening
+              onClick={() => setActiveIndex(index)} 
               className={`relative bg-black ${
                 count === 3 && index === 0 ? "row-span-2" : ""
               } ${index > 3 ? "hidden" : ""} block w-full cursor-zoom-in border-0 p-0 text-left`}

@@ -8,8 +8,9 @@ import { LocationComponent } from "./LocationComponent";
 import { PollComponent } from "./PollComponent";
 import { ThreadComponent } from "./ThreadComponent";
 // import { VideoComponent } from "./VideoComponent";
-import { ImageComponent } from "@/components/common/Images/ImageComponent";
+// import { ImageComponent } from "@/components/common/Images/ImageComponent";
 import { VideoComponent } from "@/components/common/Videso/VideoComponent";
+import { ImageComponent } from "./ImageComponent";
 
 export function NestedMedia({
   media,

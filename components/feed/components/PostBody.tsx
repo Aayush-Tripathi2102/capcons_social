@@ -11,6 +11,7 @@ import PostReplyContext from "./PostReplyContext";
 import { RepostComponent } from "@/components/posts/_components/RepostComponent";
 import PostBodyMedia from "./PostBodyMedia";
 import PostEngagement from "./PostEngagement";
+import PostComment from "./PostComment";
 
 export default function PostBody({
   showHeader,
@@ -24,6 +25,7 @@ export default function PostBody({
   data,
   disableInteractions = false,
   shouldRenderEngagement = true,
+  isRepostContent = false,
 }: {
   showHeader: boolean;
   showReplyContext: boolean;
@@ -36,6 +38,7 @@ export default function PostBody({
   bodyClassName?: string;
   disableInteractions?: boolean;
   shouldRenderEngagement?: boolean;
+  isRepostContent?: boolean;
 }) {
   const {
     author,
@@ -64,13 +67,14 @@ export default function PostBody({
     object_links: objectLinks,
   } = data ?? {};
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
+  const [commentBox, setCommentBox] = useState(false);
 
   return (
     <div className="flex gap-3">
-      <PostAuthorAvtar avatar={avatar || ""} />
+      {!isRepostContent && <PostAuthorAvtar avatar={avatar || ""} />}
 
-      <div className={cn("min-w-0 flex-1 space-y-2", bodyClassName)}>
-        {showHeader && (author || username || time) && (
+      <div className={cn("min-w-0 flex-1", bodyClassName)}>
+        {showHeader && !isRepostContent && (author || username || time) && (
           <PostBodyHeader
             author={author || ""}
             username={username || ""}
@@ -78,6 +82,18 @@ export default function PostBody({
             verified={verified || false}
             verifiedType={verifiedType || "blue"}
           />
+        )}
+        {showHeader && isRepostContent && (
+          <div className="flex items-center gap-2 mb-2">
+            <PostAuthorAvtar avatar={avatar || ""} />
+            <PostBodyHeader
+              author={author || ""}
+              username={username || ""}
+              time={time || ""}
+              verified={verified || false}
+              verifiedType={verifiedType || "blue"}
+            />
+          </div>
         )}
 
         {showReplyContext && replyTo && (
@@ -106,7 +122,10 @@ export default function PostBody({
         )}
 
         {showRepost && isRetweeted && (
-          <RepostComponent resharePid={data?.resharePid ?? ""} />
+          <RepostComponent
+            isRepostContent={true}
+            resharePid={data?.resharePid ?? ""}
+          />
         )}
 
         {shouldRenderEngagement && (
@@ -122,10 +141,18 @@ export default function PostBody({
             showViewsButton={true}
             showBookmarkButton={true}
             showShareButton={true}
+            onReply={() => setCommentBox(!commentBox)}
             shouldRenderEngagement={true}
+            baseActionClassName="flex gap-2 items-center cursor-pointer"
           />
         )}
+      {commentBox && (
+        <div className="mt-4">
+          <PostComment />
+        </div>
+      )}
       </div>
+
     </div>
   );
 }

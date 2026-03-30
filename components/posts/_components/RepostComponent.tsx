@@ -3,7 +3,13 @@ import { useMemo } from "react";
 import { useGetPostById } from "@/hooks/api/feed/queries";
 import CapconsPost from "@/components/feed/CapconsPost";
 
-export function RepostComponent({ resharePid }: { resharePid: string }) {
+export function RepostComponent({
+  resharePid,
+  isRepostContent,
+}: {
+  resharePid: string;
+  isRepostContent?: boolean;
+}) {
   const { data: original } = useGetPostById({
     id: resharePid,
     enabled: !!resharePid,
@@ -22,6 +28,7 @@ export function RepostComponent({ resharePid }: { resharePid: string }) {
   if (!original) return null;
   return (
     <CapconsPost
+      isRepostContent={isRepostContent}
       data={flattenedOriginal ?? original}
       className="border! m-1 mt-2 rounded-xl"
       showRetweetCount={false}

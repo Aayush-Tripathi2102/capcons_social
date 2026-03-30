@@ -42,4 +42,5 @@ export interface CapconsPostProps {
   onLike?: (post: PostData) => MaybePromise;
   onBookmark?: (post: PostData) => MaybePromise;
   onShare?: (post: PostData) => MaybePromise;
+  isRepostContent?: boolean;
 }
