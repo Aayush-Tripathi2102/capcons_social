@@ -28,7 +28,7 @@ interface InfiniteVirtualListProps<T> {
 export function InfiniteScroll<T>({
   items,
   estimateSize = 120,
-  overscan = 5,
+  overscan = 1,
   hasMore,
   isLoading,
   onLoadMore,
@@ -71,6 +71,9 @@ export function InfiniteScroll<T>({
     estimateSize: () => estimateSize,
     overscan,
     scrollToFn,
+    // debug: true,
+    enabled: true,
+    // observeElementRect:()=>{},
     measureElement: (el) => el?.getBoundingClientRect().height ?? estimateSize,
   });
 

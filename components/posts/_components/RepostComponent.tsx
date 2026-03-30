@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useGetPostById } from "@/hooks/api/feed/queries";
-import { CapconsPost } from "../CapconsPost";
+import CapconsPost from "@/components/feed/CapconsPost";
 
 export function RepostComponent({ resharePid }: { resharePid: string }) {
   const { data: original } = useGetPostById({
