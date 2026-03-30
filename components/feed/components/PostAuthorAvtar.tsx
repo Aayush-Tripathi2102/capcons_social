@@ -1,8 +1,8 @@
 import { EnhancedImage } from "@/components/ehnanceImage";
 import { cn } from "@/lib/utils";
-import React from "react";
+import { memo } from "react";
 
-export default function PostAuthorAvtar({
+function PostAuthorAvtar({
   avatar,
   className,
 }: {
@@ -25,3 +25,5 @@ export default function PostAuthorAvtar({
     </div>
   );
 }
+
+export default memo(PostAuthorAvtar);

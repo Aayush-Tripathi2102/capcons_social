@@ -1,12 +1,21 @@
-import React from "react";
+import { cn } from "@/lib/utils";
+import { memo } from "react";
 
-export default function PostBodyTags({labels}: {labels: string[]}) {
+function PostBodyTags({
+  labels,
+  className,
+  labelClassName,
+}: {
+  labels: string[];
+  className?: string;
+  labelClassName?: string;
+}) {
   return (
-    <div className="mt-1 flex flex-wrap gap-2">
-      {labels.map((label, idx) => (
+    <div className={cn("mt-1 flex flex-wrap gap-2", className)}>
+      {labels.map((label) => (
         <span
-          key={`${label}-${idx}`}
-          className=" text-xs text-primary cursor-pointer"
+          key={label}
+          className={cn(" text-xs text-primary cursor-pointer", labelClassName)}
         >
           {label}
         </span>
@@ -14,3 +23,5 @@ export default function PostBodyTags({labels}: {labels: string[]}) {
     </div>
   );
 }
+
+export default memo(PostBodyTags);

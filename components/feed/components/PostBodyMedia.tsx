@@ -1,20 +1,22 @@
-import React from "react";
-import { PostData } from "../type";
 import { cn } from "@/lib/utils";
+import { memo } from "react";
+import { PostData } from "../type";
 import { AlertCircle } from "lucide-react";
 import { QuoteComponent } from "@/components/posts/_components/QuoteComponent";
 import { NestedMedia } from "@/components/posts/_components/NestedComponent";
 
-export default function PostBodyMedia({
+function PostBodyMedia({
   sensitiveRevealed,
   disableInteractions,
   setSensitiveRevealed,
   data,
+  sensitiveClassName,
 }: {
   sensitiveRevealed: boolean;
   disableInteractions: boolean;
   setSensitiveRevealed: (value: boolean) => void;
   data: PostData;
+  sensitiveClassName?: string;
 }) {
   const {
     mediaType,
@@ -32,12 +34,25 @@ export default function PostBodyMedia({
     <>
       {sensitive && !sensitiveRevealed ? (
         <div
+          role="button"
+          aria-disabled={disableInteractions}
+          tabIndex={disableInteractions ? -1 : 0}
           className={cn(
             "mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-muted/40 py-10",
             disableInteractions && "cursor-default",
+            sensitiveClassName,
           )}
           onClick={
             disableInteractions ? undefined : () => setSensitiveRevealed(true)
+          }
+          onKeyDown={
+            disableInteractions
+              ? undefined
+              : (event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  setSensitiveRevealed(true);
+                }
           }
         >
           <AlertCircle className="h-6 w-6 text-muted-foreground" />
@@ -67,3 +82,5 @@ export default function PostBodyMedia({
     </>
   );
 }
+
+export default memo(PostBodyMedia);

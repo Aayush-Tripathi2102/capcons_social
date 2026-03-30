@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import React from "react";
+import { memo } from "react";
 
-export default function PostBodyContent({
+function PostBodyContent({
   content,
   contentClassName,
 }: {
@@ -19,3 +19,5 @@ export default function PostBodyContent({
     </p>
   );
 }
+
+export default memo(PostBodyContent);

@@ -1,9 +1,18 @@
-import React from 'react'
+import { cn } from "@/lib/utils";
+import { memo } from "react";
 
-export default function PostReplyContext({replyTo}: {replyTo: string}) {
+function PostReplyContext({
+  replyTo,
+  className,
+}: {
+  replyTo: string;
+  className?: string;
+}) {
   return (
-    <p className="mt-0.5 text-xs text-muted-foreground">
+    <p className={cn("mt-0.5 text-xs text-muted-foreground", className)}>
       Replying to <span className="hover:text-primary/50">{replyTo}</span>
     </p>
   );
 }
+
+export default memo(PostReplyContext);

@@ -1,8 +1,11 @@
 import { cn } from "@/lib/utils";
 import { Bookmark, Heart, MessageCircle, Repeat2, Share } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { MetricValue } from "./MetricValue";
-import { PostData } from "../type";
+import {
+  CapconsPostInteractionCallbacks,
+  PostData,
+} from "../type";
 import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
 
 export default function PostEngagement({
@@ -14,14 +17,17 @@ export default function PostEngagement({
   showShareButton,
   shouldRenderEngagement,
   engagementClassName,
-  baseActionClassName,
+  actionClassName,
   disableInteractions,
   showCounts,
   showRetweetCount,
   data,
   showBookmarkCount,
-  showCommentsDialog=true,
   onReply,
+  onRepost,
+  onLike,
+  onBookmark,
+  onShare,
 }: {
   showReplyButton: boolean;
   showRepostButton: boolean;
@@ -31,59 +37,43 @@ export default function PostEngagement({
   showShareButton: boolean;
   shouldRenderEngagement: boolean;
   engagementClassName?: string;
-  baseActionClassName?: string;
+  actionClassName?: string;
   disableInteractions?: boolean;
   showCounts?: boolean;
   showRetweetCount?: boolean;
   data: PostData;
   showBookmarkCount?: boolean;
-  showCommentsDialog?: boolean;
-  onReply?: () => void;
-}) {
+} & CapconsPostInteractionCallbacks) {
   const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
   const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
     useToggleBookmark();
   const { mutateAsync: createRepost, isPending: isRepostPending } =
     useCreatePost();
   const [isLiked, setIsLiked] = useState(data?.isLiked ?? false);
-  const [commentDialogOpen, setCommentDialogOpen] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(data?.isBookmarked ?? false);
-  const {
-    author,
-    username,
-    avatar,
-    content,
-    time,
-    likes,
-    retweets,
-    replies,
-    views,
-    verified,
-    verifiedType = "blue",
-    mediaType,
-    media,
-    pinned,
-    promoted,
-    sensitive,
-    labels,
-    replyTo,
-    isPoll,
-    isVoted,
-    bookmarks,
-    isRetweeted,
-    voteOptionId,
-    object_links: objectLinks,
-  } = data ?? {};
+
+  const replies = data?.replies;
+  const retweets = data?.retweets;
+  const likes = data?.likes;
+  const views = data?.views;
+  const bookmarks = data?.bookmarks;
+  const content = data?.content;
+  const objectLinks = data?.object_links;
+  const labels = data?.labels;
+
+  if (!shouldRenderEngagement) return null;
 
   const handleReply = async () => {
-    if (!data) return;
-    if (showCommentsDialog) {
-      onReply?.();
-    }
+    if (!data || !onReply) return;
+    await onReply(data);
   };
 
   const handleLike = async () => {
     if (!data) return;
+    if (onLike) {
+      await onLike(data);
+      return;
+    }
     if (!data.id || !data.sourceType) return;
 
     await likeFeed({
@@ -96,6 +86,10 @@ export default function PostEngagement({
 
   const handleBookmark = async () => {
     if (!data) return;
+    if (onBookmark) {
+      await onBookmark(data);
+      return;
+    }
     if (!data.id || !data.sourceType) return;
 
     await toggleBookmark({
@@ -107,6 +101,10 @@ export default function PostEngagement({
 
   const handleRepost = async () => {
     if (!data) return;
+    if (onRepost) {
+      await onRepost(data);
+      return;
+    }
 
     await createRepost({
       author_id: data.authorId || "",
@@ -119,8 +117,99 @@ export default function PostEngagement({
   };
 
   const handleShare = async () => {
-    if (!data) return;
+    if (!data || !onShare) return;
+    await onShare(data);
   };
+
+  const actions = [
+    {
+      key: "reply",
+      visible: showReplyButton,
+      label: "Reply",
+      onClick: handleReply,
+      disabled: disableInteractions,
+      className: "hover:text-primary/50",
+      icon: <MessageCircle className="h-4 w-4" />,
+      count: showCounts ? replies : undefined,
+    },
+    {
+      key: "repost",
+      visible: showRepostButton,
+      label: "Repost",
+      onClick: handleRepost,
+      disabled: disableInteractions || isRepostPending,
+      className: isRepostPending
+        ? "cursor-not-allowed opacity-50"
+        : "hover:text-primary/50",
+      icon: <Repeat2 className="h-4 w-4" />,
+      count: showCounts && showRetweetCount ? retweets : undefined,
+    },
+    {
+      key: "like",
+      visible: showLikeButton,
+      label: "Like",
+      onClick: handleLike,
+      disabled: disableInteractions || isLikePending,
+      className: cn(
+        isLikePending ? "cursor-not-allowed opacity-50" : "hover:text-red-500",
+        isLiked && "text-red-500",
+      ),
+      icon: <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />,
+      count: showCounts ? likes : undefined,
+    },
+    {
+      key: "views",
+      visible: showViewsButton,
+      label: "Views",
+      onClick: undefined,
+      disabled: false,
+      className: "hover:text-primary/50",
+      icon: (
+        <svg
+          className="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M3 12h4l3 8 4-16 3 8h4" />
+        </svg>
+      ),
+      count: showCounts ? views : undefined,
+    },
+    {
+      key: "bookmark",
+      visible: showBookmarkButton,
+      label: "Bookmark",
+      onClick: handleBookmark,
+      disabled: disableInteractions || isBookmarkPending,
+      className: cn(
+        isBookmarkPending
+          ? "cursor-not-allowed opacity-50"
+          : "hover:text-primary/50",
+      ),
+      icon: (
+        <Bookmark
+          className={cn(
+            "h-4 w-4",
+            isBookmarked &&
+              "fill-primary/80! stroke-primary/80! dark:fill-primary! dark:stroke-primary!",
+          )}
+        />
+      ),
+      count: showCounts && showBookmarkCount ? bookmarks : undefined,
+    },
+    {
+      key: "share",
+      visible: showShareButton,
+      label: "Share",
+      onClick: handleShare,
+      disabled: disableInteractions,
+      className: "hover:text-primary/50",
+      icon: <Share className="h-4 w-4" />,
+      count: undefined,
+    },
+  ];
 
   return (
     <div
@@ -130,105 +219,27 @@ export default function PostEngagement({
         engagementClassName,
       )}
     >
-      {showReplyButton && (
-        <button
-          aria-label="Reply"
-          type="button"
-          className={cn(baseActionClassName, "hover:text-primary/50")}
-          onClick={disableInteractions ? undefined : handleReply}
-          disabled={disableInteractions}
-        >
-          <MessageCircle className="h-4 w-4" />
-          {showCounts && <MetricValue value={replies} />}
-        </button>
-      )}
+      {actions.map((action) => {
+        if (!action.visible) return null;
 
-      {showRepostButton && (
-        <button
-          aria-label="Repost"
-          type="button"
-          className={cn(
-            baseActionClassName,
-            isRepostPending
-              ? "cursor-not-allowed opacity-50"
-              : "hover:text-primary/50",
-          )}
-          onClick={disableInteractions ? undefined : handleRepost}
-          disabled={disableInteractions || isRepostPending}
-        >
-          <Repeat2 className="h-4 w-4" />
-          {showCounts && showRetweetCount && <MetricValue value={retweets} />}
-        </button>
-      )}
-
-      {showLikeButton && (
-        <button
-          aria-label="Like"
-          type="button"
-          disabled={disableInteractions || isLikePending}
-          className={cn(
-            baseActionClassName,
-            isLikePending
-              ? "cursor-not-allowed opacity-50"
-              : "hover:text-red-500",
-            isLiked && "text-red-500",
-          )}
-          onClick={disableInteractions ? undefined : handleLike}
-        >
-          <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
-          {showCounts && <MetricValue value={likes} />}
-        </button>
-      )}
-
-      {showViewsButton && (
-        <button
-          aria-label="Views"
-          type="button"
-          className={cn(baseActionClassName, "hover:text-primary/50")}
-        >
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M3 12h4l3 8 4-16 3 8h4" />
-          </svg>
-          {showCounts && <MetricValue value={views} />}
-        </button>
-      )}
-
-      {showBookmarkButton && (
-        <button
-          aria-label="Bookmark"
-          type="button"
-          className={cn(baseActionClassName, "hover:text-primary/50")}
-          onClick={disableInteractions ? undefined : handleBookmark}
-          disabled={disableInteractions || isBookmarkPending}
-        >
-          <Bookmark
+        return (
+          <button
+            key={action.key}
+            aria-label={action.label}
+            type="button"
             className={cn(
-              "h-4 w-4",
-              isBookmarked &&
-                "fill-primary/80! stroke-primary/80! dark:fill-primary! dark:stroke-primary!",
+              "flex gap-2 items-center cursor-pointer",
+              actionClassName,
+              action.className,
             )}
-          />
-          {showCounts && showBookmarkCount && <MetricValue value={bookmarks} />}
-        </button>
-      )}
-
-      {showShareButton && (
-        <button
-          aria-label="Share"
-          type="button"
-          className={cn(baseActionClassName, "hover:text-primary/50")}
-          onClick={disableInteractions ? undefined : handleShare}
-          disabled={disableInteractions}
-        >
-          <Share className="h-4 w-4" />
-        </button>
-      )}
+            onClick={action.onClick}
+            disabled={action.disabled}
+          >
+            {action.icon}
+            <MetricValue value={action.count} />
+          </button>
+        );
+      })}
     </div>
   );
 }

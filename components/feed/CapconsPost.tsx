@@ -1,14 +1,13 @@
-import React, { useState } from "react";
+import { cn } from "@/lib/utils";
 import {
   CapconsPostEngagementAction,
   CapconsPostProps,
+  CapconsPostResolvedEngagementActions,
+  CapconsPostResolvedSections,
   CapconsPostSection,
 } from "./type";
-import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
-import { cn } from "@/lib/utils";
 import PostMeta from "./components/PostMeta";
 import PostBody from "./components/PostBody";
-import PostEngagement from "./components/PostEngagement";
 
 export default function CapconsPost({
   data,
@@ -17,6 +16,7 @@ export default function CapconsPost({
   headerClassName,
   contentClassName,
   engagementClassName,
+  slotClassNames,
   showEngagementBar = true,
   showCounts = true,
   showRetweetCount = true,
@@ -32,44 +32,24 @@ export default function CapconsPost({
   onShare,
   isRepostContent = false,
 }: CapconsPostProps) {
-  const resolvedData = data;
-
-  const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
-  const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
-    useToggleBookmark();
-  const { mutateAsync: createRepost, isPending: isRepostPending } =
-    useCreatePost();
+  const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
 
   const {
     author,
-    username,
-    avatar,
-    content,
-    time,
     likes,
     retweets,
     replies,
     views,
-    verified,
-    verifiedType = "blue",
-    mediaType,
-    media,
     pinned,
     promoted,
-    sensitive,
-    labels,
-    replyTo,
-    isPoll,
-    isVoted,
     bookmarks,
     isRetweeted,
-    voteOptionId,
-    object_links: objectLinks,
-  } = resolvedData ?? {};
-  const options = media?.poll?.options;
+  } = resolvedData;
+
   const hasEngagementData = [replies, retweets, likes, views, bookmarks].some(
     (value) => value !== undefined,
   );
+
   const isSectionVisible = (section: CapconsPostSection, fallback = true) =>
     sections?.[section] ?? fallback;
 
@@ -78,60 +58,73 @@ export default function CapconsPost({
     fallback: boolean,
   ) => engagementButtons?.[action] ?? fallback;
 
-  const showMeta = isSectionVisible("meta", true);
-  const showAvatar = isSectionVisible("avatar", true);
-  const showHeader = isSectionVisible("header", true);
-  const showReplyContext = isSectionVisible("replyContext", true);
-  const showLabels = isSectionVisible("labels", true);
-  const showContent = isSectionVisible("content", true);
-  const showLinkPreview = isSectionVisible("linkPreview", true);
-  const showMedia = isSectionVisible("media", true);
-  const showRepost = isSectionVisible("repost", true);
+  const resolvedSections: CapconsPostResolvedSections = {
+    meta: isSectionVisible("meta", true),
+    avatar: isSectionVisible("avatar", true),
+    header: isSectionVisible("header", true),
+    replyContext: isSectionVisible("replyContext", true),
+    labels: isSectionVisible("labels", true),
+    content: isSectionVisible("content", true),
+    linkPreview: isSectionVisible("linkPreview", true),
+    media: isSectionVisible("media", true),
+    repost: isSectionVisible("repost", true),
+  };
 
-  const showReplyButton = isActionVisible("reply", replies !== undefined);
-  const showRepostButton = isActionVisible("repost", retweets !== undefined);
-  const showLikeButton = isActionVisible("like", likes !== undefined);
-  const showViewsButton = isActionVisible("views", views !== undefined);
-  const showBookmarkButton = isActionVisible(
-    "bookmark",
-    hasEngagementData || bookmarks !== undefined,
-  );
-  const showShareButton = isActionVisible("share", hasEngagementData);
+  const resolvedActions: CapconsPostResolvedEngagementActions = {
+    reply: isActionVisible("reply", replies !== undefined),
+    repost: isActionVisible("repost", retweets !== undefined),
+    like: isActionVisible("like", likes !== undefined),
+    views: isActionVisible("views", views !== undefined),
+    bookmark: isActionVisible(
+      "bookmark",
+      hasEngagementData || bookmarks !== undefined,
+    ),
+    share: isActionVisible("share", hasEngagementData),
+  };
 
   const shouldRenderEngagement =
-    showEngagementBar &&
-    [
-      showReplyButton,
-      showRepostButton,
-      showLikeButton,
-      showViewsButton,
-      showBookmarkButton,
-      showShareButton,
-    ].some(Boolean);
+    showEngagementBar && Object.values(resolvedActions).some(Boolean);
+
+  const resolvedSlotClassNames = {
+    ...slotClassNames,
+    body: cn(slotClassNames?.body, bodyClassName),
+    header: cn(slotClassNames?.header, headerClassName),
+    content: cn(slotClassNames?.content, contentClassName),
+    engagement: cn(slotClassNames?.engagement, engagementClassName),
+  };
 
   return (
     <div
       className={cn("border-t! border-border! bg-card w-full! p-4", className)}
     >
-      {/* Post Meta */}
-      {pinned && <PostMeta pinned={pinned} author={author || ""} />}
-      {promoted && <PostMeta promoted={promoted} author={author || ""} />}
-      {isRetweeted && (
-        <PostMeta isRetweeted={isRetweeted} author={author || ""} />
-      )}
+      <PostMeta
+        pinned={pinned}
+        promoted={promoted}
+        isRetweeted={isRetweeted}
+        author={author || ""}
+        showMeta={resolvedSections.meta}
+        className={resolvedSlotClassNames.meta}
+      />
 
-      {/* Post Body */}
       <PostBody
         isRepostContent={isRepostContent}
-        showReplyContext={showReplyContext}
-        showLabels={showLabels}
-        showContent={showContent}
-        showLinkPreview={showLinkPreview}
-        showMedia={showMedia}
-        showRepost={showRepost}
-        data={resolvedData || {}}
-        showHeader={showHeader}
-        shouldRenderEngagement={shouldRenderEngagement}
+        sections={resolvedSections}
+        engagement={{
+          shouldRender: shouldRenderEngagement,
+          showCounts,
+          showRetweetCount,
+          showBookmarkCount,
+          showCommentsDialog,
+          actions: resolvedActions,
+        }}
+        slotClassNames={resolvedSlotClassNames}
+        data={resolvedData}
+        disableInteractions={disableInteractions}
+        onReply={onReply}
+        onRepost={onRepost}
+        onLike={onLike}
+        onBookmark={onBookmark}
+        onShare={onShare}
       />
     </div>
   );
