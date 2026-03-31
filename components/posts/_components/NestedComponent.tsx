@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // import { VideoComponent } from "@/components/common/Videso/VideoComponent";
 // import { ImageComponent } from "./ImageComponent";
 
-const ImageComponent = dynamic(() => import("@/components/common/Images/ImageComponent").then((mod) => mod.ImageComponent), {ssr: false, loading: () => <Skeleton className="w-full h-64 rounded-2xl my-2" />})
+const ImageComponent = dynamic(() => import("./ImageComponent").then((mod) => mod.ImageComponent), {ssr: false, loading: () => <Skeleton className="w-full h-64 rounded-2xl my-2" />})
 const VideoComponent = dynamic(() => import("@/components/common/Videso/VideoComponent").then((mod) => mod.VideoComponent), {ssr: false, loading: () => <Skeleton className="w-full h-64 rounded-2xl my-2" />})
 
 export function NestedMedia({

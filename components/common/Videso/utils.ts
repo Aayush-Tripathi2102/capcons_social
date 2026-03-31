@@ -1,6 +1,6 @@
 
-export const SINGLE_VIDEO_MAX_WIDTH = 720;
-export const SINGLE_VIDEO_MAX_HEIGHT = 512;
+export const SINGLE_VIDEO_MAX_WIDTH = 45;
+export const SINGLE_VIDEO_MAX_HEIGHT = 32;
 export const EMPTY_STYLE: React.CSSProperties = {};
 
 export const MOBILE_BREAKPOINT = 768;

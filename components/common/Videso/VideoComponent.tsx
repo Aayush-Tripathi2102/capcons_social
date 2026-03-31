@@ -8,16 +8,17 @@ import {
   DESKTOP_CENTER_TOLERANCE,
   MOBILE_HEIGHT_TOLERANCE_FACTOR,
   DESKTOP_HEIGHT_TOLERANCE_FACTOR,
+  VideoPostVisibilityState,
 } from "./utils";
 import VideoCell from "./components/VideoCell";
 import LightboxVideo from "./components/LightBoxVideo";
+import { PlayIcon } from "lucide-react";
 
 export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
   const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const singleVideoRef = useRef<HTMLDivElement>(null);
   const [autoPlayActive, setAutoPlayActive] = useState(false);
-  const [videoDims, setVideoDims] = useState<{ w: number; h: number } | null>(null);
   const timeMapRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
@@ -33,40 +34,39 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
 
       const rect = element.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
+      let nextAutoPlayActive = false;
 
-      if (rect.bottom <= 0 || rect.top >= viewportHeight) {
-        setAutoPlayActive(false);
-        return;
+      if (rect.bottom > 0 && rect.top < viewportHeight) {
+        const viewportCenter = viewportHeight / 2;
+        const elementCenter = rect.top + rect.height / 2;
+        const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+        const baseTolerance = isMobile
+          ? MOBILE_CENTER_TOLERANCE
+          : DESKTOP_CENTER_TOLERANCE;
+        const heightFactor = isMobile
+          ? MOBILE_HEIGHT_TOLERANCE_FACTOR
+          : DESKTOP_HEIGHT_TOLERANCE_FACTOR;
+        const centerTolerance = Math.min(
+          baseTolerance,
+          rect.height * heightFactor,
+        );
+        const isCentered =
+          Math.abs(elementCenter - viewportCenter) <= centerTolerance;
+        const nearPageBottom =
+          window.scrollY + viewportHeight >=
+          document.documentElement.scrollHeight - 96;
+        const isTopAnchoredFirstCard =
+          rect.top <= 96 && rect.bottom >= Math.min(viewportCenter, 320);
+        const isBottomAnchoredLastCard =
+          nearPageBottom &&
+          rect.bottom >= viewportHeight - 96 &&
+          rect.top <= Math.max(viewportCenter, viewportHeight - 320);
+
+        nextAutoPlayActive =
+          isCentered || isTopAnchoredFirstCard || isBottomAnchoredLastCard;
       }
 
-      const viewportCenter = viewportHeight / 2;
-      const elementCenter = rect.top + rect.height / 2;
-      const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
-      const baseTolerance = isMobile
-        ? MOBILE_CENTER_TOLERANCE
-        : DESKTOP_CENTER_TOLERANCE;
-      const heightFactor = isMobile
-        ? MOBILE_HEIGHT_TOLERANCE_FACTOR
-        : DESKTOP_HEIGHT_TOLERANCE_FACTOR;
-      const centerTolerance = Math.min(
-        baseTolerance,
-        rect.height * heightFactor,
-      );
-      const isCentered =
-        Math.abs(elementCenter - viewportCenter) <= centerTolerance;
-      const nearPageBottom =
-        window.scrollY + viewportHeight >=
-        document.documentElement.scrollHeight - 96;
-      const isTopAnchoredFirstCard =
-        rect.top <= 96 && rect.bottom >= Math.min(viewportCenter, 320);
-      const isBottomAnchoredLastCard =
-        nearPageBottom &&
-        rect.bottom >= viewportHeight - 96 &&
-        rect.top <= Math.max(viewportCenter, viewportHeight - 320);
-
-      setAutoPlayActive(
-        isCentered || isTopAnchoredFirstCard || isBottomAnchoredLastCard,
-      );
+      setAutoPlayActive(nextAutoPlayActive);
     };
 
     const requestMeasure = () => {
@@ -76,12 +76,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
     };
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) {
-          setAutoPlayActive(false);
-          return;
-        }
-
+      () => {
         requestMeasure();
       },
       {
@@ -112,6 +107,12 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
     typeof window !== "undefined" ? window.innerHeight : 1080;
 
   if (videos.length === 1) {
+    const visibilityState = visible
+      ? VideoPostVisibilityState.INACTIVE
+      : autoPlayActive
+        ? VideoPostVisibilityState.ACTIVE
+        : VideoPostVisibilityState.ADJACENT;
+
     return (
       <PhotoProvider
         onVisibleChange={(vis) => setVisible(vis)}
@@ -119,8 +120,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       >
         <div
           ref={singleVideoRef}
-          className="mt-3 w-full overflow-hidden rounded-2xl border border-[#2f3336]/10 bg-black"
-          style={videoDims ? { maxWidth: `${videoDims.w}px` } : undefined}
+          className="mt-3 flex w-full justify-center overflow-hidden rounded-2xl border border-[#2f3336]/10 bg-black"
         >
           <PhotoView
             width={viewportWidth}
@@ -139,13 +139,13 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
             )}
           >
             <VideoCell
+              key={videos[0].url}
               video={videos[0]}
-              className="w-full"
+              className="mx-auto w-fit max-w-full"
               forcePause={visible}
               respectVideoAspectRatio
-              autoPlayActive={autoPlayActive && !visible}
+              visibilityState={visibilityState}
               timeMapRef={timeMapRef}
-              onMetadataLoaded={(w, h) => setVideoDims({ w, h })}
             />
           </PhotoView>
         </div>
@@ -169,7 +169,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       >
         {videos.map((v, index) => (
           <PhotoView
-            key={index}
+            key={v.url}
             width={viewportWidth}
             height={viewportHeight}
             render={({ attrs }) => (
@@ -187,7 +187,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
           >
             <button
               type="button"
-              onClick={() => setActiveIndex(index)} 
+              onClick={() => setActiveIndex(index)}
               className={`relative bg-black ${
                 count === 3 && index === 0 ? "row-span-2" : ""
               } ${index > 3 ? "hidden" : ""} block w-full cursor-zoom-in border-0 p-0 text-left`}
@@ -201,11 +201,13 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
                 minHeight: count === 3 && index === 0 ? "240px" : undefined,
               }}
             >
+              <div className="size-8 rounded-full absolute z-1 top-1/2 bg-white left-1/2 -translate-x-1/2 -translate-y-1/2">
+                <PlayIcon className="size-4" />
+              </div>
               <VideoCell
                 video={v}
                 isThumbnail
                 className="w-full h-full"
-                autoPlayActive={autoPlayActive && !visible}
                 timeMapRef={timeMapRef}
                 overlay={
                   hasMore && index === 3 ? (

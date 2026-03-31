@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/input-group";
 import { useGetProfile } from "@/hooks/api";
 import { cn, generateFallback } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowUp } from "lucide-react";
 import { memo } from "react";
 
@@ -19,7 +20,7 @@ function PostComment({
   inputClassName?: string;
   buttonClassName?: string;
 }) {
-  const { data: profileData } = useGetProfile();
+  const { data: profileData, isLoading } = useGetProfile();
   const generatedFallback = generateFallback(profileData?.name || "");
 
   return (
@@ -31,15 +32,19 @@ function PostComment({
         className={cn("text-xs sm:text-sm *:[input]:text-xs", inputClassName)}
       />
       <InputGroupAddon align="inline-start" className="py-1 -ms-1!">
-        <Avatar>
-          <AvatarImage
-            src={profileData?.profile_picture || generatedFallback}
-            alt={profileData?.name || ""}
-          />
-          <AvatarFallback>
-            {profileData?.name?.slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        {isLoading ? (
+          <Skeleton className="size-8 rounded-full" />
+        ) : (
+          <Avatar>
+            <AvatarImage
+              src={profileData?.profile_picture || generatedFallback}
+              alt={profileData?.name || ""}
+            />
+            <AvatarFallback>
+              {profileData?.name?.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        )}
       </InputGroupAddon>
       <InputGroupAddon align="inline-end" className="py-1 -ms-1!">
         <Button size="icon-sm" className={buttonClassName}>

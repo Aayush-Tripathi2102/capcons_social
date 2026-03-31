@@ -4,6 +4,8 @@ import {
   EMPTY_STYLE,
   SINGLE_VIDEO_MAX_HEIGHT,
   SINGLE_VIDEO_MAX_WIDTH,
+  getVideoVisiblityConfig,
+  VideoPostVisibilityState,
 } from "../utils";
 import { MediaVideo } from "../types";
 import Image from "next/image";
@@ -22,13 +24,8 @@ export default function VideoCell({
   onClick,
   forcePause = false,
   respectVideoAspectRatio = false,
-  /**
-   * autoPlayActive – parent signals the video should play (it is centred in
-   * the viewport). Ignored when isThumbnail=true.
-   */
-  autoPlayActive = false,
+  visibilityState = VideoPostVisibilityState.INACTIVE,
   timeMapRef,
-  onMetadataLoaded,
 }: {
   video: MediaVideo;
   overlay?: React.ReactNode;
@@ -38,13 +35,12 @@ export default function VideoCell({
   onClick?: (e: React.MouseEvent) => void;
   forcePause?: boolean;
   respectVideoAspectRatio?: boolean;
-  autoPlayActive?: boolean;
+  visibilityState?: VideoPostVisibilityState;
   timeMapRef?: React.MutableRefObject<Record<string, number>>;
-  /** Fired once the video's real dimensions are known from metadata */
-  onMetadataLoaded?: (width: number, height: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const manualPauseRef = useRef(false);
 
   const [inViewport, setInViewport] = useState(false);
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
@@ -52,12 +48,6 @@ export default function VideoCell({
   );
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
-  const manualPauseRef = useRef(false);
-
-  const [videoDimensions, setVideoDimensions] = useState<{
-    width: number;
-    height: number;
-  } | null>(null);
 
   const wrapperRef = useCallback((el: HTMLDivElement | null) => {
     observerRef.current?.disconnect();
@@ -82,27 +72,14 @@ export default function VideoCell({
     observerRef.current = observer;
   }, []);
 
-  const shouldRenderVideo = !isThumbnail && inViewport;
-
-  const aspectRatio = videoDimensions
-    ? `${videoDimensions.width} / ${videoDimensions.height}`
-    : "16 / 9";
-
-  const singleVideoMaxWidth = videoDimensions
-    ? `${Math.min(
-        SINGLE_VIDEO_MAX_WIDTH,
-        (videoDimensions.width / videoDimensions.height) *
-          SINGLE_VIDEO_MAX_HEIGHT,
-      )}px`
-    : `${SINGLE_VIDEO_MAX_WIDTH}px`;
+  const visibilityConfig = getVideoVisiblityConfig(visibilityState);
+  const autoPlayActive = visibilityState === VideoPostVisibilityState.ACTIVE;
+  const shouldRenderVideo =
+    !isThumbnail && inViewport && visibilityConfig.src;
 
   const frameStyle = respectVideoAspectRatio
-    ? { ...style, aspectRatio, maxWidth: singleVideoMaxWidth }
+    ? { ...style, maxWidth: `${SINGLE_VIDEO_MAX_WIDTH}rem` }
     : style;
-
-  useEffect(() => {
-    manualPauseRef.current = false;
-  }, [video.url]);
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -195,6 +172,10 @@ export default function VideoCell({
     setMuted(videoRef.current.muted);
   };
 
+  const mediaClassName = respectVideoAspectRatio
+    ? "mx-auto h-auto w-auto max-w-full object-contain"
+    : "w-full h-full object-cover";
+
   return (
     <div
       ref={wrapperRef}
@@ -205,7 +186,9 @@ export default function VideoCell({
     >
       <div
         className={
-          respectVideoAspectRatio ? "w-full max-w-full" : "w-full h-full"
+          respectVideoAspectRatio
+            ? "mx-auto w-fit max-w-full"
+            : "w-full h-full"
         }
         style={frameStyle}
       >
@@ -214,37 +197,41 @@ export default function VideoCell({
             src={video.thumbnail}
             alt="video thumbnail"
             loading="lazy"
-            width={videoDimensions?.width}
-            height={videoDimensions?.height}
-            className={`w-full h-full object-cover ${
+            width={1280}
+            height={720}
+            className={`${mediaClassName} ${
               shouldRenderVideo && status === "loaded" ? "hidden" : "block"
             }`}
+            style={
+              respectVideoAspectRatio
+                ? { maxHeight: `${SINGLE_VIDEO_MAX_HEIGHT}rem` }
+                : undefined
+            }
           />
         )}
 
         {shouldRenderVideo && (
-          <div
-            className="w-full overflow-hidden"
-            style={{
-              // Default 16:9 before metadata; updates to real ratio after onLoadedMetadata.
-              // `transition` lets the container resize smoothly instead of snapping.
-              aspectRatio,
-              maxHeight: "30rem", // ~480px cap for very tall portrait videos
-              maxWidth: "100%",
-              transition: "aspect-ratio 200ms ease",
-            }}
-          >
+          <div className="relative overflow-hidden">
             <video
               ref={videoRef}
               src={
-                video.url.includes("#t=") ? video.url : `${video.url}#t=0.001`
+                visibilityConfig.src
+                  ? video.url.includes("#t=")
+                    ? video.url
+                    : `${video.url}#t=0.001`
+                  : undefined
               }
               poster={video.thumbnail ?? undefined}
               muted={muted}
               loop
               playsInline
-              preload=""
-              className="w-full h-full object-cover transition-opacity duration-300"
+              preload={visibilityConfig.preload}
+              className={`${mediaClassName} transition-opacity duration-300 object-cover!`}
+              style={
+                respectVideoAspectRatio
+                  ? { maxHeight: `${SINGLE_VIDEO_MAX_HEIGHT}rem` }
+                  : undefined
+              }
               onLoadStart={() => {
                 setStatus("loading");
                 setPlaying(false);
@@ -254,13 +241,6 @@ export default function VideoCell({
               onLoadedMetadata={(e) => {
                 if (timeMapRef?.current[video.url]) {
                   e.currentTarget.currentTime = timeMapRef.current[video.url];
-                }
-                const { videoWidth, videoHeight } = e.currentTarget;
-                if (videoWidth && videoHeight) {
-                  if (respectVideoAspectRatio) {
-                    setVideoDimensions({ width: videoWidth, height: videoHeight });
-                  }
-                  onMetadataLoaded?.(videoWidth, videoHeight);
                 }
               }}
               onPlay={() => setPlaying(true)}
