@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import { NEXT_UPLOAD_BODY_SIZE_LIMIT } from "./lib/upload/limits";
+import withBundleAnalyzer from "@next/bundle-analyzer";
+
 
 const nextConfig: NextConfig = {
   serverExternalPackages: [
@@ -61,4 +63,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const plugins = [withBundleAnalyzer({ enabled: process.env.ANALYZE === "true" })];
+
+export default plugins.reduce((config, plugin) => plugin(config), nextConfig as NextConfig);

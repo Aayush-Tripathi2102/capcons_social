@@ -1,7 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useGetProfile } from "@/hooks/api";
 import { cn, generateFallback } from "@/lib/utils";
-import Link from "next/link";
 
 interface CreatorAvatarProps {
   src?: string;
@@ -11,18 +9,21 @@ interface CreatorAvatarProps {
   className?: string;
   username?: string;
 }
+
 export function CreatorAvatar({
   src,
   alt,
   name,
-  size,
+  size = "md",
   className,
+  username,
 }: CreatorAvatarProps) {
-  const generatedFallback = generateFallback(name);
-  const { data: userProfile } = useGetProfile();
+  const displayName = name.trim() || "You";
+  const displayUsername = username?.trim();
+  const generatedFallback = generateFallback(displayName);
 
   return (
-    <div className="flex gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <Avatar
         className={cn(
           size === "sm" && "h-8 w-8",
@@ -31,22 +32,21 @@ export function CreatorAvatar({
           className,
         )}
       >
-        <AvatarImage
-          src={userProfile?.profile_picture || src || generatedFallback}
-          alt={alt}
-        />
-        <AvatarFallback>
-          {generatedFallback || name.slice(0, 2).toUpperCase()}
-        </AvatarFallback>
+        <AvatarImage src={src || generatedFallback} alt={alt} />
+        <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
-      <div className="flex flex-col">
-        <span className="text-sm capitalize font-semibold text-zinc-900 dark:text-zinc-100">
-          {userProfile?.name?.toLowerCase() || name.toLowerCase()}
+      <div className="flex w-28 min-w-0 flex-col justify-center sm:w-32">
+        <span className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          {displayName}
         </span>
-        <Link
-          href={`/profile/${userProfile?.username}`}
-          className=" text-xs  text-muted-foreground"
-        >{`@${userProfile?.username}`}</Link>
+        <span
+          className={cn(
+            "min-h-4 truncate text-xs text-muted-foreground",
+            !displayUsername && "text-transparent",
+          )}
+        >
+          @{displayUsername || "username"}
+        </span>
       </div>
     </div>
   );

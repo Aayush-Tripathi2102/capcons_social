@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
-import { Skeleton } from "@/components/ui/skeleton";
 import { MediaVideo } from "./types";
 import {
-  SINGLE_VIDEO_MAX_HEIGHT,
-  SINGLE_VIDEO_MAX_WIDTH,
   MOBILE_BREAKPOINT,
-  EMPTY_STYLE,
   MOBILE_CENTER_TOLERANCE,
   DESKTOP_CENTER_TOLERANCE,
   MOBILE_HEIGHT_TOLERANCE_FACTOR,
@@ -21,6 +17,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const singleVideoRef = useRef<HTMLDivElement>(null);
   const [autoPlayActive, setAutoPlayActive] = useState(false);
+  const [videoDims, setVideoDims] = useState<{ w: number; h: number } | null>(null);
   const timeMapRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
@@ -122,7 +119,8 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       >
         <div
           ref={singleVideoRef}
-          className="mt-3 w-fit max-w-full overflow-hidden rounded-2xl border border-[#2f3336]/10 bg-black"
+          className="mt-3 w-full overflow-hidden rounded-2xl border border-[#2f3336]/10 bg-black"
+          style={videoDims ? { maxWidth: `${videoDims.w}px` } : undefined}
         >
           <PhotoView
             width={viewportWidth}
@@ -147,6 +145,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
               respectVideoAspectRatio
               autoPlayActive={autoPlayActive && !visible}
               timeMapRef={timeMapRef}
+              onMetadataLoaded={(w, h) => setVideoDims({ w, h })}
             />
           </PhotoView>
         </div>

@@ -3,7 +3,6 @@
 import { useCallback } from "react";
 import { useEditor, ReactRenderer, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
 import CharacterCount from "@tiptap/extension-character-count";
 import Mention from "@tiptap/extension-mention";
 import Link from "@tiptap/extension-link";
@@ -15,7 +14,6 @@ import { HashtagList, type HashtagListRef } from "./hashtag-list";
 import type { MentionItem, HashtagItem } from "./types";
 
 interface UsePostEditorProps {
-  placeholder?: string;
   charLimit: number;
   initialContent?: string;
   disabled?: boolean;
@@ -25,8 +23,10 @@ interface UsePostEditorProps {
   editorRef: React.MutableRefObject<Editor | null>;
 }
 
+export const POST_EDITOR_CONTENT_CLASSNAME =
+  "min-h-[3rem] text-sm leading-6 max-h-[20rem] overflow-y-auto prose prose-sm dark:prose-invert max-w-none focus:outline-none text-zinc-900 dark:text-zinc-100 [&_.mention]:text-primary [&_.mention]:text-sm [&_.hashtag]:text-primary [&_.hashtag]:text-sm [&_a]:text-primary [&_a]:text-sm [&_a]:no-underline [&_a]:hover:underline";
+
 export function usePostEditor({
-  placeholder,
   charLimit,
   initialContent,
   disabled,
@@ -226,11 +226,6 @@ export function usePostEditor({
       StarterKit.configure({
         hardBreak: { keepMarks: false },
       }),
-      Placeholder.configure({
-        placeholder,
-        emptyNodeClass:
-          "before:content-[attr(data-placeholder)] before:float-left before:text-zinc-400 dark:before:text-zinc-600 before:pointer-events-none before:h-0",
-      }),
       CharacterCount.configure({ limit: charLimit }),
       Underline,
       Link.configure({
@@ -267,8 +262,7 @@ export function usePostEditor({
     },
     editorProps: {
       attributes: {
-        class:
-          "min-h-[3rem] text-sm max-h-[20rem] overflow-y-auto prose prose-sm dark:prose-invert max-w-none focus:outline-none text-zinc-900 dark:text-zinc-100 [&_.mention]:text-primary [&_.mention]:text-sm [&_.hashtag]:text-primary [&_.hashtag]:text-sm [&_a]:text-primary [&_a]:text-sm [&_a]:no-underline [&_a]:hover:underline",
+        class: POST_EDITOR_CONTENT_CLASSNAME,
       },
     },
   });

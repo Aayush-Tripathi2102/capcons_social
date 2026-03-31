@@ -1,10 +1,12 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { cn } from "@/lib/utils";
+import { useGetProfile } from "@/hooks/api";
+import { cn, generateFallback } from "@/lib/utils";
 import { ArrowUp } from "lucide-react";
 import { memo } from "react";
 
@@ -17,6 +19,9 @@ function PostComment({
   inputClassName?: string;
   buttonClassName?: string;
 }) {
+  const { data: profileData } = useGetProfile();
+  const generatedFallback = generateFallback(profileData?.name || "");
+
   return (
     <InputGroup className={className}>
       <InputGroupInput
@@ -25,6 +30,17 @@ function PostComment({
         type="text"
         className={cn("text-xs sm:text-sm *:[input]:text-xs", inputClassName)}
       />
+      <InputGroupAddon align="inline-start" className="py-1 -ms-1!">
+        <Avatar>
+          <AvatarImage
+            src={profileData?.profile_picture || generatedFallback}
+            alt={profileData?.name || ""}
+          />
+          <AvatarFallback>
+            {profileData?.name?.slice(0, 2).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      </InputGroupAddon>
       <InputGroupAddon align="inline-end" className="py-1 -ms-1!">
         <Button size="icon-sm" className={buttonClassName}>
           <ArrowUp className="size-4" />

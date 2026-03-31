@@ -11,7 +11,6 @@ import PostBodyMedia from "./PostBodyMedia";
 import PostEngagement from "./PostEngagement";
 import PostComment from "./PostComment";
 import {
-  CapconsPostInteractionCallbacks,
   CapconsPostResolvedEngagementConfig,
   CapconsPostResolvedSections,
   CapconsPostSlotClassNames,
@@ -25,11 +24,6 @@ export default function PostBody({
   data,
   disableInteractions = false,
   isRepostContent = false,
-  onReply,
-  onRepost,
-  onLike,
-  onBookmark,
-  onShare,
 }: {
   sections: CapconsPostResolvedSections;
   engagement: CapconsPostResolvedEngagementConfig;
@@ -37,7 +31,7 @@ export default function PostBody({
   data: PostData;
   disableInteractions?: boolean;
   isRepostContent?: boolean;
-} & CapconsPostInteractionCallbacks) {
+}) {
   const {
     author,
     username,
@@ -56,11 +50,6 @@ export default function PostBody({
   const [commentBox, setCommentBox] = useState(false);
 
   const handleReply = async (post: PostData) => {
-    if (onReply) {
-      await onReply(post);
-      return;
-    }
-
     if (engagement.showCommentsDialog) {
       setCommentBox((current) => !current);
     }
@@ -170,10 +159,6 @@ export default function PostBody({
           showBookmarkButton={engagement.actions.bookmark}
           showShareButton={engagement.actions.share}
           onReply={handleReply}
-          onRepost={onRepost}
-          onLike={onLike}
-          onBookmark={onBookmark}
-          onShare={onShare}
           engagementClassName={slotClassNames?.engagement}
           actionClassName={slotClassNames?.engagementAction}
         />

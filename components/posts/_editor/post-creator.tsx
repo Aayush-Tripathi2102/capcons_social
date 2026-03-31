@@ -14,15 +14,9 @@ import {
   Smile,
   BarChart2,
   Link as LinkIcon,
-  ChevronDown,
   X,
   Send,
-  Eye,
   EyeOff,
-  Globe,
-  Users,
-  UserCheck,
-  Circle,
   AtSign,
   Hash,
   Eye as EyeIcon,
@@ -37,7 +31,10 @@ import { PollBuilder } from "./poll-builder";
 import { MediaGrid } from "./media-grid";
 import { EmojiPicker } from "./emoji-picker";
 import { usePostCreator } from "./use-post-creator";
-import { usePostEditor } from "./use-post-editor";
+import {
+  POST_EDITOR_CONTENT_CLASSNAME,
+  usePostEditor,
+} from "./use-post-editor";
 import type { PostCreatorProps } from "./types";
 import { CreatorAvatar } from "../creatorAvatar";
 import { Button } from "@/components/ui/button";
@@ -197,6 +194,7 @@ export function PostCreator({
   initialContent = "",
   avatarUrl,
   userName,
+  username,
   onSubmit,
   onCancel,
   onMentionSearch,
@@ -216,19 +214,16 @@ export function PostCreator({
     handleSubmit,
     reset,
     updateCharCount,
-    setAudience,
     addMedia,
     removeMedia,
     setPoll,
     togglePollOpen,
     toggleEmojiOpen,
-    toggleGifOpen,
   } = usePostCreator();
 
   const charLimit = maxLength ?? _rawCharLimit;
 
   const { editor } = usePostEditor({
-    placeholder,
     charLimit,
     initialContent,
     disabled,
@@ -251,12 +246,21 @@ export function PostCreator({
   // ─────────────────────────────────────────────────────────────────────────
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEditorFocused, setIsEditorFocused] = useState(false);
 
   const charCount = editor?.storage.characterCount.characters() ?? 0;
   const actualIsOverLimit = charCount > charLimit;
   const isUploadingAny = state.media.some((m) => m.isUploading);
+  const isEditorReady = Boolean(editor);
+  const shouldShowPlaceholder =
+    !initialContent.trim() &&
+    (!isEditorReady || ((editor?.isEmpty ?? false) && !isEditorFocused));
   const actualCanSubmit =
-    !disabled && !isSubmitting && !isUploadingAny && charCount > 0 && !actualIsOverLimit;
+    !disabled &&
+    !isSubmitting &&
+    !isUploadingAny &&
+    charCount > 0 &&
+    !actualIsOverLimit;
 
   const [isDragging, setIsDragging] = useState(false);
 
@@ -401,6 +405,7 @@ export function PostCreator({
 
   return (
     <div
+      role="presentation"
       className={cn(
         "relative border-t! border-border!",
         "transition-shadow duration-200 focus-within:border-zinc-300 dark:focus-within:border-zinc-700",
@@ -424,17 +429,17 @@ export function PostCreator({
         <CreatorAvatar
           src={avatarUrl}
           alt={userName ?? "User"}
-          name={"John"}
+          name={userName ?? "You"}
           className="border! border-border!"
           size="md"
-          username={"John"}
+          username={username}
         />
         <div className="flex items-center gap-0.5 px-3 py-1.5  flex-wrap">
-          {formattingActions.map((action, idx) => {
+          {formattingActions.map((action) => {
             if ("isDivider" in action && action.isDivider) {
               return (
                 <div
-                  key={`divider-${idx}`}
+                  key={action.label}
                   className="w-px h-5 bg-zinc-200 dark:bg-zinc-800 mx-1"
                 />
               );
@@ -463,7 +468,30 @@ export function PostCreator({
       )}
 
       <div className="px-4 py-3">
-        <EditorContent editor={editor} />
+        <div
+          className="relative"
+          onFocusCapture={() => setIsEditorFocused(true)}
+          onBlurCapture={() => setIsEditorFocused(false)}
+        >
+          {shouldShowPlaceholder ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden text-ellipsis whitespace-nowrap text-sm leading-6 text-zinc-400 dark:text-zinc-600"
+            >
+              {placeholder}
+            </div>
+          ) : null}
+          {isEditorReady ? (
+            <EditorContent editor={editor} />
+          ) : (
+            <div
+              aria-hidden="true"
+              className={cn(POST_EDITOR_CONTENT_CLASSNAME, "invisible")}
+            >
+              &nbsp;
+            </div>
+          )}
+        </div>
       </div>
 
 
@@ -500,7 +528,12 @@ export function PostCreator({
 
       {state.isEmojiOpen && showOptions && (
         <>
-          <div className="fixed inset-0 z-30" onClick={toggleEmojiOpen} />
+          <button
+            type="button"
+            aria-label="Close emoji picker"
+            className="fixed inset-0 z-30 cursor-default"
+            onClick={toggleEmojiOpen}
+          />
           <div className="absolute left-20 top-36 z-40">
             <EmojiPicker onSelect={insertEmoji} />
           </div>

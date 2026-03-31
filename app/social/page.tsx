@@ -2,12 +2,29 @@
 import React from "react";
 import { FeedsHeader } from "@/components/layout/feedsHeader";
 import { HomeSidebar } from "./_components/HomeSidebar";
-import { MinimalExample } from "@/components/posts/_editor/example";
 import { withOnboardingGuard } from "../(auth)/register/_components/guard";
 import { useCreatePost, useGetFeedsInfinite } from "@/hooks/api";
 import { localStorageService } from "@/lib/localStorage";
-import CapconsPost from "@/components/feed/CapconsPost";
 import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
+import dynamic from "next/dynamic";
+import PostLoader from "./_components/PostLoader";
+import EditorLoader from "./_components/EditorLoader";
+
+const MinimalExample = dynamic(
+  () =>
+    import("@/components/posts/_editor/example").then(
+      (mod) => mod.MinimalExample,
+    ),
+  {
+    loading: () => <EditorLoader />,
+    ssr: false,
+  },
+);
+
+const CapconsPost = dynamic(() => import("@/components/feed/CapconsPost"), {
+  loading: () => <PostLoader />,
+  ssr: false,
+});
 
 const Socail = () => {
   const {
@@ -17,7 +34,6 @@ const Socail = () => {
     isFetchingNextPage,
   } = useGetFeedsInfinite();
   const { mutateAsync: createPost } = useCreatePost();
-
 
   return (
     <>

@@ -3,7 +3,7 @@ import { Bookmark, Heart, MessageCircle, Repeat2, Share } from "lucide-react";
 import { useState } from "react";
 import { MetricValue } from "./MetricValue";
 import {
-  CapconsPostInteractionCallbacks,
+  MaybePromise,
   PostData,
 } from "../type";
 import { useCreatePost, useToggleBookmark, useToggleLike } from "@/hooks/api";
@@ -24,10 +24,6 @@ export default function PostEngagement({
   data,
   showBookmarkCount,
   onReply,
-  onRepost,
-  onLike,
-  onBookmark,
-  onShare,
 }: {
   showReplyButton: boolean;
   showRepostButton: boolean;
@@ -43,7 +39,8 @@ export default function PostEngagement({
   showRetweetCount?: boolean;
   data: PostData;
   showBookmarkCount?: boolean;
-} & CapconsPostInteractionCallbacks) {
+  onReply?: (post: PostData) => MaybePromise;
+}) {
   const { mutateAsync: likeFeed, isPending: isLikePending } = useToggleLike();
   const { mutateAsync: toggleBookmark, isPending: isBookmarkPending } =
     useToggleBookmark();
@@ -69,11 +66,6 @@ export default function PostEngagement({
   };
 
   const handleLike = async () => {
-    if (!data) return;
-    if (onLike) {
-      await onLike(data);
-      return;
-    }
     if (!data.id || !data.sourceType) return;
 
     await likeFeed({
@@ -85,11 +77,6 @@ export default function PostEngagement({
   };
 
   const handleBookmark = async () => {
-    if (!data) return;
-    if (onBookmark) {
-      await onBookmark(data);
-      return;
-    }
     if (!data.id || !data.sourceType) return;
 
     await toggleBookmark({
@@ -100,12 +87,6 @@ export default function PostEngagement({
   };
 
   const handleRepost = async () => {
-    if (!data) return;
-    if (onRepost) {
-      await onRepost(data);
-      return;
-    }
-
     await createRepost({
       author_id: data.authorId || "",
       author_type: "user",
@@ -117,8 +98,7 @@ export default function PostEngagement({
   };
 
   const handleShare = async () => {
-    if (!data || !onShare) return;
-    await onShare(data);
+    console.log("share")
   };
 
   const actions = [

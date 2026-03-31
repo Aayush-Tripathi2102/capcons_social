@@ -69,6 +69,7 @@ export interface PostCreatorProps {
   initialContent?: string;
   avatarUrl?: string;
   userName?: string;
+  username?: string;
   onSubmit?: (data: PostCreatorSubmitData) => void | Promise<void>;
   onCancel?: () => void;
   onMentionSearch?: (query: string) => Promise<MentionItem[]>;

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
 import { useRef, useState } from "react";
@@ -15,10 +15,7 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
     return init;
   });
 
-
   const refs = useRef<(HTMLDivElement | null)[]>([]);
-
-
 
   const count = Math.min(images.length, 4);
   const hasMore = images.length > 4;
@@ -45,11 +42,11 @@ export function ImageComponent({ images }: { images: MediaImage[] }) {
               onError={() => setStatuses((prev) => ({ ...prev, 0: "error" }))}
               fill
               preload={true}
-            //   placeholder="blur"
-            //   blurDataURL=""
+                // placeholder="blur"
+                // blurDataURL=""
             />
             {statuses[0] === "loading" && (
-              <Skeleton className="w-200! h-120!" />
+              <Skeleton className="absolute inset-0 w-full h-full" />
             )}
             {statuses[0] === "error" && null}
           </div>

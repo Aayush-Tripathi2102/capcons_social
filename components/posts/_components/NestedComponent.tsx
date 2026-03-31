@@ -7,10 +7,13 @@ import { LinkComponent } from "./LinkComponent";
 import { LocationComponent } from "./LocationComponent";
 import { PollComponent } from "./PollComponent";
 import { ThreadComponent } from "./ThreadComponent";
-// import { VideoComponent } from "./VideoComponent";
-// import { ImageComponent } from "@/components/common/Images/ImageComponent";
-import { VideoComponent } from "@/components/common/Videso/VideoComponent";
-import { ImageComponent } from "./ImageComponent";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+// import { VideoComponent } from "@/components/common/Videso/VideoComponent";
+// import { ImageComponent } from "./ImageComponent";
+
+const ImageComponent = dynamic(() => import("@/components/common/Images/ImageComponent").then((mod) => mod.ImageComponent), {ssr: false, loading: () => <Skeleton className="w-full h-64 rounded-2xl my-2" />})
+const VideoComponent = dynamic(() => import("@/components/common/Videso/VideoComponent").then((mod) => mod.VideoComponent), {ssr: false, loading: () => <Skeleton className="w-full h-64 rounded-2xl my-2" />})
 
 export function NestedMedia({
   media,

@@ -1,13 +1,12 @@
 "use client";
 
 import { useCallback, useMemo, useRef } from "react";
-import { CapconsPost } from "@/components/posts/CapconsPost";
-import {
-  useGetPostsInfiniteForProfile,
-} from "@/hooks/api/feed/queries";
+import { useGetPostsInfiniteForProfile } from "@/hooks/api/feed/queries";
 import { useGetProfile } from "@/hooks/api/profile/queries";
 import { useProfileContext } from "./Profile.context";
 import SuggestedCard from "../common/suggestedCard";
+import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
+import CapconsPost from "@/components/feed/CapconsPost";
 
 export function ProfilePinned() {
   const { id, type } = useProfileContext();
@@ -95,20 +94,25 @@ export function ProfilePinned() {
   return (
     <div className="flex min-w-0 flex-col">
       <SuggestedCard type={type} />
-      {posts.map((post) => (
-        <CapconsPost
-          key={post?.id ?? `${post?.authorId}-${post?.time}`}
-          data={post}
-        />
-      ))}
-
-      {canLoadMore && (
-        <div ref={sentinelRef} className="flex w-full justify-center py-8">
-          {isFetchingNextPage && (
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          )}
-        </div>
-      )}
+      <InfiniteScroll
+        items={posts}
+        hasNextPage={hasNextPage}
+        isLoading={isFetchingNextPage}
+        onLoadMore={async () => {
+          await fetchNextPage();
+        }}
+        renderItem={(post) => <CapconsPost data={post} />}
+        threshold={100}
+        loader={() => (
+          <div className="flex justify-center py-4">
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+              <span>Loading more items...</span>
+            </div>
+          </div>
+        )}
+        endMessage={null}
+      />
     </div>
   );
 }

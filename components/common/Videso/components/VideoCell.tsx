@@ -6,8 +6,8 @@ import {
   SINGLE_VIDEO_MAX_WIDTH,
 } from "../utils";
 import { MediaVideo } from "../types";
-import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function VideoCell({
   video,
@@ -28,6 +28,7 @@ export default function VideoCell({
    */
   autoPlayActive = false,
   timeMapRef,
+  onMetadataLoaded,
 }: {
   video: MediaVideo;
   overlay?: React.ReactNode;
@@ -39,6 +40,8 @@ export default function VideoCell({
   respectVideoAspectRatio?: boolean;
   autoPlayActive?: boolean;
   timeMapRef?: React.MutableRefObject<Record<string, number>>;
+  /** Fired once the video's real dimensions are known from metadata */
+  onMetadataLoaded?: (width: number, height: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -156,13 +159,7 @@ export default function VideoCell({
     return () => {
       isEffectActive = false;
     };
-  }, [
-    autoPlayActive,
-    forcePause,
-    shouldRenderVideo,
-    timeMapRef,
-    video.url,
-  ]);
+  }, [autoPlayActive, forcePause, shouldRenderVideo, timeMapRef, video.url]);
 
   const togglePlayback = () => {
     const vid = videoRef.current;
@@ -226,7 +223,17 @@ export default function VideoCell({
         )}
 
         {shouldRenderVideo && (
-          <>
+          <div
+            className="w-full overflow-hidden"
+            style={{
+              // Default 16:9 before metadata; updates to real ratio after onLoadedMetadata.
+              // `transition` lets the container resize smoothly instead of snapping.
+              aspectRatio,
+              maxHeight: "30rem", // ~480px cap for very tall portrait videos
+              maxWidth: "100%",
+              transition: "aspect-ratio 200ms ease",
+            }}
+          >
             <video
               ref={videoRef}
               src={
@@ -248,14 +255,12 @@ export default function VideoCell({
                 if (timeMapRef?.current[video.url]) {
                   e.currentTarget.currentTime = timeMapRef.current[video.url];
                 }
-                if (respectVideoAspectRatio) {
-                  const { videoWidth, videoHeight } = e.currentTarget;
-                  if (videoWidth && videoHeight) {
-                    setVideoDimensions({
-                      width: videoWidth,
-                      height: videoHeight,
-                    });
+                const { videoWidth, videoHeight } = e.currentTarget;
+                if (videoWidth && videoHeight) {
+                  if (respectVideoAspectRatio) {
+                    setVideoDimensions({ width: videoWidth, height: videoHeight });
                   }
+                  onMetadataLoaded?.(videoWidth, videoHeight);
                 }
               }}
               onPlay={() => setPlaying(true)}
@@ -271,7 +276,7 @@ export default function VideoCell({
             {status === "loading" && (
               <Skeleton className="absolute inset-0 w-full h-full pointer-events-none" />
             )}
-          </>
+          </div>
         )}
       </div>
 

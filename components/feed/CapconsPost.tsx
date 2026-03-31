@@ -25,11 +25,6 @@ export default function CapconsPost({
   disableInteractions = false,
   sections,
   engagementButtons,
-  onReply,
-  onRepost,
-  onLike,
-  onBookmark,
-  onShare,
   isRepostContent = false,
 }: CapconsPostProps) {
   const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
@@ -120,11 +115,6 @@ export default function CapconsPost({
         slotClassNames={resolvedSlotClassNames}
         data={resolvedData}
         disableInteractions={disableInteractions}
-        onReply={onReply}
-        onRepost={onRepost}
-        onLike={onLike}
-        onBookmark={onBookmark}
-        onShare={onShare}
       />
     </div>
   );

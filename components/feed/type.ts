@@ -59,15 +59,7 @@ export interface CapconsPostResolvedEngagementConfig {
   actions: CapconsPostResolvedEngagementActions;
 }
 
-export interface CapconsPostInteractionCallbacks {
-  onReply?: (post: PostData) => MaybePromise;
-  onRepost?: (post: PostData) => MaybePromise;
-  onLike?: (post: PostData) => MaybePromise;
-  onBookmark?: (post: PostData) => MaybePromise;
-  onShare?: (post: PostData) => MaybePromise;
-}
-
-export interface CapconsPostProps extends CapconsPostInteractionCallbacks {
+export interface CapconsPostProps {
   data?: PostData;
   className?: string;
   bodyClassName?: string;

@@ -38,19 +38,6 @@ export interface OnboardingChecklistProps {
   className?: string;
 }
 
-const CIRCUM = 2 * Math.PI * 20;
-
-function ringOffset(n: number, total: number) {
-  return CIRCUM * (1 - n / total);
-}
-
-function progressLabel(n: number, total: number) {
-  if (n === 0) return "Not started yet";
-  if (n === total) return "Profile complete";
-  if (n === 1) return "1 step complete";
-  return `${n} steps complete`;
-}
-
 interface StepRowProps {
   step: OnboardingStep;
   completed: boolean;
@@ -159,12 +146,12 @@ const StepRow = React.memo(
           {step.label}
         </span>
 
-        <div className="shrink-0">
+        <div className="w-4 shrink-0">
           <AnimatePresence mode="wait">
             {completed ? null : (
               <motion.span
                 key="arrow"
-                className="text-muted-foreground opacity-0 transition-all duration-150 group-hover:opacity-100 group-hover:text-primary"
+                className="flex justify-center text-muted-foreground opacity-0 transition-all duration-150 group-hover:opacity-100 group-hover:text-primary"
               >
                 <Chevron />
               </motion.span>
@@ -177,95 +164,15 @@ const StepRow = React.memo(
 );
 StepRow.displayName = "StepRow";
 
-const ProgressRing = ({
-  n,
-  total,
-  allDone,
-}: {
-  n: number;
-  total: number;
-  allDone: boolean;
-}) => {
-  const [offset, setOffset] = useState(CIRCUM);
-  useEffect(() => {
-    const t = setTimeout(() => setOffset(ringOffset(n, total)), 100);
-    return () => clearTimeout(t);
-  }, [n, total]);
-
-  const pct = Math.round((n / total) * 100);
-
-  return (
-    <div className="flex items-center gap-3.5 rounded-xl border border-border bg-muted/50 p-3 dark:border-border dark:bg-muted/30">
-      <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0">
-        <defs>
-          <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="var(--primary)" />
-          </linearGradient>
-        </defs>
-        <circle
-          cx="26"
-          cy="26"
-          r="20"
-          fill="none"
-          stroke="  var(--border)"
-          strokeWidth="3.5"
-        />
-        <circle
-          cx="26"
-          cy="26"
-          r="20"
-          fill="none"
-          stroke={allDone ? "   var(--primary)" : "url(#rg)"}
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray={CIRCUM}
-          strokeDashoffset={offset}
-          style={{
-            transformOrigin: "center",
-            transform: "rotate(-90deg)",
-            transition:
-              "stroke-dashoffset .85s cubic-bezier(.16,1,.3,1), stroke .4s",
-          }}
-        />
-        <text
-          x="26"
-          y="27"
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontSize="10.5"
-          fontWeight="700"
-          fontFamily="inherit"
-          fill="currentColor"
-        >
-          {pct}%
-        </text>
-      </svg>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-foreground">
-          {progressLabel(n, total)}
-          {allDone && " ✓"}
-        </p>
-        <p className="mt-0.5 text-[0.625rem] leading-[1.45] text-muted-foreground">
-          Complete your profile to get discovered and connect faster.
-        </p>
-      </div>
-    </div>
-  );
-};
-
 export const OnboardingChecklist = ({
   steps,
   title = "Get started",
   titleEmoji = "👋",
   ctaLabel = "Complete your profile",
-  dismissLabel = "Dismiss for now",
-  backgroundImage,
   completedIds: controlledIds,
   onStepToggle,
   defaultCompletedIds,
   onCtaClick,
-  onDismiss,
   onAllComplete,
   className,
 }: OnboardingChecklistProps) => {
@@ -300,7 +207,11 @@ export const OnboardingChecklist = ({
       } else {
         setInternalDone((prev) => {
           const next = new Set(prev);
-          nowDone ? next.add(id) : next.delete(id);
+          if (nowDone) {
+            next.add(id);
+          } else {
+            next.delete(id);
+          }
           return next;
         });
         onStepToggle?.(id, nowDone);
@@ -326,6 +237,7 @@ export const OnboardingChecklist = ({
             src="/cards/cardbg.png"
             fill
             alt="cardbg"
+            sizes="400px"
             className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 via-60% via-transparent to-transparent pointer-events-none" />
@@ -345,7 +257,10 @@ export const OnboardingChecklist = ({
                 {titleEmoji}
               </motion.span>
             </div>{" "}
-            <span suppressHydrationWarning className="text-xs font-medium tracking-[-0.02em] text-foreground">
+            <span
+              suppressHydrationWarning
+              className="min-w-8 text-right text-xs font-medium tracking-[-0.02em] tabular-nums text-foreground"
+            >
               {n}/{total}
             </span>
           </div>

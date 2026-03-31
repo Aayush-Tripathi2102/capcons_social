@@ -11,12 +11,8 @@
  */
 
 import { PostCreator } from "@/components/posts/_editor/post-creator";
-import type {
-  PostCreatorSubmitData,
-  MentionItem,
-  HashtagItem,
-} from "@/components/posts/_editor/types";
-import { TCreateCommentDTO } from "@/hooks/api";
+import type { HashtagItem, MentionItem, PostCreatorSubmitData } from "@/components/posts/_editor/types";
+import { useGetProfile } from "@/hooks/api";
 
 // ─── 1. Minimal Usage ─────────────────────────────────────────────────────────
 
@@ -35,10 +31,16 @@ export function MinimalExample({
   placeholder?: string;
   className?: string;
 }) {
+  const { data: profileData } = useGetProfile();
+
   return (
     <PostCreator
-      userName="Jane Doe"
-      avatarUrl="https://api.dicebear.com/8.x/avataaars/svg?seed=Jane"
+      userName={profileData?.name || "Jane Doe"}
+      username={profileData?.username || undefined}
+      avatarUrl={
+        profileData?.profile_picture ||
+        "https://api.dicebear.com/8.x/avataaars/svg?seed=Jane"
+      }
       onSubmit={(data) => {
         onSubmit(data);
       }}
