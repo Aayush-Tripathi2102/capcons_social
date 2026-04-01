@@ -48,7 +48,6 @@ export const postsData: XPostProps["data"][] = [
       images: [
         {
           url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",
-          alt: "Mountain sunrise",
         },
       ],
     },
@@ -72,19 +71,15 @@ export const postsData: XPostProps["data"][] = [
       images: [
         {
           url: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600",
-          alt: "Tokyo street at night",
         },
         {
           url: "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600",
-          alt: "Ramen bowl",
         },
         {
           url: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600",
-          alt: "Shibuya crossing",
         },
         {
           url: "https://images.unsplash.com/photo-1549693578-d683be217e58?w=600",
-          alt: "Senso-ji temple",
         },
       ],
     },
@@ -544,7 +539,6 @@ export const postsData: XPostProps["data"][] = [
       images: [
         {
           url: "https://images.unsplash.com/photo-1580820267682-426da823b514?w=800",
-          alt: "Documentary photograph",
         },
       ],
     },
@@ -665,7 +659,6 @@ export const postsData: XPostProps["data"][] = [
       images: [
         {
           url: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800",
-          alt: "Moon surface",
         },
       ],
     },
@@ -688,11 +681,9 @@ export const postsData: XPostProps["data"][] = [
       images: [
         {
           url: "https://images.unsplash.com/photo-1520390138845-fd2d229dd553?w=600",
-          alt: "Before - digital photo",
         },
         {
           url: "https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=600",
-          alt: "After - film photo",
         },
       ],
     },
@@ -715,15 +706,12 @@ export const postsData: XPostProps["data"][] = [
       images: [
         {
           url: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=600",
-          alt: "Collection piece 1",
         },
         {
           url: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600",
-          alt: "Collection piece 2",
         },
         {
           url: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",
-          alt: "Collection piece 3",
         },
       ],
     },

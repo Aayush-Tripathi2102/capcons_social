@@ -94,6 +94,12 @@ export type TProfileResponse = TApiBaseResponse & {
   data: TProfile;
 };
 
+export type TProfileByUserslugResponse = {
+  data: TProfile;
+  message: string;
+  userId: string;
+};
+
 /* -------------------------------------------------------------------------- */
 /*                               UI TYPES                                     */
 /* -------------------------------------------------------------------------- */

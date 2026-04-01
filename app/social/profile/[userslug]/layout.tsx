@@ -1,34 +1,38 @@
-import { fetchProfile } from "@/lib/api/profile.api";
 import { HomeSidebar } from "../../_components/HomeSidebar";
+import { API_URL, API_ENDPOINTS } from "@/config/constants";
 
 interface ProfileLayoutProps {
   children: React.ReactNode;
-  params: Promise<{ userId: string }>;
+  params: Promise<{ userslug: string }>;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ userId: string }>;
+  params: Promise<{ userslug: string }>;
 }) {
-  const { userId } = await params;
+  const { userslug } = await params;
 
   try {
-    const user = await fetchProfile(userId);
+    const res = await fetch(`${API_URL}${API_ENDPOINTS.profile.userBySlug(userslug)}`);
+    if (!res.ok) throw new Error("Failed to fetch");
+    const user = await res.json();
+    
     return {
-      title: `${user.displayName} (@${user.username})`,
-      description: user.bio,
+      title: `${user?.data?.name} (@${user?.data?.name})`,
+      description: user?.data?.description,
       openGraph: {
-        images: [user.avatarUrl],
+        images: [user?.data?.pfp_url].filter(Boolean),
       },
       twitter: {
         card: "summary_large_image",
-        title: user.displayName,
-        description: user.bio,
-        images: [user.avatarUrl],
+        title: user?.data?.name,
+        description: user?.data?.description,
+        images: [user?.data?.pfp_url].filter(Boolean),
       },
     };
   } catch (error) {
+    console.log(error);
     return {
       title: "Profile Not Found",
     };

@@ -1,17 +1,9 @@
 import React from "react";
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent } from "../ui/dialog";
 import { useGetPostById } from "@/hooks/api/feed/queries";
-import Image from "next/image";
-import { Card } from "../ui/card";
-import { cn, formatDate } from "@/lib/utils";
-import { AlertCircle } from "lucide-react";
-import { PostLinkPreview } from "./PostLinkPreview";
-import { CapconsPost, VerifiedBadge } from "./CapconsPost";
-import { NestedMedia } from "../common/NestedComponent";
-import { QuoteComponent } from "./_components/QuoteComponent";
-import { RepostComponent } from "./_components/RepostComponent";
 import { MinimalExample } from "./_editor/example";
 import { useCreateComment } from "@/hooks/api";
+import CapconsPost from "../feed/CapconsPost";
 
 interface CommentsDialogProps {
   open: boolean;

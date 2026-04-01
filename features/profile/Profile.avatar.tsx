@@ -89,7 +89,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
         >
           <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
             <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
-              <EnhancedImage alt={`${user?.name}'s profile photo`} src={user?.pfp_url} className="w-full h-full object-fill!" />
+              <EnhancedImage alt={`${user?.name}'s profile photo`} src={user?.pfp_url} className="w-full h-full object-fill!" sizes="120px" width={300} height={300} />
             </PhotoView>
           </PhotoProvider>
         </BlobShape>

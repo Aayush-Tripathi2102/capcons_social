@@ -1,4 +1,4 @@
-import { cn, formatDate } from "@/lib/utils";
+import { cn,  formatDateDistanceToNow } from "@/lib/utils";
 import { memo } from "react";
 import { VerificationBadge } from "./VerificationBadge";
 
@@ -18,19 +18,30 @@ function PostBodyHeader({
   headerClassName?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-1 truncate", headerClassName)}>
-      {author && <span className="text-sm font-bold truncate">{author}</span>}
-      {verified && <VerificationBadge type={verifiedType} />}
-      {username && (
-        <div className="text-xs sm:text-sm text-muted-foreground truncate">
-          @{username}
-        </div>
-      )}
-      {time && (
-        <span className="text-xs sm:text-sm text-muted-foreground truncate shrink-0">
-          · {formatDate(time, false, true)}
-        </span>
-      )}
+    <div
+      className={cn("flex flex-col justify-center truncate", headerClassName)}
+    >
+      <div className="flex gap-1 items-center">
+        {author && (
+          <span className="text-sm font-bold truncate hover:underline cursor-pointer underline-offset-2">
+            {author}
+          </span>
+        )}
+        {verified && <VerificationBadge type={verifiedType} />}
+      </div>
+
+      <div className="flex gap-1 items-center">
+        {username && (
+          <div className="text-xs text-muted-foreground truncate">
+            @{username}
+          </div>
+        )}
+        {time && (
+          <span className="text-xs text-muted-foreground truncate shrink-0">
+            · {formatDateDistanceToNow(time)}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

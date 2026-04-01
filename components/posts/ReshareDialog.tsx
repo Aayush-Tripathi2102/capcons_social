@@ -1,16 +1,14 @@
 import React from "react";
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent } from "../ui/dialog";
 import { useGetPostById } from "@/hooks/api/feed/queries";
 import Image from "next/image";
-import { Card } from "../ui/card";
 import { AlertCircle } from "lucide-react";
 import { PostLinkPreview } from "./PostLinkPreview";
-import { VerifiedBadge } from "./CapconsPost";
 import { NestedMedia } from "../common/NestedComponent";
 import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
 import { MinimalExample } from "./_editor/example";
-import { useCreateComment } from "@/hooks/api";
+import { VerificationBadge } from "../feed/components/VerificationBadge";
 
 interface ReshareDialogProps {
   open: boolean;
@@ -65,7 +63,7 @@ export default function ReshareDialog({
         {(author || username || time) && (
           <div className="flex items-center gap-1 flex-wrap">
             {author && <span className="font-bold text-xs">{author}</span>}
-            {verified && <VerifiedBadge type={verifiedType} />}
+            {verified && <VerificationBadge type={verifiedType} />}
             {username && (
               <span className="text-muted-foreground text-xs">@{username}</span>
             )}

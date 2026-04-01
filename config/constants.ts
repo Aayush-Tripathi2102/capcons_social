@@ -22,6 +22,7 @@ export const LocalStorageKey = {
   CURRENT_ACTIVE_CIRCLE_USEREMAIL: "current-active-circle-useremail",
   CURRENT_ACTIVE_CIRCLE_USERUSERNAME: "current-active-circle-userusername",
   CURRENT_ACTIVE_CIRCLE_USERSLUG: "current-active-circle-userslug",
+  CURRENT_ACTIVE_CIRCLE_SLUG: "current-active-circle-slug",
   CURRENT_ACTIVE_USER_WORKSPACES_INFO: "current-active-user-workspaces-info",
   CURRENT_ACTIVE_USER_IS_VERIFIED: "current-active-user-is-verified",
 } as const;

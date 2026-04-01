@@ -7,10 +7,10 @@ export default function CirclePage() {
   const router = useRouter();
 
   useEffect(() => {
-    const userId = localStorageService.getActiveUserId();
+    const userslug = localStorageService.getActiveUserUserslug();
     const circleId = localStorageService.getActiveWorkspaceId();
-    if (userId && circleId) {
-      router.replace(`/social/profile/${userId}/circle/${circleId}`);
+    if (userslug && circleId) {
+      router.replace(`/social/profile/${userslug}/circle/${circleId}`);
     }
   }, [router]);
   return null;

@@ -3,6 +3,7 @@ import { twMerge } from "tailwind-merge";
 import {
   differenceInMinutes,
   format,
+  formatDistance,
   formatISO,
   isAfter,
   isBefore,
@@ -152,6 +153,11 @@ export function formatDate(
         : "dd LLL 'at' hh:mm a",
   );
 }
+
+export function formatDateDistanceToNow(dateString: string) {
+  return formatDistance(parseISO(dateString), new Date(), { addSuffix: true });
+}
+
 
 export const formatWeight = (weight: number, unit: string) => {
   return `${weight} ${unit}`;

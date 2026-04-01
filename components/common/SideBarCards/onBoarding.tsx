@@ -171,7 +171,7 @@ export const OnboardingChecklist = ({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden shadow-none border! border-zinc-300 dark:border-border rounded-2xl p-0",
+        "relative overflow-hidden shadow-none border! border-border rounded-2xl p-0",
         className,
       )}
     >

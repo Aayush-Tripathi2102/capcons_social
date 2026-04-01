@@ -9,6 +9,7 @@ import {
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
 import {
+  TProfileByUserslugResponse,
   TProfileResponse,
   TProfileUI,
   TUpdatePfpDTO,
@@ -48,8 +49,8 @@ export const fetchSelfProfile = async (
 
 export const fetchProfileBySlug = async (
   slug: string,
-): Promise<TProfileResponse> => {
-  const { data } = await apiRequest.get<TProfileResponse>(
+): Promise<TProfileByUserslugResponse> => {
+  const { data } = await apiRequest.get<TProfileByUserslugResponse>(
     API_ENDPOINTS.profile.userBySlug(slug),
   );
   return data;

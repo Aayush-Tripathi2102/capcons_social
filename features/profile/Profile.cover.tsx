@@ -8,6 +8,7 @@ import { useUploadFile } from "@/hooks/api";
 import { Button } from "@/components/ui/button";
 import { Camera } from "lucide-react";
 import { FileUpload } from "@/components/common/file-upload";
+import { EnhancedImage } from "@/components/ehnanceImage";
 
 export function ProfileCover() {
   const { data: userData, isLoading } = useProfileContext();
@@ -45,7 +46,7 @@ export function ProfileCover() {
         role="img"
         aria-label={`${user?.name}'s cover photo`}
       >
-        <Image
+        <EnhancedImage
           src={
             user?.cover_url ||
             "https://assets.capcons.social//image/1500x500_eabe366d759c.webp"

@@ -120,7 +120,7 @@ function FocalImageBlock({ images }: { images: MediaImage[] }) {
       >
         <img
           src={images[0].url}
-          alt={images[0].alt ?? ""}
+          alt={"image"}
           className="w-full max-h-[500px] object-cover"
         />
       </div>
@@ -144,7 +144,7 @@ function FocalImageBlock({ images }: { images: MediaImage[] }) {
           >
             <img
               src={img.url}
-              alt={img.alt ?? ""}
+              alt={"image"}
               className="w-full h-full object-cover hover:opacity-90 transition-opacity"
             />
             {images.length > 4 && i === 3 && (
@@ -275,6 +275,7 @@ function FocalAudioBlock({ audio }: { audio: MediaAudio }) {
     audio.waveform ??
     Array.from(
       { length: 48 },
+      // eslint-disable-next-line react-hooks/purity
       (_, i) => 0.2 + 0.6 * Math.abs(Math.sin(i * 0.7)) * Math.random(),
     );
   return (

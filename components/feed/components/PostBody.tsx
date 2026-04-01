@@ -16,6 +16,7 @@ import {
   CapconsPostSlotClassNames,
   PostData,
 } from "../type";
+import { UserCard } from "./UserCard";
 
 export default function PostBody({
   sections,
@@ -121,6 +122,8 @@ export default function PostBody({
             contentClassName={slotClassNames?.content}
           />
         )}
+
+        <UserCard/>
 
         {sections.linkPreview && !media && content && (
           <PostLinkPreview content={content || ""} />
