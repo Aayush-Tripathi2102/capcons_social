@@ -38,6 +38,8 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
+
+
 export function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -84,7 +86,7 @@ export function LoginForm() {
               remember_me: value.rememberMe ? "yes" : "no",
             },
             {
-              onSuccess: (data) => {
+              onSuccess: async (data) => {
                 localStorageService.setActiveUserId(data.user_id ?? "");
                 localStorageService.setActiveWorkspaceId(
                   "674e9cf6477a49f180248d72",
@@ -92,6 +94,7 @@ export function LoginForm() {
                 localStorageService.setActiveUserIsVerified(
                   data.is_verified ? "true" : "false",
                 );
+
                 if (data.is_verified === false) {
                   const params = new URLSearchParams({
                     request_id: data.request_id,

@@ -25,10 +25,12 @@ import { localStorageService } from "@/lib/localStorage";
 export const profileStandaloneKeys = {
   all: "profile",
   getSelf: "get-profile-self",
+  getBySlug: "get-profile-by-slug",
 } as const;
 
 export const profileQueryKeys = {
   getSelf: (userId: string) => [profileStandaloneKeys.getSelf, userId] as const,
+  getBySlug: (slug: string) => [profileStandaloneKeys.getBySlug, slug] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -40,6 +42,15 @@ export const fetchSelfProfile = async (
 ): Promise<TProfileResponse> => {
   const { data } = await apiRequest.get<TProfileResponse>(
     API_ENDPOINTS.profile.user(userId),
+  );
+  return data;
+};
+
+export const fetchProfileBySlug = async (
+  slug: string,
+): Promise<TProfileResponse> => {
+  const { data } = await apiRequest.get<TProfileResponse>(
+    API_ENDPOINTS.profile.userBySlug(slug),
   );
   return data;
 };
@@ -62,7 +73,13 @@ export const useGetProfile = (
   const userId = localStorageService.getActiveUserId() ?? "";
   return useQuery({
     queryKey: profileQueryKeys.getSelf(userId),
-    queryFn: () => fetchSelfProfile(userId),
+    queryFn: async () => {
+      const result = await fetchSelfProfile(userId);
+      if (result.data?.userslug) {
+        localStorageService.setActiveUserUserslug(result.data.userslug);
+      }
+      return result;
+    },
     enabled: !!userId,
     select: (res): TProfileUI => {
       const profile = res.data;

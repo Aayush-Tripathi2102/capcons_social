@@ -7,7 +7,13 @@ import { ProfileTab } from "@/lib/types/profile.types";
 import { useActiveTab, useProfileStore } from "@/stores/profile.store";
 import { ProfileFeed } from "./Profile.feed";
 import { ProfileMedia } from "./Profile.media";
-import { ProfilePinned } from "./Profile.pinned";
+import dynamic from "next/dynamic";
+import { ProfileFeedSkeleton } from "./skeletons";
+
+const ProfilePinned = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfilePinned),
+  { loading: () => <ProfileFeedSkeleton /> },
+);
 
 export function ProfileTabs() {
   const activeTab = useActiveTab();
@@ -56,7 +62,6 @@ export function ProfileTabs() {
 
       <TabsPanel value="posts" className="mt-0!">
         <ProfilePinned />
-        {/* <ProfileFeed mode="posts" /> */}
       </TabsPanel>
       <TabsPanel value="replies" className="mt-0">
         <ProfileFeed mode="replies" />
@@ -65,6 +70,18 @@ export function ProfileTabs() {
         <ProfileMedia />
       </TabsPanel>
       <TabsPanel value="likes" className="mt-0">
+        <ProfileFeed mode="likes" />
+      </TabsPanel>
+      <TabsPanel value="courses" className="mt-0">
+        <ProfileFeed mode="likes" />
+      </TabsPanel>
+      <TabsPanel value="events" className="mt-0">
+        <ProfileFeed mode="likes" />
+      </TabsPanel>
+      <TabsPanel value="livestreams" className="mt-0">
+        <ProfileFeed mode="likes" />
+      </TabsPanel>
+      <TabsPanel value="ecommerce" className="mt-0">
         <ProfileFeed mode="likes" />
       </TabsPanel>
     </Tabs>

@@ -8,9 +8,9 @@ export default function ProfileRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const userId = localStorageService.getActiveUserId();
-    if (userId) {
-      router.replace(`/social/profile/${userId}`);
+    const userslug = localStorageService.getActiveUserUserslug();
+    if (userslug) {
+      router.replace(`/social/profile/${userslug}`);
     }
   }, [router]);
 

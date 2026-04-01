@@ -45,7 +45,10 @@ export const VideoItem = memo(function VideoItem({
   const [isLoaded, setLoaded] = useState(false);
 
   const itemClass = useMemo(() => getItemClass(index, videos), [index, videos]);
-  const aspectRatio = useMemo(() => getAspectRatio(index, videos), [index, videos]);
+  const aspectRatio = useMemo(
+    () => getAspectRatio(index, videos),
+    [index, videos],
+  );
 
   const style = useMemo(
     () => ({
@@ -54,7 +57,7 @@ export const VideoItem = memo(function VideoItem({
       maxWidth: isSingle ? "100%" : undefined,
       width: isSingle ? (!isLoaded ? "100%" : "fit-content") : undefined,
     }),
-    [isSingle, isLoaded, aspectRatio]
+    [isSingle, isLoaded, aspectRatio],
   );
 
   return (
@@ -62,7 +65,10 @@ export const VideoItem = memo(function VideoItem({
       width={viewportWidth}
       height={viewportHeight}
       render={({ attrs }) => (
-        <div {...attrs} className="w-full h-full flex items-center justify-center">
+        <div
+          {...attrs}
+          className="w-full h-full flex items-center justify-center"
+        >
           <LightboxVideo
             src={video.url}
             isActive={state.lightboxVisible && state.activeIndex === index}
@@ -76,6 +82,18 @@ export const VideoItem = memo(function VideoItem({
           ${isSingle ? "rounded-2xl border bg-black border-[#2f3336]/10 overflow-hidden" : ""}
         `}
         style={style}
+        onClick={
+          !isSingle
+            ? (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dispatch({
+                  type: "setActiveIndex",
+                  payload: index,
+                });
+              }
+            : undefined
+        }
       >
         {isSingle ? (
           <VideoCell
@@ -87,17 +105,7 @@ export const VideoItem = memo(function VideoItem({
             onLoaded={() => setLoaded(true)}
           />
         ) : (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              dispatch({
-                type: "setActiveIndex",
-                payload: index,
-              });
-            }}
-            className="relative block h-full w-full cursor-pointer border-0 bg-black p-0 text-left"
-          >
+          <div className="relative block h-full w-full cursor-pointer border-0 bg-black p-0 text-left">
             <div className="absolute top-1/2 left-1/2 z-1 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white">
               <PlayIcon className="size-4 text-black" />
             </div>
@@ -115,7 +123,7 @@ export const VideoItem = memo(function VideoItem({
                 ) : undefined
               }
             />
-          </button>
+          </div>
         )}
       </div>
     </PhotoView>

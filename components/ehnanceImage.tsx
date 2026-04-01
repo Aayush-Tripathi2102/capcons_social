@@ -56,7 +56,7 @@ export function EnhancedImage({
       key={resolvedSrc}
       src={imgSrc}
       alt={alt || imageType}
-      className={cn("min-h-11 min-w-11", className)}
+      className={cn(className)}
       loading={props.loading}
       placeholder={props.placeholder}
       blurDataURL={props.blurDataURL}

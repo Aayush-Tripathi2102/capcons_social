@@ -93,7 +93,12 @@ export function InfiniteScroll<T>({
   const hasNextPageRef = useRef(hasNextPage);
   const isLoadingRef = useRef(isLoading);
   const loadMorePendingRef = useRef(false);
+  const fallbackFrameRef = useRef<number | null>(null);
   const [scrollMargin, setScrollMargin] = useState(0);
+  const [fallbackWindowState, setFallbackWindowState] = useState({
+    scrollOffset: 0,
+    viewportSize: 0,
+  });
 
   const orderedItems = useMemo(
     () => (reverse ? [...items].reverse() : items),
@@ -297,6 +302,148 @@ export function InfiniteScroll<T>({
     </div>
   );
 
+  const shouldCapFallbackItems =
+    !virtualized &&
+    !!maxRenderedItems &&
+    maxRenderedItems > 0 &&
+    !reverse &&
+    orderedItems.length > maxRenderedItems;
+
+  const updateFallbackWindow = useCallback(() => {
+    if (!shouldCapFallbackItems) {
+      return;
+    }
+
+    const container = containerRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    let nextScrollOffset = 0;
+    let nextViewportSize = 0;
+
+    if (height) {
+      nextScrollOffset = container.scrollTop;
+      nextViewportSize = container.clientHeight || height;
+    } else if (scrollableTarget) {
+      const target = document.getElementById(scrollableTarget);
+
+      if (!target) {
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+
+      nextScrollOffset = Math.max(
+        0,
+        target.scrollTop + targetRect.top - containerRect.top,
+      );
+      nextViewportSize = target.clientHeight;
+    } else {
+      const containerRect = container.getBoundingClientRect();
+
+      nextScrollOffset = Math.max(0, -containerRect.top);
+      nextViewportSize = window.innerHeight;
+    }
+
+    setFallbackWindowState((current) =>
+      current.scrollOffset === nextScrollOffset &&
+      current.viewportSize === nextViewportSize
+        ? current
+        : {
+            scrollOffset: nextScrollOffset,
+            viewportSize: nextViewportSize,
+          },
+    );
+  }, [height, scrollableTarget, shouldCapFallbackItems]);
+
+  useEffect(() => {
+    if (!shouldCapFallbackItems) {
+      setFallbackWindowState((current) =>
+        current.scrollOffset === 0 && current.viewportSize === 0
+          ? current
+          : { scrollOffset: 0, viewportSize: 0 },
+      );
+      return;
+    }
+
+    const scheduleUpdate = () => {
+      if (fallbackFrameRef.current !== null) {
+        return;
+      }
+
+      fallbackFrameRef.current = window.requestAnimationFrame(() => {
+        fallbackFrameRef.current = null;
+        updateFallbackWindow();
+      });
+    };
+
+    updateFallbackWindow();
+
+    if (height) {
+      const container = containerRef.current;
+
+      if (!container) {
+        return;
+      }
+
+      container.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+
+      return () => {
+        container.removeEventListener("scroll", scheduleUpdate);
+        window.removeEventListener("resize", scheduleUpdate);
+
+        if (fallbackFrameRef.current !== null) {
+          window.cancelAnimationFrame(fallbackFrameRef.current);
+          fallbackFrameRef.current = null;
+        }
+      };
+    }
+
+    if (scrollableTarget) {
+      const target = document.getElementById(scrollableTarget);
+
+      if (!target) {
+        return;
+      }
+
+      target.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+
+      return () => {
+        target.removeEventListener("scroll", scheduleUpdate);
+        window.removeEventListener("resize", scheduleUpdate);
+
+        if (fallbackFrameRef.current !== null) {
+          window.cancelAnimationFrame(fallbackFrameRef.current);
+          fallbackFrameRef.current = null;
+        }
+      };
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+
+      if (fallbackFrameRef.current !== null) {
+        window.cancelAnimationFrame(fallbackFrameRef.current);
+        fallbackFrameRef.current = null;
+      }
+    };
+  }, [
+    height,
+    orderedItems.length,
+    scrollableTarget,
+    shouldCapFallbackItems,
+    updateFallbackWindow,
+  ]);
+
   const cappedFallbackState = useMemo(() => {
     if (
       virtualized ||
@@ -308,23 +455,64 @@ export function InfiniteScroll<T>({
       return {
         startIndex: 0,
         topSpacerHeight: 0,
+        bottomSpacerHeight: 0,
         visibleItems: orderedItems,
       };
     }
 
-    const startIndex = orderedItems.length - maxRenderedItems;
+    const estimatedRowSize = Math.max(1, estimateSize(0) + gap);
+    const viewportRows = Math.max(
+      1,
+      Math.ceil(
+        (fallbackWindowState.viewportSize || estimatedRowSize) / estimatedRowSize,
+      ),
+    );
+    const visibleCount = Math.min(
+      orderedItems.length,
+      Math.max(maxRenderedItems, viewportRows + overscan * 2),
+    );
+    const centeredBuffer = Math.max(
+      overscan,
+      Math.floor((visibleCount - viewportRows) / 2),
+    );
+    const approximateStartIndex = Math.max(
+      0,
+      Math.floor(fallbackWindowState.scrollOffset / estimatedRowSize) -
+        centeredBuffer,
+    );
+    const startIndex = Math.min(
+      approximateStartIndex,
+      Math.max(0, orderedItems.length - visibleCount),
+    );
+    const endIndex = Math.min(orderedItems.length, startIndex + visibleCount);
     let topSpacerHeight = 0;
+    let bottomSpacerHeight = 0;
 
     for (let index = 0; index < startIndex; index += 1) {
       topSpacerHeight += estimateSize(index) + gap;
     }
 
+    for (let index = endIndex; index < orderedItems.length; index += 1) {
+      bottomSpacerHeight += estimateSize(index) + gap;
+    }
+
     return {
       startIndex,
       topSpacerHeight,
-      visibleItems: orderedItems.slice(startIndex),
+      bottomSpacerHeight,
+      visibleItems: orderedItems.slice(startIndex, endIndex),
     };
-  }, [estimateSize, gap, maxRenderedItems, orderedItems, reverse, virtualized]);
+  }, [
+    estimateSize,
+    fallbackWindowState.scrollOffset,
+    fallbackWindowState.viewportSize,
+    gap,
+    maxRenderedItems,
+    orderedItems,
+    overscan,
+    reverse,
+    virtualized,
+  ]);
 
   const renderLoaderRow = () => {
     if (!hasNextPage) {
@@ -438,6 +626,13 @@ export function InfiniteScroll<T>({
       )}
 
       {renderedItems}
+
+      {cappedFallbackState.bottomSpacerHeight > 0 && (
+        <div
+          aria-hidden="true"
+          style={{ height: cappedFallbackState.bottomSpacerHeight }}
+        />
+      )}
 
       <div ref={loadingRef} className="h-1" />
 

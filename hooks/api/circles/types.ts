@@ -50,6 +50,7 @@ export interface TProfileAccordingToType {
   total_post: number | null;
   tagline: string | null;
   genre: string | null;
+  id: string;
 }
 
 export interface TCircleProfileUI {

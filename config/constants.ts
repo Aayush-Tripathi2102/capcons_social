@@ -21,6 +21,7 @@ export const LocalStorageKey = {
   CURRENT_ACTIVE_CIRCLE_USERID: "current-active-circle-userid",
   CURRENT_ACTIVE_CIRCLE_USEREMAIL: "current-active-circle-useremail",
   CURRENT_ACTIVE_CIRCLE_USERUSERNAME: "current-active-circle-userusername",
+  CURRENT_ACTIVE_CIRCLE_USERSLUG: "current-active-circle-userslug",
   CURRENT_ACTIVE_USER_WORKSPACES_INFO: "current-active-user-workspaces-info",
   CURRENT_ACTIVE_USER_IS_VERIFIED: "current-active-user-is-verified",
 } as const;
@@ -46,6 +47,7 @@ export const API_ENDPOINTS = {
   profile: {
     self: "/users/profile",
     user: (userId: string) => `/users/profile/${userId}`,
+    userBySlug: (slug: string) => `/users/user/${slug}`,
     update: "/users/profile",
     updatePfp: "/profile/pfpimage",
     interests: "/users/profile/interest",

@@ -8,6 +8,7 @@ import { useProfileContext } from "./Profile.context";
 import { BlobShape } from "./BlobAvatar";
 import { useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
+import { EnhancedImage } from "@/components/ehnanceImage";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -88,7 +89,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
         >
           <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
             <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
-              <img src={user?.pfp_url} className="w-full h-full object-fill!" />
+              <EnhancedImage alt={`${user?.name}'s profile photo`} src={user?.pfp_url} className="w-full h-full object-fill!" />
             </PhotoView>
           </PhotoProvider>
         </BlobShape>

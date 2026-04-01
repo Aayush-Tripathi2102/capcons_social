@@ -25,7 +25,7 @@ import {
 } from "./types";
 import { queryKeys } from "@/lib/query-keys";
 import { profileQueryKeys } from "../profile";
-import { fetchSelfProfile } from "../profile/queries";
+import { fetchProfileBySlug, fetchSelfProfile } from "../profile/queries";
 
 export const circleStandaloneKeys = {
   all: "circles",
@@ -94,8 +94,8 @@ export const useGetCirclesMini = (circleIds: string[]) => {
 
 
 export const useGetProfileAccordingToType = (type: "circle" | "user", id: string) => {
-    const queryKey = type === "circle" ? circleQueryKeys.getProfile(id) : profileQueryKeys.getSelf(id);
-    const queryFn = type === "circle" ? () => fetchCircleProfile(id) : () => fetchSelfProfile(id);
+    const queryKey = type === "circle" ? circleQueryKeys.getProfile(id) : profileQueryKeys.getBySlug(id);
+    const queryFn = type === "circle" ? () => fetchCircleProfile(id) : () => fetchProfileBySlug(id);
 
     return useSuspenseQuery({
       queryKey,
@@ -113,6 +113,7 @@ export const useGetProfileAccordingToType = (type: "circle" | "user", id: string
             total_post: circle.total_posts,
             tagline: circle.tagline,
             genre: circle.genre,
+            id: circle._id,
           };
         }
         const profile = (data as TProfileResponse).data;
@@ -126,6 +127,7 @@ export const useGetProfileAccordingToType = (type: "circle" | "user", id: string
           total_post: profile.post_count,
           tagline: null,
           genre: null,
+          id: profile._id,
         };
       }
     });

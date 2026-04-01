@@ -28,7 +28,7 @@ export function ProfileProvider({
   const { data: profileData, isLoading } = useGetProfileAccordingToType(type, id);
 
   return (
-    <ProfileContext.Provider value={{ id, data: profileData, isLoading, type }}>
+    <ProfileContext.Provider value={{ id: profileData?.id ?? "", data: profileData, isLoading, type }}>
       {children}
     </ProfileContext.Provider>
   );

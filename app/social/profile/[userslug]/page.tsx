@@ -1,26 +1,12 @@
-import { Suspense } from "react";
 import dynamic from "next/dynamic";
-
-// import {
-//   Profile,
-//   ProfileCover,
-//   ProfileAvatar,
-//   ProfileActions,
-//   ProfileIdentity,
-//   ProfileBio,
-//   ProfileStats,
-//   ProfileTabs,
-//   ProfileEditModal,
-// } from "@/features/profile";
 import { ProfileHeaderSkeleton } from "@/features/profile/skeletons";
+import ProfileTabLoader from "./_components/ProfileTabLoader";
+import { Profile } from "@/features/profile";
 
 interface ProfilePageProps {
-  params: Promise<{ userId: string }>;
+  params: Promise<{ userslug: string }>;
 }
-const Profile = dynamic(
-  () => import("@/features/profile").then((m) => m.Profile),
-  { loading: () => <ProfileHeaderSkeleton /> },
-);
+
 const ProfileCover = dynamic(
   () => import("@/features/profile").then((m) => m.ProfileCover),
   { loading: () => <ProfileHeaderSkeleton /> },
@@ -47,7 +33,7 @@ const ProfileStats = dynamic(
 );
 const ProfileTabs = dynamic(
   () => import("@/features/profile").then((m) => m.ProfileTabs),
-  { loading: () => <ProfileHeaderSkeleton /> },
+  { loading: () => <ProfileTabLoader /> },
 );
 const ProfileEditModal = dynamic(
   () => import("@/features/profile").then((m) => m.ProfileEditModal),
@@ -55,19 +41,18 @@ const ProfileEditModal = dynamic(
 );
 
 export default async function ProfilePage({ params }: ProfilePageProps) {
-  const { userId } = await params;
+  const { userslug } = await params;
 
   return (
     <Profile
-      id={userId}
+      id={userslug}
       type="user"
       className="flex flex-col gap-4 border-none!"
     >
-      <Suspense fallback={<ProfileHeaderSkeleton />}>
         <ProfileCover />
         <div className="px-4">
-          <div className="flex items-end relative justify-end">
-            <ProfileAvatar className="absolute! bottom-5 left-0" />
+          <div className="flex items-end relative justify-end sm:mb-4">
+            <ProfileAvatar className="absolute! sm:-bottom-2 bottom-3 left-0" />
             <ProfileActions />
           </div>
           <ProfileIdentity />
@@ -76,7 +61,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           <ProfileStats />
           {/* <ProfileHighlights /> */}
         </div>
-      </Suspense>
 
       <ProfileTabs />
       <ProfileEditModal />

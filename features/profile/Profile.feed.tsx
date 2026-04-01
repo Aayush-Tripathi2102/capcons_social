@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { fetchFeed } from "@/lib/api/profile.api";
 import { PostCard } from "./PostCard";
 import type { FeedMode } from "@/lib/types/profile.types";
+import { ProfileFeedSkeleton } from "@/app/social/_components/ProfileFeedSkeleton";
 
 export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
   const { data: userData, id } = useProfileContext();
@@ -47,19 +48,13 @@ export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
   );
 
   if (isLoading) {
-    return (
-      <section aria-busy="true">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <PostCard.Skeleton key={i} />
-        ))}
-      </section>
-    );
+    return <ProfileFeedSkeleton/>
   }
 
   if (posts.length === 0 && !isFetchingNextPage) {
     return (
-      <div className="flex flex-col items-center justify-center py-[4rem] px-[2rem] text-center">
-        <h3 className="text-xl font-bold text-text-primary mb-[0.25rem]">
+      <div className="flex flex-col items-center justify-center py-16 px-8 text-center">
+        <h3 className="text-xl font-bold text-text-primary mb-1">
           No {mode} yet
         </h3>
         <p className="text-[0.9375rem] text-text-secondary">
@@ -78,7 +73,7 @@ export function ProfileFeed({ mode = "posts" }: { mode?: FeedMode }) {
       {isFetchingNextPage && <PostCard.Skeleton />}
 
       {hasNextPage && (
-        <div ref={sentinelRef} className="h-[1rem]" aria-hidden="true" />
+        <div ref={sentinelRef} className="h-4" aria-hidden="true" />
       )}
     </section>
   );

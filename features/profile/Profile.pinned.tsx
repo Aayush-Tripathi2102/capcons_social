@@ -4,13 +4,25 @@ import { useCallback, useMemo } from "react";
 import { useGetPostsInfiniteForProfile } from "@/hooks/api/feed/queries";
 import { useGetProfile } from "@/hooks/api/profile/queries";
 import { useProfileContext } from "./Profile.context";
-import SuggestedCard from "../common/suggestedCard";
+import dynamic from "next/dynamic";
+import { SuggestedCardLoader } from "../common/SuggestedCardLoader";
 import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
-import CapconsPost from "@/components/feed/CapconsPost";
 import type { PostData } from "@/components/feed/type";
+import { ProfileFeedSkeleton } from "@/app/social/_components/ProfileFeedSkeleton";
+import PostLoader from "@/app/social/_components/PostLoader";
+
+const SuggestedCard = dynamic(() => import("../common/suggestedCard"), {
+  loading: () => <SuggestedCardLoader />,
+});
+
+const CapconsPost = dynamic(() => import("@/components/feed/CapconsPost"), {
+  loading: () => <PostLoader />,
+  ssr: false,
+});
 
 export function ProfilePinned() {
   const { id, type } = useProfileContext();
+  console.log("id", id)
 
   const { data: profile } = useGetProfile();
   const {
@@ -18,6 +30,7 @@ export function ProfilePinned() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
   } = useGetPostsInfiniteForProfile(id, type);
 
   const posts = useMemo(() => {
@@ -91,8 +104,12 @@ export function ProfilePinned() {
     );
   }, []);
 
-  if (!feedsData) return null;
+  if (isLoading) {
+    return <ProfileFeedSkeleton />;
+  }
 
+  if (!feedsData) return null;
+  // return <ProfileFeedSkeleton/>
   return (
     <div className="flex min-w-0 flex-col">
       <SuggestedCard type={type} />

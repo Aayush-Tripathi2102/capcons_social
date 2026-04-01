@@ -24,6 +24,10 @@ export const localStorageService = {
       LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERUSERNAME,
     );
   },
+  getActiveUserUserslug: (): string | null => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERSLUG);
+  },
   setActiveUserId(userId: string) {
     if (typeof window === "undefined") return;
     localStorage.setItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID, userId);
@@ -46,6 +50,13 @@ export const localStorageService = {
     localStorage.setItem(
       LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERUSERNAME,
       username,
+    );
+  },
+  setActiveUserUserslug(userslug: string) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(
+      LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERSLUG,
+      userslug,
     );
   },
 
