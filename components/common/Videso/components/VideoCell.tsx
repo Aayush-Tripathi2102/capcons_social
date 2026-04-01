@@ -64,8 +64,7 @@ export default function VideoCell({
             : VideoPostVisibilityState.INACTIVE;
 
   const visibilityConfig = getVideoVisiblityConfig(localVisibilityState);
-  const shouldRenderVideo =
-    !isThumbnail && visibilityConfig.src && !forcePause;
+  const shouldRenderVideo = !isThumbnail;
   const frameStyle = respectVideoAspectRatio
     ? {
         ...style,

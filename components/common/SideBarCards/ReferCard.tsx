@@ -1,28 +1,30 @@
-import React from "react";
-import { Card, CardContent } from "../ui/card";
-import Image from "next/image";
-import { Badge } from "../ui/badge";
-import { AiOutlineThunderbolt } from "react-icons/ai";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { RiVipCrownLine } from "react-icons/ri";
-import { PiUsers, PiUsersBold } from "react-icons/pi";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { PiUsers } from "react-icons/pi";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { LinkIcon } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import { RxLightningBolt } from "react-icons/rx";
+import { EnhancedImage } from "@/components/ehnanceImage";
 
 export default function ReferCard() {
   return (
     <Card className="p-4!">
       <Card className="overflow-hidden! shadow-none! border-none! before:shadow-none!">
         <div className="bg-primary/5 dark:bg-muted flex justify-end p-4 pb-6 flex-col aspect-video relative">
-          <Image
+          <EnhancedImage
             src={"/invite/giftbox.webp"}
             alt="Gift Box"
             width={500}
             height={500}
+            placeholder="blur"
+            blurDataURL="LDP?OK}#,$%EH%v|jWxU=+ocN%WG"
             className="object-cover size-42 absolute -bottom-15 -right-12"
           />
-          <Badge className="absolute top-4 bg-white left-4 text-muted-foreground px-4! py-3!">Earn 10+ credits</Badge>
+          <Badge className="absolute top-4 bg-white left-4 text-muted-foreground px-4! py-3!">
+            Earn 10+ credits
+          </Badge>
           <div className="space-y-1">
             <div className="text-base font-medium">Refer & Earn</div>
             <div className="text-xs font-medium text-muted-foreground">

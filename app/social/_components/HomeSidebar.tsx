@@ -9,19 +9,31 @@ import {
 } from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-// import OnboardingChecklist from "@/components/common/onBoarding";
-import TrendingCourses from "@/components/common/TrendingCourses";
-import { localStorageService } from "@/lib/localStorage";
 import { useGetProfile } from "@/hooks/api";
 import dynamic from "next/dynamic";
 import { SidebarChecklistSkeleton } from "./SidebarChecklistSkeleton";
 import { ReferCardLoader } from "./ReferCardLoader";
+import { TrendingCoursesLoader } from "./TrendingCoursesLoader";
+import { localStorageService } from "@/lib/localStorage";
 
-const OnboardingChecklist = dynamic(() => import("@/components/common/onBoarding"), {
-  loading: () => <SidebarChecklistSkeleton />,
-});
+const TrendingCourses = dynamic(
+  () => import("@/components/common/SideBarCards/TrendingCourses"),
+  {
+    loading: () => <TrendingCoursesLoader />,
+  },
+);
 
-const ReferCard = dynamic(() => import("@/components/common/ReferCard"), {
+const OnboardingChecklist = dynamic(
+  () =>
+    import("@/components/common/SideBarCards/onBoarding").then(
+      (mod) => mod.OnboardingChecklist,
+    ),
+  {
+    loading: () => <SidebarChecklistSkeleton />,
+  },
+);
+
+const ReferCard = dynamic(() => import("@/components/common/SideBarCards/ReferCard"), {
   loading: () => <ReferCardLoader />,
 });
 
@@ -65,7 +77,7 @@ export function HomeSidebar() {
   ]);
 
   return (
-    <div className="fixed inset-y-0 w-100 overflow-x-clip border-x! border-border!">
+    <div className="fixed inset-y-0 w-90 overflow-x-clip border-x! border-border!">
       <div className=" border-b! border-border! bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 px-3 py-3 h-15 flex gap-2">
         <InputGroup className={"border! shadow-none border-border!"}>
           <InputGroupInput

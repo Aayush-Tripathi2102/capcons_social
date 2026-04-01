@@ -22,9 +22,9 @@ function PostBodyHeader({
       {author && <span className="text-sm font-bold truncate">{author}</span>}
       {verified && <VerificationBadge type={verifiedType} />}
       {username && (
-        <span className="text-xs sm:text-sm text-muted-foreground truncate">
+        <div className="text-xs sm:text-sm text-muted-foreground truncate">
           @{username}
-        </span>
+        </div>
       )}
       {time && (
         <span className="text-xs sm:text-sm text-muted-foreground truncate shrink-0">

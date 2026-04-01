@@ -7,6 +7,7 @@ export class PlaybackManager {
   private activeInstanceId: string | null = null;
   private hasUserInteracted = false;
   private pendingUnmuteElements = new Set<string>();
+  private playRequestVersion = 0;
 
   private shouldPreferAudiblePlayback() {
     return !mediaSessionStore.getGlobalMuted();
@@ -114,6 +115,7 @@ export class PlaybackManager {
   async requestPlay(instanceId: string) {
     const entry = mediaRegistry.get(instanceId);
     if (!entry) return false;
+    const requestVersion = ++this.playRequestVersion;
 
     if (this.activeInstanceId && this.activeInstanceId !== instanceId) {
       this.pause(this.activeInstanceId);
@@ -128,6 +130,15 @@ export class PlaybackManager {
 
     try {
       await entry.element.play();
+
+      if (
+        this.playRequestVersion !== requestVersion ||
+        this.activeInstanceId !== instanceId
+      ) {
+        entry.element.pause();
+        return false;
+      }
+
       this.syncElementState(entry.mediaId, entry.element);
       return true;
     } catch (error) {
@@ -144,6 +155,14 @@ export class PlaybackManager {
 
         try {
           await entry.element.play();
+
+          if (
+            this.playRequestVersion !== requestVersion ||
+            this.activeInstanceId !== instanceId
+          ) {
+            entry.element.pause();
+            return false;
+          }
 
           if (this.shouldPreferAudiblePlayback()) {
             this.pendingUnmuteElements.add(instanceId);

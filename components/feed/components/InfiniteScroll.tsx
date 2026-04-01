@@ -208,28 +208,12 @@ export function InfiniteScroll<T>({
     };
   }, [orderedItems.length, shouldUseWindowScroll, updateScrollMargin]);
 
-  const maxIndexRef = useRef(0);
-
-  const rangeExtractor = useCallback(
-    (range: { startIndex: number; endIndex: number }) => {
-      maxIndexRef.current = Math.max(maxIndexRef.current, range.endIndex);
-      
-      const result = [];
-      for (let i = 0; i <= maxIndexRef.current; i++) {
-        result.push(i);
-      }
-      return result;
-    },
-    []
-  );
-
   const sharedVirtualizerOptions = {
     count: allRows,
     estimateSize,
     overscan,
     gap,
     enabled: virtualized,
-    rangeExtractor,
     getItemKey: (index: number) =>
       index >= orderedItems.length
         ? `loader-${orderedItems.length}`

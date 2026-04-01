@@ -39,7 +39,7 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
   return (
     <div className="w-full flex-1 flex flex-row">
       <div className="bg-card max-w-150! w-full min-w-0  pb-20 min-h-svh">{children}</div>
-      <div className="w-100 hidden md:block shrink-0  float-right  h-screen">
+      <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
         <HomeSidebar />
       </div>
     </div>

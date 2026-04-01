@@ -6,7 +6,7 @@ export function ReferCardLoader() {
   return (
     <Card className="p-4!">
       <Card className="overflow-hidden! border-none! shadow-none! before:shadow-none!">
-        <div className="bg-primary/5 dark:bg-muted flex aspect-video flex-col justify-end p-4 pb-6 relative">
+        <div className="bg-muted flex aspect-video flex-col justify-end p-4 pb-6 relative">
           <Skeleton className="absolute top-4 left-4 h-10 w-32 px-4! py-3!" />
           <div className="space-y-2 text-left">
             <Skeleton className="h-5 w-32" />

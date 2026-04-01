@@ -5,11 +5,18 @@ import { VideoPostVisibilityState } from "../utils";
 type AutoPlayCallback = (active: boolean) => void;
 
 class AutoPlayTracker {
-  private elements = new Map<HTMLDivElement, AutoPlayCallback>();
+  private elements = new Map<
+    HTMLDivElement,
+    { callback: AutoPlayCallback; active: boolean }
+  >();
   private frameId = 0;
 
   register(element: HTMLDivElement, callback: AutoPlayCallback) {
-    this.elements.set(element, callback);
+    const existing = this.elements.get(element);
+    this.elements.set(element, {
+      callback,
+      active: existing?.active ?? false,
+    });
     this.requestMeasure();
   }
 
@@ -34,7 +41,8 @@ class AutoPlayTracker {
 
     let bestElement: HTMLDivElement | null = null;
     let minDistance = Infinity;
-    const edgeEligibleElements = new Set<HTMLDivElement>();
+    let edgeFallbackElement: HTMLDivElement | null = null;
+    let edgeFallbackDistance = Infinity;
 
     for (const [element] of this.elements.entries()) {
       const rect = element.getBoundingClientRect();
@@ -56,19 +64,25 @@ class AutoPlayTracker {
         bestElement = element;
       }
 
-      if (isTopAnchored || isBottomAnchored) {
-        edgeEligibleElements.add(element);
+      if ((isTopAnchored || isBottomAnchored) && distance < edgeFallbackDistance) {
+        edgeFallbackDistance = distance;
+        edgeFallbackElement = element;
       }
     }
 
     const centerEligible =
       bestElement !== null && minDistance <= viewportHeight / 1.5;
+    const activeElement = centerEligible ? bestElement : edgeFallbackElement;
 
-    for (const [element, callback] of this.elements.entries()) {
-      callback(
-        (centerEligible && element === bestElement) ||
-          edgeEligibleElements.has(element),
-      );
+    for (const [element, entry] of this.elements.entries()) {
+      const nextActive = element === activeElement;
+
+      if (entry.active === nextActive) {
+        continue;
+      }
+
+      entry.active = nextActive;
+      entry.callback(nextActive);
     }
   };
 

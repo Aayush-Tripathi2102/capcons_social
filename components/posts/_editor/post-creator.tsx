@@ -434,7 +434,7 @@ export function PostCreator({
           size="md"
           username={username}
         />
-        <div className="flex items-center gap-0.5 px-3 py-1.5  flex-wrap">
+        {/* <div className="flex items-center gap-0.5 px-3 py-1.5  flex-wrap">
           {formattingActions.map((action) => {
             if ("isDivider" in action && action.isDivider) {
               return (
@@ -456,7 +456,7 @@ export function PostCreator({
               </ToolbarButton>
             );
           })}
-        </div>
+        </div> */}
       </div>
 
       {quotedPost && (

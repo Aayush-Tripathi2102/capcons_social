@@ -21,16 +21,25 @@ export function videoComponentReducer(
 ): VideoComponentState {
   switch (action.type) {
     case "setActiveIndex":
+      if (state.activeIndex === action.payload) {
+        return state;
+      }
       return {
         ...state,
         activeIndex: action.payload,
       };
     case "setAutoPlayActive":
+      if (state.autoPlayActive === action.payload) {
+        return state;
+      }
       return {
         ...state,
         autoPlayActive: action.payload,
       };
     case "setLightboxVisible":
+      if (state.lightboxVisible === action.payload) {
+        return state;
+      }
       return {
         ...state,
         lightboxVisible: action.payload,

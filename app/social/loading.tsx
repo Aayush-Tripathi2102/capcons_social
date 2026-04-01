@@ -1,9 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { SidebarChecklistSkeleton } from "./_components/SidebarChecklistSkeleton";
+import { TrendingCoursesLoader } from "./_components/TrendingCoursesLoader";
+import { ReferCardLoader } from "./_components/ReferCardLoader";
+import EditorLoader from "./_components/EditorLoader";
 
 export default function Loading() {
   return (
-    <>
-      <div className="flex-1 bg-card w-150! pb-20 min-h-svh">
+    <div className="flex">
+      <div className="bg-card w-150! pb-20 min-h-svh">
         <div className="h-15.5 border-b border-border w-full justify-between flex items-center px-4 md:px-6">
           <Skeleton className="h-6 w-15" />
           <div className="gap-2 hidden md:flex items-center">
@@ -17,7 +21,9 @@ export default function Loading() {
           </div>
         </div>
 
-        <div className="p-4 border-b border-border flex gap-4">
+        <EditorLoader />
+
+        {/* <div className="p-4 border-b border-border flex gap-4">
           <Skeleton className="size-10 rounded-full shrink-0" />
           <div className="flex-1 space-y-3 pt-2">
             <Skeleton className="h-4 w-full" />
@@ -31,7 +37,7 @@ export default function Loading() {
               <Skeleton className="h-9 w-20 rounded-full" />
             </div>
           </div>
-        </div>
+        </div> */}
 
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="p-4 md:p-6 border-b border-border flex gap-4">
@@ -57,13 +63,16 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="w-100 border-border border hidden md:block shrink-0 float-right h-screen">
-        <div className="flex w-full items-center justify-between mb-6 gap-4 border-b py-3.5 px-4">
+      <div className="w-90 border-border border hidden md:block shrink-0 float-right h-screen">
+        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-3.5 px-4">
           <Skeleton className="h-8 w-full rounded-md" />
           <Skeleton className="h-8 w-9 rounded-md" />
         </div>
-        <div className="px-4">
-          <div className="bg-muted/30 rounded-2xl p-4 border border-border">
+        <div className="px-4 flex flex-col gap-6 ">
+          <SidebarChecklistSkeleton />
+          <TrendingCoursesLoader />
+          <ReferCardLoader />
+          {/* <div className="bg-muted/30 rounded-2xl p-4 border border-border">
             <Skeleton className="h-6 w-32 mb-4" />
             <div className="space-y-5">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -82,9 +91,9 @@ export default function Loading() {
                 </div>
               ))}
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
-    </>
+    </div>
   );
 }

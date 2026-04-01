@@ -86,7 +86,6 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
           ${!isSingle ? "overflow-hidden rounded-2xl border border-[#2f3336]" : ""}
           ${gridClass}
         `}
-        style={{ contentVisibility: "auto", containIntrinsicSize: "30rem" }}
       >
         {videos.map((video, index) => (
           <VideoItem

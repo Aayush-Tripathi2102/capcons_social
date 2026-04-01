@@ -5,69 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
-import Image from "next/image";
-import { Progress } from "../ui/progress";
+import { Progress } from "../../ui/progress";
 import { useRouter } from "next/navigation";
-
-export interface OnboardingStep {
-  id: string;
-  label: string;
-  href: string;
-  completed?: boolean;
-}
-
-export interface OnboardingChecklistProps {
-  steps: OnboardingStep[];
-
-  title?: string;
-  titleEmoji?: string;
-  ctaLabel?: string;
-  dismissLabel?: string;
-
-  backgroundImage?: string;
-
-  completedIds?: string[];
-  onStepToggle?: (id: string, nowCompleted: boolean) => void;
-
-  defaultCompletedIds?: string[];
-
-  onCtaClick?: (completedIds: string[]) => void;
-  onDismiss?: () => void;
-  onAllComplete?: () => void;
-
-  className?: string;
-}
-
-interface StepRowProps {
-  step: OnboardingStep;
-  completed: boolean;
-  index: number;
-  onToggle: (id: string) => void;
-}
-
-const Checkmark = () => (
-  <svg width="8" height="8" viewBox="0 0 9 9" fill="none">
-    <path
-      d="M1 4.5L3.5 7L8 1.5"
-      stroke="white"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const Chevron = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path
-      d="M5 3.5L8.5 7L5 10.5"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+import { EnhancedImage } from "../../ehnanceImage";
+import { StepRowProps, OnboardingChecklistProps } from "./types";
 
 const StepRow = React.memo(
   ({ step, completed, index, onToggle }: StepRowProps) => {
@@ -77,7 +18,7 @@ const StepRow = React.memo(
     const handleClick = useCallback(() => {
       if (!completed) {
         if (step.href) {
-            router.push(step.href);
+          router.push(step.href);
         }
         setJustDone(true);
         setTimeout(() => setJustDone(false), 700);
@@ -185,7 +126,10 @@ export const OnboardingChecklist = ({
   );
 
   const isControlled = controlledIds !== undefined;
-  const doneSet = React.useMemo(() => isControlled ? new Set(controlledIds) : internalDone, [isControlled, controlledIds, internalDone]);
+  const doneSet = React.useMemo(
+    () => (isControlled ? new Set(controlledIds) : internalDone),
+    [isControlled, controlledIds, internalDone],
+  );
 
   const n = doneSet.size;
   const total = steps.length;
@@ -233,14 +177,16 @@ export const OnboardingChecklist = ({
     >
       <CardContent className="p-0!">
         <div className="relative aspect-[1.5/1] overflow-hidden cursor-pointer">
-          <Image
+          <EnhancedImage
             src="/cards/cardbg.png"
             fill
             alt="cardbg"
             sizes="400px"
+            placeholder="blur"
+            blurDataURL="LEQI-?}}eRxVMSv{WBoax9ofkqWC"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 via-60% via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-linear-to-t from-card via-card/40 via-60% to-transparent pointer-events-none" />
         </div>
 
         <div className="p-4 flex flex-col gap-1">
@@ -332,130 +278,30 @@ export const OnboardingChecklist = ({
           </motion.button>
         </div>
       </CardContent>
-      {/* <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      >
-        {backgroundImage && (
-          <div className="relative h-24 overflow-hidden">
-            <img
-              src={backgroundImage}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to bottom, transparent 30%, hsl(var(--card)))",
-              }}
-            />
-          </div>
-        )}
-        <div className="relative z-1 px-4 pb-4 pt-3">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <motion.span
-                className="inline-block origin-[70%_80%] text-[1.125rem]"
-                animate={{ rotate: [0, -18, 14, -7, 0] }}
-                transition={{ delay: 0.6, duration: 0.75 }}
-              >
-                {titleEmoji}
-              </motion.span>
-              <span className="text-[0.875rem] font-bold tracking-[-0.02em] text-foreground">
-                {title}
-              </span>
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={allDone ? "done" : n}
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.2 }}
-                className={cn(
-                  "rounded-full px-2.5 py-0.75 text-[0.625rem] font-medium tabular-nums",
-                  allDone
-                    ? "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary"
-                    : "bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground",
-                )}
-              >
-                {allDone ? "All done 🎉" : `${n} of ${total}`}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-
-          <div className="mb-3.5">
-            <ProgressRing n={n} total={total} allDone={allDone} />
-          </div>
-
-          <div className="mb-3 flex flex-col">
-            {steps.map((step, i) => (
-              <StepRow
-                key={step.id}
-                step={step}
-                completed={doneSet.has(step.id)}
-                index={i}
-                onToggle={toggle}
-              />
-            ))}
-          </div>
-
-          <Separator className="mb-3" />
-
-          <motion.button
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: steps.length * 0.07 + 0.15, duration: 0.38 }}
-            onClick={handleCta}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.99 }}
-            className={cn(
-              "relative w-full overflow-hidden rounded-[0.625rem] py-2 px-4",
-              "text-[0.8125rem] font-medium tracking-[.01em] text-white",
-              "bg-primary cursor-pointer",
-              "transition-shadow duration-200",
-            )}
-          >
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(180deg,rgba(255,255,255,.13) 0%,transparent 100%)",
-              }}
-            />
-            <span className="relative z-1 flex items-center justify-center gap-1.5">
-              <AnimatePresence mode="wait">
-                {allDone ? (
-                  <motion.span
-                    key="done"
-                    initial={{ opacity: 0, scale: 0.85 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    You&apos;re all set 🎉
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="cta"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    {ctaLabel}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </span>
-          </motion.button>
-        </div>
-      </motion.div> */}
     </Card>
   );
 };
 
-export default OnboardingChecklist;
+export const Checkmark = () => (
+  <svg width="8" height="8" viewBox="0 0 9 9" fill="none">
+    <path
+      d="M1 4.5L3.5 7L8 1.5"
+      stroke="white"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const Chevron = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <path
+      d="M5 3.5L8.5 7L5 10.5"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

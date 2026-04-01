@@ -44,11 +44,6 @@ export function InlineVideoLayer({
     autoPlay: visibilityState === VideoPostVisibilityState.ACTIVE,
     defaultMuted: true,
     visibilityState,
-    onRelease: (element) => {
-      element.pause();
-      element.removeAttribute("src");
-      element.load();
-    },
   });
 
   return (

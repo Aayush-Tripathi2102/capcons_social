@@ -11,10 +11,10 @@ import PostLoader from "./_components/PostLoader";
 import EditorLoader from "./_components/EditorLoader";
 import type { PostData } from "@/components/feed/type";
 
-const MinimalExample = dynamic(
+const Editor = dynamic(
   () =>
-    import("@/components/posts/_editor/example").then(
-      (mod) => mod.MinimalExample,
+    import("@/components/posts/_editor/editor").then(
+      (mod) => mod.Editor,
     ),
   {
     loading: () => <EditorLoader />,
@@ -63,7 +63,7 @@ const Socail = () => {
     <>
       <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">
         <FeedsHeader />
-        <MinimalExample
+        <Editor
           className="border-t-0!"
           onSubmit={async (data) => {
             const autherId = localStorageService.getActiveUserId() ?? "";
@@ -120,7 +120,7 @@ const Socail = () => {
           endMessage={null}
         />
       </div>
-      <div className="w-100 hidden md:block shrink-0  float-right  h-screen">
+      <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
         <HomeSidebar />
       </div>
     </>

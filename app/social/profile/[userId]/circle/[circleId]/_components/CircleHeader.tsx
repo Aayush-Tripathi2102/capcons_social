@@ -1,5 +1,5 @@
 "use client"
-import { VerifiedBadge } from "@/components/posts/CapconsPost";
+import { VerificationBadge } from "@/components/feed/components/VerificationBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfileContext } from "@/features/profile";
 import { ArrowLeft } from "lucide-react";
@@ -17,7 +17,7 @@ function CircleProfileData() {
     <>
       <span className="flex items-center gap-1">
         <h1 className="text-base font-medium">{userData?.name}</h1>
-        <VerifiedBadge />
+        <VerificationBadge />
       </span>
       <p className="text-xs text-muted-foreground">@{userData?.slug}</p>
     </>

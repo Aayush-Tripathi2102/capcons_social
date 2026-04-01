@@ -18,7 +18,7 @@ interface UseMediaPlaybackOptions<TElement extends HTMLMediaElement> {
   autoPlay?: boolean;
   defaultMuted?: boolean;
   forcePause?: boolean;
-  onRelease?: (element: TElement) => void;
+  // onRelease?: (element: TElement) => void;
   visibilityState?: MediaVisibilityState;
 }
 
@@ -28,7 +28,7 @@ export function useMediaPlayback<TElement extends HTMLMediaElement>({
   autoPlay = false,
   defaultMuted = kind === "video",
   forcePause = false,
-  onRelease,
+  // onRelease,
   visibilityState = MediaVisibilityState.INACTIVE,
 }: UseMediaPlaybackOptions<TElement>) {
   const elementRef = useRef<TElement | null>(null);
@@ -59,7 +59,7 @@ export function useMediaPlayback<TElement extends HTMLMediaElement>({
         mediaId,
         kind,
         element: node,
-        release: onRelease ? () => onRelease(node) : undefined,
+        // release: onRelease ? () => onRelease(node) : undefined,
       });
 
       const session = playbackManager.getSession(mediaId);
@@ -67,7 +67,7 @@ export function useMediaPlayback<TElement extends HTMLMediaElement>({
       node.volume = session.volume;
       setMuted(node.muted);
     },
-    [instanceId, kind, mediaId, onRelease],
+    [instanceId, kind, mediaId],
   );
 
   const syncSession = useCallback(() => {
