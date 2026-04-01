@@ -1,64 +1,66 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { MediaVisibilityState } from "@/components/media/core/types";
+import { useMediaPlayback } from "@/components/media/hooks/useMediaPlayback";
 
 export default function LightboxVideo({
   src,
   isActive,
-  timeMapRef,
 }: {
   src: string;
   isActive: boolean;
-  timeMapRef?: React.MutableRefObject<Record<string, number>>;
 }) {
   const [loading, setLoading] = useState(true);
-  const ref = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    const vid = ref.current;
-    if (!vid) return;
+  const [srcWithTime] = useState(src);
 
-    if (isActive) {
-      if (timeMapRef && timeMapRef.current[src] && vid.readyState >= 1) {
-        vid.currentTime = timeMapRef.current[src];
-      }
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
-  }, [isActive, src, timeMapRef]);
+  const {
+    mediaRef,
+    handleLoadedMetadata,
+    handlePause,
+    handlePlay,
+    handleTimeUpdate,
+    handleVolumeChange,
+  } = useMediaPlayback<HTMLVideoElement>({
+    kind: "video",
+    mediaId: `video:${src}`,
+    autoPlay: isActive,
+    defaultMuted: false,
+    visibilityState: isActive
+      ? MediaVisibilityState.ACTIVE
+      : MediaVisibilityState.INACTIVE,
+  });
 
   return (
     <div
-      className="w-full h-full flex items-center justify-center relative inner-lightbox-video"
-      onDoubleClick={(e) => e.stopPropagation()}
-      onWheel={(e) => e.stopPropagation()}
+      className="inner-lightbox-video relative flex h-full w-full items-center justify-center"
+      onDoubleClick={(event) => event.stopPropagation()}
+      onWheel={(event) => event.stopPropagation()}
     >
       {loading && isActive && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white"></div>
         </div>
       )}
       <video
-        ref={ref}
-        src={src}
+        ref={mediaRef}
+        src={srcWithTime}
         controls
         autoPlay={false}
         playsInline
         preload="metadata"
-        className="max-w-[100vw] max-h-[100vh] object-contain"
+        className="max-h-[100vh] max-w-[100vw] object-contain"
         onCanPlay={() => setLoading(false)}
         onWaiting={() => setLoading(true)}
         onPlaying={() => setLoading(false)}
-        onLoadedMetadata={(e) => {
-          if (timeMapRef && timeMapRef.current[src] && isActive) {
-            e.currentTarget.currentTime = timeMapRef.current[src];
-          }
+        onLoadedMetadata={(event) => {
+          handleLoadedMetadata(event);
+          setLoading(false);
         }}
-        onTimeUpdate={(e) => {
-          if (timeMapRef && isActive) {
-            timeMapRef.current[src] = e.currentTarget.currentTime;
-          }
-        }}
-        onClick={(e) => e.stopPropagation()} // Prevent closing lightbox when clicking video
+        onTimeUpdate={handleTimeUpdate}
+        onPlay={handlePlay}
+        onPause={handlePause}
+        onVolumeChange={handleVolumeChange}
+        onClick={(event) => event.stopPropagation()}
       />
     </div>
   );

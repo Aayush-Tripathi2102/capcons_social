@@ -6,7 +6,7 @@ import { Card } from "../ui/card";
 import { AlertCircle } from "lucide-react";
 import { PostLinkPreview } from "./PostLinkPreview";
 import { VerifiedBadge } from "./CapconsPost";
-import { NestedMedia } from "./_components/NestedComponent";
+import { NestedMedia } from "../common/NestedComponent";
 import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
 import { MinimalExample } from "./_editor/example";
@@ -51,7 +51,6 @@ export default function ReshareDialog({
 
   const options = media?.poll?.options;
 
-
   const [sensitiveRevealed, setSensitiveRevealed] = React.useState(false);
 
   const quotedPostContent = (
@@ -68,9 +67,7 @@ export default function ReshareDialog({
             {author && <span className="font-bold text-xs">{author}</span>}
             {verified && <VerifiedBadge type={verifiedType} />}
             {username && (
-              <span className="text-muted-foreground text-xs">
-                @{username}
-              </span>
+              <span className="text-muted-foreground text-xs">@{username}</span>
             )}
             {time && (
               <span className="text-muted-foreground text-xs">· {time}</span>
@@ -148,4 +145,3 @@ export default function ReshareDialog({
     </Dialog>
   );
 }
-

@@ -3,7 +3,7 @@ import { memo } from "react";
 import { PostData } from "../type";
 import { AlertCircle } from "lucide-react";
 import { QuoteComponent } from "@/components/posts/_components/QuoteComponent";
-import { NestedMedia } from "@/components/posts/_components/NestedComponent";
+import { NestedMedia } from "@/components/common/NestedComponent";
 
 function PostBodyMedia({
   sensitiveRevealed,

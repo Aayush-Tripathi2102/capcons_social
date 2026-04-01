@@ -9,7 +9,10 @@ import React, {
 } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Download, Music2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useMediaVisibility } from "@/components/media/hooks/useMediaVisibility";
+import { useMediaPlayback } from "@/components/media/hooks/useMediaPlayback";
 import { MediaAudio } from "./type";
 
 function formatSeconds(secs: number): string {
@@ -84,7 +87,11 @@ function MiniOrb({ playing, progress }: MiniOrbProps) {
         const r = 13 * noise;
         const x = cx + r * Math.cos(angle);
         const y = cy + r * Math.sin(angle);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
       }
       ctx.closePath();
 
@@ -169,16 +176,36 @@ interface AudioBlockProps {
 }
 
 export function AudioComponent({ audio, className }: AudioBlockProps) {
-  const audioRef = useRef<HTMLAudioElement>(null);
   const waveformRef = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0); // 0–1
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [loading, setLoading] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [containerWidth, setContainerWidth] = useState(0);
+  const { ref: visibilityRef, visibilityState } = useMediaVisibility({
+    active: true,
+  });
+  const {
+    elementRef: audioRef,
+    mediaRef,
+    muted,
+    playing,
+    requestPlay,
+    pause,
+    toggleMute,
+    handleLoadedMetadata: handleLoadedMetadataShared,
+    handlePause: handlePauseShared,
+    handlePlay: handlePlayShared,
+    handleTimeUpdate: handleTimeUpdateShared,
+    handleVolumeChange: handleVolumeChangeShared,
+    syncSession,
+  } = useMediaPlayback<HTMLAudioElement>({
+    kind: "audio",
+    mediaId: `audio:${audio.url}`,
+    defaultMuted: false,
+    visibilityState,
+  });
 
   useEffect(() => {
     const el = waveformRef.current;
@@ -216,19 +243,17 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
     const el = audioRef.current;
     if (!el) return;
     if (playing) {
-      el.pause();
-      setPlaying(false);
+      pause(true);
     } else {
       setLoading(true);
       try {
-        await el.play();
-        setPlaying(true);
+        await requestPlay();
       } catch {
       } finally {
         setLoading(false);
       }
     }
-  }, [playing]);
+  }, [audioRef, pause, playing, requestPlay]);
 
   const handleTimeUpdate = useCallback(() => {
     const el = audioRef.current;
@@ -236,19 +261,19 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
     const dur = el.duration || 1;
     setCurrentTime(el.currentTime);
     setProgress(el.currentTime / dur);
-  }, []);
+  }, [audioRef]);
 
   const handleLoadedMetadata = useCallback(() => {
     const el = audioRef.current;
     if (el) setDuration(el.duration);
-  }, []);
+  }, [audioRef]);
 
   const handleEnded = useCallback(() => {
-    setPlaying(false);
     setProgress(0);
     setCurrentTime(0);
     if (audioRef.current) audioRef.current.currentTime = 0;
-  }, []);
+    pause(false);
+  }, [audioRef, pause]);
 
   const handleWaveformClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -261,8 +286,9 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
       );
       el.currentTime = ratio * duration;
       setProgress(ratio);
+      syncSession();
     },
-    [duration],
+    [audioRef, duration, syncSession],
   );
 
   const handleDownload = useCallback(
@@ -292,6 +318,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
 
   return (
     <motion.div
+      ref={visibilityRef}
       className={cn(
         "relative mt-3 rounded-2xl border! border-border/60! overflow-hidden",
         "bg-linear-to-br from-background via-muted/30 to-background",
@@ -307,15 +334,27 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
     >
       {audio.url && (
         <audio
-          ref={audioRef}
+          ref={mediaRef}
           src={audio.url}
           muted={muted}
           preload="metadata"
-          onTimeUpdate={handleTimeUpdate}
-          onLoadedMetadata={handleLoadedMetadata}
+          onTimeUpdate={(event) => {
+            handleTimeUpdate();
+            handleTimeUpdateShared(event);
+          }}
+          onLoadedMetadata={(event) => {
+            handleLoadedMetadata();
+            handleLoadedMetadataShared(event);
+          }}
           onEnded={handleEnded}
           onWaiting={() => setLoading(true)}
           onCanPlay={() => setLoading(false)}
+          onPlay={(event) => {
+            handlePlayShared(event);
+            setLoading(false);
+          }}
+          onPause={handlePauseShared}
+          onVolumeChange={handleVolumeChangeShared}
         />
       )}
 
@@ -329,9 +368,11 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
             >
-              <img
+              <Image
                 src={audio.cover}
                 alt={audio.title ?? "Cover"}
+                width={44}
+                height={44}
                 className={cn(
                   "h-full w-full object-cover transition-all duration-500",
                   playing && "scale-105",
@@ -400,7 +441,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
           onKeyDown={(e) => {
             if (e.key === " ") {
               e.preventDefault();
-              toggle();
+              void toggle();
             }
             if (e.key === "ArrowRight" && audioRef.current)
               audioRef.current.currentTime = Math.min(
@@ -427,7 +468,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
 
       <div className="flex flex-col items-center gap-1.5 shrink-0">
         <motion.button
-          onClick={toggle}
+          onClick={() => void toggle()}
           className={cn(
             "h-9 w-9 rounded-full flex items-center justify-center",
             "bg-foreground cursor-pointer text-background",
@@ -477,7 +518,7 @@ export function AudioComponent({ audio, className }: AudioBlockProps) {
           transition={{ duration: 0.2 }}
         >
           <button
-            onClick={() => setMuted((m) => !m)}
+            onClick={toggleMute}
             className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors p-0.5 rounded"
             aria-label={muted ? "Unmute" : "Mute"}
           >

@@ -1,110 +1,141 @@
-"use client";
+import { useState, useMemo, memo } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
-import { useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import Image from "next/image";
 import { MediaImage } from "@/components/posts/_components/type";
+import { EnhancedImage } from "@/components/ehnanceImage";
+import {
+  getAspectRatio,
+  getGridClass,
+  getItemClass,
+} from "./utils";
+import { ImageError } from "./ImageError";
 
-export function ImageComponent({ images }: { images: MediaImage[] }) {
-  const [statuses, setStatuses] = useState<
-    Record<number, "loading" | "loaded" | "error">
-  >(() => {
-    const init: Record<number, "loading" | "loaded" | "error"> = {};
-    images.forEach((_, i) => (init[i] = "loading"));
-    return init;
-  });
+const ImageItem = memo(function ImageItem({
+  image,
+  index,
+  images,
+  isSingle,
+  hasMore,
+}: {
+  image: MediaImage;
+  index: number;
+  images: MediaImage[];
+  isSingle: boolean;
+  hasMore: boolean;
+}) {
+  const [isLoaded, setLoaded] = useState(false);
+  const [isError, setError] = useState(false);
 
-  const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const itemClass = useMemo(() => getItemClass(index, images), [index, images]);
+  const aspectRatio = useMemo(() => getAspectRatio(index, images), [index, images]);
 
-  const count = Math.min(images.length, 4);
-  const hasMore = images.length > 4;
+  const style = useMemo(
+    () => ({
+      aspectRatio: isSingle ? (!isLoaded && !isError ? "4/3" : "auto") : aspectRatio,
+      maxHeight: isSingle ? "30rem" : undefined,
+      maxWidth: isSingle ? "100%" : undefined,
+      width: isSingle ? (!isLoaded && !isError ? "100%" : "fit-content") : undefined,
+    }),
+    [isSingle, isLoaded, isError, aspectRatio]
+  );
 
-  const gridClass =
-    count === 2 ? "grid-cols-2" : count === 3 ? "grid-cols-2" : "grid-cols-2";
-  if (!images?.length) return null;
-  if (images.length === 1) {
-    return (
-      <PhotoProvider>
-        <PhotoView key={images[0].url} src={images[0].url}>
-          <div
-            ref={(el) => {
-              refs.current[0] = el;
-            }}
-            data-index={0}
-            className="mt-3 max-w-fit overflow-hidden rounded-2xl border/10 border-border bg-muted relative"
-          >
-            <Image
-              src={images[0].url}
-              alt={images[0].alt ?? "Post image"}
-              className="block h-auto max-h-120 w-full object-cover!"
-              onLoad={() => setStatuses((prev) => ({ ...prev, 0: "loaded" }))}
-              onError={() => setStatuses((prev) => ({ ...prev, 0: "error" }))}
-              fill
-              preload={true}
-                // placeholder="blur"
-                // blurDataURL=""
-            />
-            {statuses[0] === "loading" && (
-              <Skeleton className="absolute inset-0 w-full h-full" />
-            )}
-            {statuses[0] === "error" && null}
+  const innerStyle = useMemo(
+    () =>
+      isSingle
+        ? {
+            width: "auto",
+            height: "100%",
+            maxHeight: "30rem",
+            objectFit: "contain" as const,
+            objectPosition: "left",
+          }
+        : undefined,
+    [isSingle]
+  );
+
+  return (
+    <PhotoView src={image.url}>
+      <div
+        className={`
+          ${itemClass}
+          ${isSingle ? "rounded-2xl border border-border" : ""}
+        `}
+        style={style}
+      >
+        {!isError && (
+          <EnhancedImage
+            src={image.url}
+            alt={`Image ${index + 1}`}
+            fill={!isSingle}
+            width={isSingle ? 800 : undefined}
+            height={isSingle ? 600 : undefined}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            style={innerStyle}
+            className={`transition-opacity duration-300 ${
+              isSingle
+                ? "block"
+                : "h-full w-full object-cover hover:opacity-90"
+            } ${isLoaded ? "opacity-100" : "opacity-0"}`}
+            loading={index === 0 ? "eager" : "lazy"}
+            priority={index === 0}
+            placeholder="blur"
+            blurDataURL="L7HoE}D%^,%M~qRj00WB%M%MD%IU"
+            onLoad={() => setLoaded(true)}
+            onError={() => setError(true)}
+          />
+        )}
+
+        {!isLoaded && !isError && (
+          <Skeleton className="absolute inset-0 h-full w-full rounded-2xl" />
+        )}
+
+        {isError && <ImageError />}
+
+        {hasMore && index === 3 && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-2xl font-bold text-white">
+            +{images.length - 4}
           </div>
-        </PhotoView>
-      </PhotoProvider>
-    );
-  }
+        )}
+      </div>
+    </PhotoView>
+  );
+});
+
+export function ImageComponent({
+  images,
+  isSingle,
+  hasMore,
+}: {
+  images: MediaImage[];
+  isSingle: boolean;
+  hasMore: boolean;
+}) {
+  const gridClass = useMemo(() => getGridClass(images), [images]);
+
+  if (!images?.length) return null;
 
   return (
     <PhotoProvider>
       <div
-        onClick={(e) => e.stopPropagation()}
-        className={`mt-3 grid ${gridClass} gap-0.5 rounded-2xl overflow-hidden border border-border`}
+        data-media-kind="image"
+        onClick={(e) => !isSingle && e.stopPropagation()}
+        className={`
+          mt-3
+          ${!isSingle ? "overflow-hidden rounded-2xl border border-border" : ""}
+          ${gridClass}
+        `}
+        style={{ contentVisibility: "auto", containIntrinsicSize: "300px" }}
       >
-        {images.map((img, index) => (
-          <PhotoView key={index} src={img.url}>
-            <div
-              ref={(el) => {
-                refs.current[index] = el;
-              }}
-              key={index}
-              className={`relative cursor-zoom-in overflow-hidden bg-muted ${
-                count === 3 && index === 0 ? "row-span-2" : ""
-              } ${index > 3 ? "hidden" : ""}`}
-              style={{
-                aspectRatio:
-                  count === 2
-                    ? "1/1"
-                    : count === 3 && index === 0
-                      ? "auto"
-                      : "1/1",
-              }}
-            >
-              <Image
-                src={img.url}
-                alt={img.alt ?? `Image ${index + 1}`}
-                className="w-full h-full object-cover hover:opacity-90 transition-opacity"
-                fill
-                onLoad={() =>
-                  setStatuses((prev) => ({ ...prev, [index]: "loaded" }))
-                }
-                onError={() =>
-                  setStatuses((prev) => ({ ...prev, [index]: "error" }))
-                }
-                preload={true}
-                // placeholder="blur"
-                // blurDataURL=""
-              />
-              {statuses[index] === "loading" && (
-                <Skeleton className="absolute inset-0 w-full h-full" />
-              )}
-              {hasMore && index === 3 && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-2xl">
-                  +{images.length - 4}
-                </div>
-              )}
-            </div>
-          </PhotoView>
+        {images.map((image, index) => (
+          <ImageItem
+            key={image.url}
+            image={image}
+            index={index}
+            images={images}
+            isSingle={isSingle}
+            hasMore={hasMore}
+          />
         ))}
       </div>
     </PhotoProvider>

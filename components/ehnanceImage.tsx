@@ -28,6 +28,7 @@ export function EnhancedImage({
   imageType = "profile",
   name,
   className,
+  onError,
   ...props
 }: EnhancedImageProps) {
   const fallbackSrc = generateFallback(
@@ -44,7 +45,10 @@ export function EnhancedImage({
   }, [src, fallbackSrc]);
 
   // Reset error state when the source prop changes
-  const imgSrc = errorSrc && errorSrc !== resolvedSrc ? resolvedSrc : (errorSrc ?? resolvedSrc);
+  const imgSrc =
+    errorSrc && errorSrc !== resolvedSrc
+      ? resolvedSrc
+      : (errorSrc ?? resolvedSrc);
 
   return (
     <Image
@@ -53,10 +57,10 @@ export function EnhancedImage({
       src={imgSrc}
       alt={alt || imageType}
       className={cn("min-h-11 min-w-11", className)}
-      loading="lazy"
-      placeholder="blur"
-      blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=="
-      onError={() => setErrorSrc(fallbackSrc)}
+      loading={props.loading}
+      placeholder={props.placeholder}
+      blurDataURL={props.blurDataURL}
+      onError={onError ? onError : () => setErrorSrc(fallbackSrc)}
     />
   );
 }

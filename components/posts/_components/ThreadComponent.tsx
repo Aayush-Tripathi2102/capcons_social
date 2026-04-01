@@ -1,6 +1,6 @@
 import { MessageCircle, Repeat2, Heart } from "lucide-react";
 import { ThreadItem } from "./type";
-import { NestedMedia } from "./NestedComponent";
+import { NestedMedia } from "../../common/NestedComponent";
 
 export function ThreadComponent({ thread }: { thread: ThreadItem[] }) {
   return (

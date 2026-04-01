@@ -1,12 +1,10 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { localStorageService } from "@/lib/localStorage";
-import { VerifiedBadge } from "@/components/posts/CapconsPost";
+import { VerificationBadge } from "@/components/feed/components/VerificationBadge";
 
 export function ProfileIdentity() {
   const { data: userData, isLoading, type } = useProfileContext();
@@ -28,7 +26,7 @@ export function ProfileIdentity() {
         <h1 className="text-sm sm:text-base font-semibold leading-6">
           {user?.name}
         </h1>
-        {isVerified && <VerifiedBadge />}
+        {isVerified && <VerificationBadge />}
         {user?.genre && type==="circle" && <Badge variant={"secondary"} className="bg-primary/20 rounded-full p-2! ml-2 text-primary">
           {user?.genre}
         </Badge>}

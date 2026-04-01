@@ -7,7 +7,7 @@ import { cn, formatDate } from "@/lib/utils";
 import { AlertCircle } from "lucide-react";
 import { PostLinkPreview } from "./PostLinkPreview";
 import { CapconsPost, VerifiedBadge } from "./CapconsPost";
-import { NestedMedia } from "./_components/NestedComponent";
+import { NestedMedia } from "../common/NestedComponent";
 import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
 import { MinimalExample } from "./_editor/example";
@@ -37,7 +37,7 @@ export default function CommentsDialog({
           like: false,
           share: false,
           views: false,
-          bookmark: false
+          bookmark: false,
         }}
         disableInteractions={true}
       />

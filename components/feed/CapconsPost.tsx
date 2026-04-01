@@ -85,7 +85,7 @@ export default function CapconsPost({
     body: cn(slotClassNames?.body, bodyClassName),
     header: cn(slotClassNames?.header, headerClassName),
     content: cn(slotClassNames?.content, contentClassName),
-    engagement: cn(slotClassNames?.engagement, engagementClassName),
+    engagement: cn(slotClassNames?.engagement, 'text-xs! sm:text-sm!', engagementClassName),
   };
 
   return (

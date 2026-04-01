@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { useGetPostsInfiniteForProfile } from "@/hooks/api/feed/queries";
 import { useGetProfile } from "@/hooks/api/profile/queries";
 import { useProfileContext } from "./Profile.context";
 import SuggestedCard from "../common/suggestedCard";
 import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 import CapconsPost from "@/components/feed/CapconsPost";
+import type { PostData } from "@/components/feed/type";
 
 export function ProfilePinned() {
   const { id, type } = useProfileContext();
@@ -18,7 +19,6 @@ export function ProfilePinned() {
     hasNextPage,
     isFetchingNextPage,
   } = useGetPostsInfiniteForProfile(id, type);
-  const observerRef = useRef<IntersectionObserver | null>(null);
 
   const posts = useMemo(() => {
     const seenIds = new Set<string>();
@@ -68,26 +68,28 @@ export function ProfilePinned() {
   );
   const canLoadMore = !!hasNextPage && posts?.length === rawPostCount;
 
-  const sentinelRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      observerRef.current?.disconnect();
-      if (!node || !canLoadMore) return;
+  const handleLoadMore = useCallback(async () => {
+    await fetchNextPage();
+  }, [fetchNextPage]);
 
-      observerRef.current = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !isFetchingNextPage) {
-            fetchNextPage();
-          }
-        },
-        {
-          threshold: 0.1,
-        },
-      );
+  const renderPost = useCallback((post: PostData) => {
+    return <CapconsPost data={post} />;
+  }, []);
 
-      observerRef.current.observe(node);
-    },
-    [canLoadMore, fetchNextPage, isFetchingNextPage],
-  );
+  const getPostKey = useCallback((post: PostData, index: number) => {
+    return post.id || `${post.sourceType ?? "post"}-${index}`;
+  }, []);
+
+  const FeedLoader = useCallback(() => {
+    return (
+      <div className="flex justify-center py-4">
+        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
+          <span>Loading more items...</span>
+        </div>
+      </div>
+    );
+  }, []);
 
   if (!feedsData) return null;
 
@@ -96,21 +98,16 @@ export function ProfilePinned() {
       <SuggestedCard type={type} />
       <InfiniteScroll
         items={posts}
-        hasNextPage={hasNextPage}
+        hasNextPage={canLoadMore}
         isLoading={isFetchingNextPage}
-        onLoadMore={async () => {
-          await fetchNextPage();
-        }}
-        renderItem={(post) => <CapconsPost data={post} />}
+        onLoadMore={handleLoadMore}
+        renderItem={renderPost}
+        getItemKey={getPostKey}
+        virtualized={false}
+        maxRenderedItems={40}
+        estimateSize={() => 520}
         threshold={100}
-        loader={() => (
-          <div className="flex justify-center py-4">
-            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-              <span>Loading more items...</span>
-            </div>
-          </div>
-        )}
+        loader={FeedLoader}
         endMessage={null}
       />
     </div>

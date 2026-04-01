@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useCallback } from "react";
 import { FeedsHeader } from "@/components/layout/feedsHeader";
 import { HomeSidebar } from "./_components/HomeSidebar";
 import { withOnboardingGuard } from "../(auth)/register/_components/guard";
@@ -9,6 +9,7 @@ import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 import dynamic from "next/dynamic";
 import PostLoader from "./_components/PostLoader";
 import EditorLoader from "./_components/EditorLoader";
+import type { PostData } from "@/components/feed/type";
 
 const MinimalExample = dynamic(
   () =>
@@ -34,6 +35,29 @@ const Socail = () => {
     isFetchingNextPage,
   } = useGetFeedsInfinite();
   const { mutateAsync: createPost } = useCreatePost();
+
+  const handleLoadMore = useCallback(async () => {
+    await fetchNextPage();
+  }, [fetchNextPage]);
+
+  const renderPost = useCallback((post: PostData) => {
+    return <CapconsPost data={post} />;
+  }, []);
+
+  const getPostKey = useCallback((post: PostData, index: number) => {
+    return post.id || `${post.sourceType ?? "post"}-${index}`;
+  }, []);
+
+  const FeedLoader = useCallback(() => {
+    return (
+      <div className="flex justify-center py-4">
+        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
+          <span>Loading more items...</span>
+        </div>
+      </div>
+    );
+  }, []);
 
   return (
     <>
@@ -84,19 +108,15 @@ const Socail = () => {
           items={posts}
           hasNextPage={hasNextPage}
           isLoading={isFetchingNextPage}
-          onLoadMore={async () => {
-            await fetchNextPage();
-          }}
-          renderItem={(post) => <CapconsPost data={post} />}
+          onLoadMore={handleLoadMore}
+          renderItem={renderPost}
+          getItemKey={getPostKey}
+          virtualized={false}
+          maxRenderedItems={40}
+          estimateSize={() => 520}
           threshold={100}
-          loader={() => (
-            <div className="flex justify-center py-4">
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                <span>Loading more items...</span>
-              </div>
-            </div>
-          )}
+          overscan={5}
+          loader={FeedLoader}
           endMessage={null}
         />
       </div>

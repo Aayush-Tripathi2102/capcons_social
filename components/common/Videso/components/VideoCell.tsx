@@ -1,185 +1,85 @@
-"use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
+import { useMediaVisibility } from "@/components/media/hooks/useMediaVisibility";
+import { useInView } from "react-intersection-observer";
+import { MediaVideo } from "../types";
 import {
   EMPTY_STYLE,
   SINGLE_VIDEO_MAX_HEIGHT,
-  SINGLE_VIDEO_MAX_WIDTH,
-  getVideoVisiblityConfig,
   VideoPostVisibilityState,
+  getVideoVisiblityConfig,
 } from "../utils";
-import { MediaVideo } from "../types";
-import Image from "next/image";
-import { Skeleton } from "@/components/ui/skeleton";
+import { InlineVideoLayer } from "./InlineVideoLayer";
 
 export default function VideoCell({
   video,
   overlay,
   className = "",
   style = EMPTY_STYLE,
-  /**
-   * isThumbnail = true → always render as a static thumbnail image (grid cells
-   * that open a lightbox; we never want to load video bytes here).
-   */
   isThumbnail = false,
   onClick,
   forcePause = false,
   respectVideoAspectRatio = false,
-  visibilityState = VideoPostVisibilityState.INACTIVE,
-  timeMapRef,
+  visibilityState,
+  onLoaded,
 }: {
   video: MediaVideo;
   overlay?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
   isThumbnail?: boolean;
-  onClick?: (e: React.MouseEvent) => void;
+  onClick?: (event: React.MouseEvent) => void;
   forcePause?: boolean;
   respectVideoAspectRatio?: boolean;
   visibilityState?: VideoPostVisibilityState;
-  timeMapRef?: React.MutableRefObject<Record<string, number>>;
+  onLoaded?: () => void;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const manualPauseRef = useRef(false);
+  const { ref: visibilityRef, inView } = useMediaVisibility({
+    active: true,
+    disabled: isThumbnail || visibilityState !== undefined,
+  });
 
-  const [inViewport, setInViewport] = useState(false);
-  const [status, setStatus] = useState<"loading" | "loaded" | "error">(
-    "loading",
+  const { ref: autoPlayRef, inView: isFullyInView } = useInView({
+    threshold: 0.5,
+    fallbackInView: false,
+    skip: forcePause || isThumbnail || visibilityState !== undefined,
+  });
+
+  const setRefs = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      visibilityRef(node);
+      autoPlayRef(node);
+    },
+    [visibilityRef, autoPlayRef],
   );
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
 
-  const wrapperRef = useCallback((el: HTMLDivElement | null) => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
+  const localVisibilityState =
+    visibilityState !== undefined
+      ? visibilityState
+      : forcePause || isThumbnail
+        ? VideoPostVisibilityState.INACTIVE
+        : isFullyInView
+          ? VideoPostVisibilityState.ACTIVE
+          : inView
+            ? VideoPostVisibilityState.ADJACENT
+            : VideoPostVisibilityState.INACTIVE;
 
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) {
-          setPlaying(false);
-        }
-        setInViewport(entry?.isIntersecting ?? false);
-      },
-      {
-        rootMargin: "200px 0px",
-        threshold: 0,
-      },
-    );
-
-    observer.observe(el);
-    observerRef.current = observer;
-  }, []);
-
-  const visibilityConfig = getVideoVisiblityConfig(visibilityState);
-  const autoPlayActive = visibilityState === VideoPostVisibilityState.ACTIVE;
+  const visibilityConfig = getVideoVisiblityConfig(localVisibilityState);
   const shouldRenderVideo =
-    !isThumbnail && inViewport && visibilityConfig.src;
-
+    !isThumbnail && visibilityConfig.src && !forcePause;
   const frameStyle = respectVideoAspectRatio
-    ? { ...style, maxWidth: `${SINGLE_VIDEO_MAX_WIDTH}rem` }
+    ? {
+        ...style,
+        maxHeight: `${SINGLE_VIDEO_MAX_HEIGHT}rem`,
+      }
     : style;
-
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid || !shouldRenderVideo) return;
-
-    let isEffectActive = true;
-
-    if (forcePause || !autoPlayActive) {
-      vid.pause();
-      return () => {
-        isEffectActive = false;
-      };
-    }
-
-    if (manualPauseRef.current) {
-      if (timeMapRef?.current[video.url] && vid.readyState >= 1) {
-        vid.currentTime = timeMapRef.current[video.url];
-      }
-      return () => {
-        isEffectActive = false;
-      };
-    }
-
-    const tryAutoPlay = async () => {
-      if (timeMapRef?.current[video.url] && vid.readyState >= 1) {
-        vid.currentTime = timeMapRef.current[video.url];
-      }
-
-      try {
-        vid.muted = false;
-        setMuted(false);
-        await vid.play();
-      } catch (err: unknown) {
-        if (
-          !isEffectActive ||
-          (err instanceof Error && err.name === "AbortError")
-        ) {
-          return;
-        }
-
-        vid.muted = true;
-        setMuted(true);
-
-        try {
-          if (isEffectActive) {
-            await vid.play();
-          }
-        } catch {}
-      }
-    };
-
-    void tryAutoPlay();
-
-    return () => {
-      isEffectActive = false;
-    };
-  }, [autoPlayActive, forcePause, shouldRenderVideo, timeMapRef, video.url]);
-
-  const togglePlayback = () => {
-    const vid = videoRef.current;
-    if (!vid) return;
-
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      manualPauseRef.current = false;
-    } else {
-      vid.pause();
-      if (autoPlayActive) {
-        manualPauseRef.current = true;
-      }
-    }
-  };
-
-  const toggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    togglePlayback();
-  };
-
-  const handleToggleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault();
-    e.stopPropagation();
-    togglePlayback();
-  };
-
-  const toggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-    videoRef.current.muted = !videoRef.current.muted;
-    setMuted(videoRef.current.muted);
-  };
-
   const mediaClassName = respectVideoAspectRatio
-    ? "mx-auto h-auto w-auto max-w-full object-contain"
-    : "w-full h-full object-cover";
+    ? "mx-auto h-auto w-full max-w-full object-contain"
+    : "h-full w-full object-cover";
 
   return (
     <div
-      ref={wrapperRef}
-      className={`relative overflow-hidden bg-black group ${className} ${
+      ref={setRefs}
+      className={`group relative w-full overflow-hidden bg-black ${className} ${
         isThumbnail ? "cursor-zoom-in" : ""
       }`}
       style={style}
@@ -187,184 +87,27 @@ export default function VideoCell({
       <div
         className={
           respectVideoAspectRatio
-            ? "mx-auto w-fit max-w-full"
-            : "w-full h-full"
+            ? "mx-auto w-full max-w-full"
+            : "h-full w-full"
         }
         style={frameStyle}
       >
-        {video.thumbnail && (
-          <Image
-            src={video.thumbnail}
-            alt="video thumbnail"
-            loading="lazy"
-            width={1280}
-            height={720}
-            className={`${mediaClassName} ${
-              shouldRenderVideo && status === "loaded" ? "hidden" : "block"
-            }`}
-            style={
-              respectVideoAspectRatio
-                ? { maxHeight: `${SINGLE_VIDEO_MAX_HEIGHT}rem` }
-                : undefined
-            }
-          />
-        )}
 
         {shouldRenderVideo && (
-          <div className="relative overflow-hidden">
-            <video
-              ref={videoRef}
-              src={
-                visibilityConfig.src
-                  ? video.url.includes("#t=")
-                    ? video.url
-                    : `${video.url}#t=0.001`
-                  : undefined
-              }
-              poster={video.thumbnail ?? undefined}
-              muted={muted}
-              loop
-              playsInline
-              preload={visibilityConfig.preload}
-              className={`${mediaClassName} transition-opacity duration-300 object-cover!`}
-              style={
-                respectVideoAspectRatio
-                  ? { maxHeight: `${SINGLE_VIDEO_MAX_HEIGHT}rem` }
-                  : undefined
-              }
-              onLoadStart={() => {
-                setStatus("loading");
-                setPlaying(false);
-              }}
-              onLoadedData={() => setStatus("loaded")}
-              onError={() => setStatus("error")}
-              onLoadedMetadata={(e) => {
-                if (timeMapRef?.current[video.url]) {
-                  e.currentTarget.currentTime = timeMapRef.current[video.url];
-                }
-              }}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-              onTimeUpdate={(e) => {
-                if (timeMapRef && !forcePause) {
-                  timeMapRef.current[video.url] = e.currentTarget.currentTime;
-                }
-              }}
-              onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
-            />
-
-            {status === "loading" && (
-              <Skeleton className="absolute inset-0 w-full h-full pointer-events-none" />
-            )}
-          </div>
+          <InlineVideoLayer
+            video={video}
+            mediaClassName={mediaClassName}
+            onClick={onClick}
+            overlay={overlay}
+            preload={visibilityConfig.preload}
+            respectVideoAspectRatio={respectVideoAspectRatio}
+            visibilityState={localVisibilityState}
+            onLoaded={onLoaded}
+          />
         )}
       </div>
 
       {overlay}
-
-      {!isThumbnail && shouldRenderVideo && !overlay && (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={toggle}
-          onKeyDown={handleToggleKeyDown}
-          aria-label={playing ? "Pause" : "Play"}
-          className="absolute inset-0 flex items-center justify-center cursor-pointer focus:outline-none"
-        >
-          {!playing && (
-            <span className="bg-black/60 rounded-full p-3 backdrop-blur-sm transition-opacity opacity-90 group-hover:opacity-100">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="white"
-                className="w-7 h-7"
-              >
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
-          )}
-        </div>
-      )}
-
-      {!isThumbnail && shouldRenderVideo && playing && !overlay && (
-        <div className="absolute bottom-2 right-2 flex items-center gap-2">
-          <button
-            onClick={toggleMute}
-            aria-label={muted ? "Unmute" : "Mute"}
-            className="bg-black/60 rounded-full p-1.5 backdrop-blur-sm focus:outline-none"
-          >
-            {muted ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="white"
-                className="w-4 h-4"
-              >
-                <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97V10.18l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zm-14.27-9L3 4.73 7.27 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.73 3zM12 4L9.91 6.09 12 8.18V4z" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="white"
-                className="w-4 h-4"
-              >
-                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-              </svg>
-            )}
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-
-              if (onClick) {
-                onClick(e);
-                return;
-              }
-
-              const vid = videoRef.current;
-              if (!vid) return;
-
-              if (!document.fullscreenElement) {
-                if (vid.requestFullscreen) {
-                  vid.requestFullscreen().catch(() => {});
-                } else if ("webkitRequestFullscreen" in vid) {
-                  (
-                    vid as HTMLVideoElement & {
-                      webkitRequestFullscreen: () => void;
-                    }
-                  ).webkitRequestFullscreen();
-                }
-              } else if (document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
-              } else if ("webkitExitFullscreen" in document) {
-                (
-                  document as Document & {
-                    webkitExitFullscreen: () => void;
-                  }
-                ).webkitExitFullscreen();
-              }
-            }}
-            aria-label="Toggle Fullscreen"
-            className="bg-black/60 rounded-full p-1.5 backdrop-blur-sm focus:outline-none"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2.5}
-              stroke="white"
-              className="w-4 h-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"
-              />
-            </svg>
-          </button>
-        </div>
-      )}
     </div>
   );
 }

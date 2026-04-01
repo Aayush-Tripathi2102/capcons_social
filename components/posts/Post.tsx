@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
-import { NestedMedia } from "./_components/NestedComponent";
+import { NestedMedia } from "../common/NestedComponent";
 import { XPostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
 import { TFeedResponse } from "@/hooks/api";
@@ -59,13 +59,14 @@ export function XPost({ data }: { data: TFeedResponse["items"][number] }) {
 
   if (!content) return null;
 
-  const textContent = 'content' in content 
-    ? content.content 
-    : 'description' in content 
-      ? content.description 
-      : 'details' in content 
-        ? content.details 
-        : undefined;
+  const textContent =
+    "content" in content
+      ? content.content
+      : "description" in content
+        ? content.description
+        : "details" in content
+          ? content.details
+          : undefined;
 
   return (
     <div className={cn("border-t! border-border! bg-card p-4")}>
@@ -142,9 +143,7 @@ export function XPost({ data }: { data: TFeedResponse["items"][number] }) {
 
           {/* Content */}
           {textContent && (
-            <p className="text-sm mt-1 whitespace-pre-wrap">
-              {textContent}
-            </p>
+            <p className="text-sm mt-1 whitespace-pre-wrap">{textContent}</p>
           )}
 
           {/* Link Preview — only shown if no other rich media */}

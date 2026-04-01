@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const cookieOptions: any = {
       path: "/",
       maxAge: 0,
-      sameSite: "lax",
+      sameSite: "none",
       secure: false,
     };
 

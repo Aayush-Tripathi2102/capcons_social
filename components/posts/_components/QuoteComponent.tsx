@@ -1,6 +1,6 @@
 import { XPostProps } from "./type";
 import { Quote } from "lucide-react";
-import { NestedMedia } from "./NestedComponent";
+import { NestedMedia } from "../../common/NestedComponent";
 
 export function QuoteComponent({
   original,
