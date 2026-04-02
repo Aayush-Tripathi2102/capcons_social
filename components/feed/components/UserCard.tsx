@@ -48,7 +48,7 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
 
   return (
     <PreviewCard open={isOpen} onOpenChange={setIsOpen}>
-      <PreviewCardTrigger delay={0} render={children} />
+      <PreviewCardTrigger delay={0} closeDelay={0} render={children} />
       <PreviewCardPopup
         align="start"
         sideOffset={5}
