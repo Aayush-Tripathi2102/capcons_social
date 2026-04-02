@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { cn } from "@/lib/utils";
-import PostAuthorAvtar from "./PostAuthorAvtar";
-import PostBodyHeader from "./PostBodyHeader";
+import PostHeader from "./PostHeader";
 import PostBodyTags from "./PostBodyTags";
 import PostBodyContent from "./PostBodyContent";
 import { PostLinkPreview } from "@/components/posts/PostLinkPreview";
@@ -16,7 +14,6 @@ import {
   CapconsPostSlotClassNames,
   PostData,
 } from "../type";
-import { UserCard } from "./UserCard";
 
 export default function PostBody({
   sections,
@@ -25,6 +22,7 @@ export default function PostBody({
   data,
   disableInteractions = false,
   isRepostContent = false,
+  authorType,
 }: {
   sections: CapconsPostResolvedSections;
   engagement: CapconsPostResolvedEngagementConfig;
@@ -32,15 +30,10 @@ export default function PostBody({
   data: PostData;
   disableInteractions?: boolean;
   isRepostContent?: boolean;
+  authorType: "circle" | "user";
 }) {
   const {
-    author,
-    username,
-    avatar,
     content,
-    time,
-    verified,
-    verifiedType = "blue",
     media,
     labels,
     replyTo,
@@ -57,50 +50,12 @@ export default function PostBody({
   };
 
   return (
-    <div className="flex gap-3">
-      {!isRepostContent && sections.avatar && (
-        <PostAuthorAvtar
-          avatar={avatar || ""}
-          className={slotClassNames?.avatar}
-        />
-      )}
-
-      <div className={cn("min-w-0 flex-1", slotClassNames?.body)}>
-        {sections.header && !isRepostContent && (author || username || time) && (
-          <PostBodyHeader
-            author={author || ""}
-            username={username || ""}
-            time={time || ""}
-            verified={verified || false}
-            verifiedType={verifiedType || "blue"}
-            headerClassName={slotClassNames?.header}
-          />
-        )}
-
-        {sections.header && isRepostContent && (author || username || time) && (
-          <div
-            className={cn(
-              "mb-2 flex items-center gap-2",
-              slotClassNames?.repostHeader,
-            )}
-          >
-            {sections.avatar && (
-              <PostAuthorAvtar
-                avatar={avatar || ""}
-                className={slotClassNames?.avatar}
-              />
-            )}
-            <PostBodyHeader
-              author={author || ""}
-              username={username || ""}
-              time={time || ""}
-              verified={verified || false}
-              verifiedType={verifiedType || "blue"}
-              headerClassName={slotClassNames?.header}
-            />
-          </div>
-        )}
-
+    <PostHeader
+      type={isRepostContent ? "repost" : "post"}
+      sections={sections}
+      slotClassNames={slotClassNames}
+      data={data}
+    >
         {sections.replyContext && replyTo && (
           <PostReplyContext
             replyTo={replyTo || ""}
@@ -122,8 +77,6 @@ export default function PostBody({
             contentClassName={slotClassNames?.content}
           />
         )}
-
-        <UserCard/>
 
         {sections.linkPreview && !media && content && (
           <PostLinkPreview content={content || ""} />
@@ -166,16 +119,15 @@ export default function PostBody({
           actionClassName={slotClassNames?.engagementAction}
         />
 
-        {commentBox && (
-          <div className="mt-4">
-            <PostComment
-              className={slotClassNames?.comment}
-              inputClassName={slotClassNames?.commentInput}
-              buttonClassName={slotClassNames?.commentButton}
-            />
-          </div>
-        )}
-      </div>
-    </div>
+      {commentBox && (
+        <div className="mt-4">
+          <PostComment
+            className={slotClassNames?.comment}
+            inputClassName={slotClassNames?.commentInput}
+            buttonClassName={slotClassNames?.commentButton}
+          />
+        </div>
+      )}
+    </PostHeader>
   );
 }

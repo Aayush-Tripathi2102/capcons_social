@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
   UseSuspenseQueryOptions,
   useQuery,
+  UseQueryOptions,
 } from "@tanstack/react-query";
 
 import { apiRequest } from "@/config/clientConfig";
@@ -22,6 +23,7 @@ import {
   TCircleMembershipRoleResponse,
   TUpdateCircleProfileDTO,
   TProfileAccordingToType,
+  TCircleProfileBySlugResponse,
 } from "./types";
 import { queryKeys } from "@/lib/query-keys";
 import { profileQueryKeys } from "../profile";
@@ -32,6 +34,7 @@ export const circleStandaloneKeys = {
   getUserCircleIds: "user-circle-ids",
   getMiniCircles: "circles-mini",
   getProfile: "circle-profile",
+  getProfileBySlug: "circle-profile-by-slug",
 } as const;
 
 export const circleQueryKeys = {
@@ -40,6 +43,8 @@ export const circleQueryKeys = {
     [circleStandaloneKeys.getMiniCircles, { circleIds }] as const,
   getProfile: (circleId: string) =>
     [circleStandaloneKeys.getProfile, { circleId }] as const,
+  getProfileBySlug: (slug: string) =>
+    [circleStandaloneKeys.getProfile, { slug }] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -74,6 +79,15 @@ export const fetchCircleProfile = async (
   return data;
 };
 
+export const fetchCircleProfileBySlug = async (
+  slug: string,
+): Promise<TCircleProfileBySlugResponse> => {
+  const { data } = await apiRequest.get<TCircleProfileBySlugResponse>(
+    API_ENDPOINTS.circles.profileBySlug(slug),
+  );
+  return data;
+};
+
 /* -------------------------------------------------------------------------- */
 /*                              Query Hooks                                   */
 /* -------------------------------------------------------------------------- */
@@ -93,43 +107,46 @@ export const useGetCirclesMini = (circleIds: string[]) => {
 };
 
 
-export const useGetProfileAccordingToType = (type: "circle" | "user", id: string) => {
-    const queryKey = type === "circle" ? circleQueryKeys.getProfile(id) : profileQueryKeys.getBySlug(id);
-    const queryFn = type === "circle" ? () => fetchCircleProfile(id) : () => fetchProfileBySlug(id);
+export const useGetProfileAccordingToType = ({type, id, enabled=false}: {type: "circle" | "user", id: string, enabled?: boolean}) => {
+    const queryKey = type === "circle" ? circleQueryKeys.getProfileBySlug(id) : profileQueryKeys.getBySlug(id);
+    const queryFn = type === "circle" ? () => fetchCircleProfileBySlug(id) : () => fetchProfileBySlug(id);
 
-    return useSuspenseQuery({
+    return useQuery({
       queryKey,
-      queryFn: queryFn as () => Promise<TCircleProfileResponse | TProfileResponse>,
+      queryFn: queryFn as () => Promise<
+        TCircleProfileBySlugResponse | TProfileResponse
+      >,
+      enabled,
       select: (data): TProfileAccordingToType => {
         if (type === "circle") {
-          const circle = (data as TCircleProfileResponse).data;
+          const circle = (data as TCircleProfileBySlugResponse).data;
           return {
-            pfp_url: circle.logo_url,
-            cover_url: circle.cover_image_url,
-            slug: circle.slug,
-            name: circle.circle_name,
-            description: circle.description || "",
-            members_count: circle.member_count,
-            total_post: circle.total_posts,
-            tagline: circle.tagline,
-            genre: circle.genre,
-            id: circle._id,
+            pfp_url: circle?.profile?.logo_url,
+            cover_url: circle?.profile?.cover_image_url,
+            slug: circle?.slug,
+            name: circle?.circle_name,
+            description: circle?.profile?.description || "",
+            members_count: circle?.members?.length,
+            total_post: 0,
+            tagline: circle?.profile?.tagline,
+            genre: circle?.profile?.genre,
+            id: circle?._id,
           };
         }
         const profile = (data as TProfileResponse).data;
         return {
-          pfp_url: profile.pfp_url,
+          pfp_url: profile?.pfp_url,
           cover_url: null,
-          slug: profile.userslug,
-          name: profile.name,
-          description: profile.description || "",
-          members_count: profile.friend_count,
-          total_post: profile.post_count,
+          slug: profile?.userslug,
+          name: profile?.name,
+          description: profile?.description || "",
+          members_count: profile?.friend_count,
+          total_post: profile?.post_count,
           tagline: null,
           genre: null,
-          id: profile._id,
+          id: profile?._id,
         };
-      }
+      },
     });
   }
 
@@ -179,6 +196,54 @@ export const useGetCircleProfile = (
     ...options,
   });
 };
+// export const useGetCircleProfileBySlug = (
+//   {slug, enabled}: {slug: string, enabled: boolean},
+//   options: Omit<
+//     UseQueryOptions<
+//       TCircleProfileBySlugResponse,
+//       Error,
+//       TCircleProfileUI,
+//       ReturnType<typeof circleQueryKeys.getProfileBySlug>
+//     >,
+//     "queryKey" | "queryFn"
+//   > = {},
+// ) => {
+
+//   return useQuery({
+//     queryKey: circleQueryKeys.getProfileBySlug(slug),
+//     queryFn: () => fetchCircleProfileBySlug(slug),
+//     enabled,
+//     select: (res): TCircleProfileUI => {
+//       const circle = res.data;
+//       return {
+//         id: circle._id,
+//         name: circle.circle_name,
+//         slug: circle.slug,
+//         tagline: circle.profile.tagline || "",
+//         description: circle.profile.description || "",
+//         profile_picture: circle.profile.logo_url || "",
+//         cover_image: circle.profile.cover_image_url || "",
+//         cover_video: circle.profile.cover_video_url,
+//         circle_type: circle.privacy_level || 0,
+//         language: circle.language || "",
+//         createdAt: circle.created_at
+//           ? new Date(circle.created_at).toLocaleDateString("en-GB")
+//           : "Unknown",
+//         followers_count: circle.members?.length || 0,
+//         posts_count: 0,
+//         website: circle.website,
+//         color_1_hex: circle.profile.color_1_hex,
+//         dark_color_1_hex: circle.profile.dark_color_1_hex,
+//         domain_type: circle.profile.domain_type,
+//         genre: circle.profile.genre,
+//         estimated_community_size: circle.profile.estimated_community_size,
+//         members: circle.members || [],
+//       };
+//     },
+//     ...options,
+//   });
+// };
+
 
 /* -------------------------------------------------------------------------- */
 /*                           Mutation Functions                               */

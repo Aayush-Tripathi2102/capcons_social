@@ -1,5 +1,4 @@
 import React from "react";
-import CircleHeader from "./_components/CircleHeader";
 import {
   Profile,
   ProfileActions,
@@ -10,16 +9,17 @@ import {
   ProfileStats,
   ProfileTabs,
 } from "@/features/profile";
+import CircleHeader from "./_components/CircleHeader";
 
 export default async function CircleProfilePage({
   params,
 }: {
-  params: Promise<{ circleId: string }>;
+  params: Promise<{ circleslug: string }>;
 }) {
-  const { circleId } = await params;
+  const { circleslug } = await params;
   return (
     <>
-        <Profile id={circleId} type="circle" className="border-none!">
+        <Profile id={circleslug} type="circle" className="border-none!">
           <div className="flex-1 bg-card w-full pb-20 min-h-svh">
             <CircleHeader />
             <div className="flex flex-col">

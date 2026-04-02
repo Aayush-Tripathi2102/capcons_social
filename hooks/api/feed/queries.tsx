@@ -204,6 +204,7 @@ export const mapTPostToXPost = (
     labels: item?.tags || [],
     bookmarks: item?.is_bookmarked ? "1" : "0",
     object_links: item?.object_links || [],
+    authorType: item?.author_type as "circle" | "user",
   };
 };
 
@@ -459,6 +460,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             sensitive: false,
             bookmarks: contentObj.is_bookmarked ? "1" : "0",
             object_links: item?.content?.object_links || [],
+            authorType: (item?.author_type === "circle" ? "circle" : "user") as "circle" | "user",
           };
         }),
       ),
@@ -756,6 +758,7 @@ export const useGetBookmarks = () => {
           labels: post.tags,
           bookmarks: post.is_bookmarked ? "1" : "0",
           object_links: post.object_links,
+          authorType: (post.author_type === "circle" ? "circle" : "user") as "circle" | "user",
         };
       }),
   });

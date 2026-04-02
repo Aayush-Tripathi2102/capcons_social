@@ -114,6 +114,7 @@ export interface XPostProps {
     sourceType?: string;
     resharePid?: string;
     isLiked?: boolean;
+    authorType?: "circle" | "user";
     isBookmarked?: boolean;
     authorId?: string;
     isPoll?: boolean;

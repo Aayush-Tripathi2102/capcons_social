@@ -58,7 +58,7 @@ const Socail = () => {
       </div>
     );
   }, []);
-
+console.log(posts)
   return (
     <>
       <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">

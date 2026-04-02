@@ -40,6 +40,81 @@ export interface TCircleProfileResponse extends TApiBaseResponse {
   data: TCircleProfile;
 }
 
+export interface TCircleProfileBySlugResponse {
+  data: {
+    _id: string;
+    circle_name: string;
+    slug: string;
+    profile: {
+      color_1_hex: string;
+      dark_color_1_hex: string;
+      description: string;
+      tagline: string;
+      logo_url: string;
+      dark_logo_url: string;
+      cover_image_url: string;
+      cover_video_url: string;
+      location: string;
+      domain_type: string;
+      genre: string;
+      estimated_community_size: number;
+      typography: string;
+      goal: string;
+      revenue: string;
+    };
+    store: null;
+    social: {
+      email: string;
+      instagram: string;
+      youtube: string;
+      xlink: string;
+    };
+    interest: null;
+    website: string;
+    is_enterprise: boolean;
+    integration: {
+      sendgrid_api: string;
+      ga4: {
+        property_id: string;
+        google_id: string;
+        gtm_id: string;
+        rtoken: string;
+        atoken: string;
+      };
+      meta_pixel_id: string;
+      stripe_secret: string;
+      stripe_webhook_secret: string;
+      razorpay_key: string;
+      razorpay_salt: string;
+      payu_key: string;
+      payu_salt: string;
+      gokwik: {
+        env: string;
+        merchant_id: string;
+        secret: string;
+        api_secret: string;
+        app_id: string;
+      };
+      moengage: {
+        app_id: string;
+        cluster: string;
+        debug_logs: number;
+      };
+      shipway: {
+        account_no: string;
+        pass: string;
+      };
+    };
+    members: string[];
+    privacy_level: number;
+    billing_id: string;
+    payables: null;
+    currency: string;
+    language: string;
+    created_at: string;
+  };
+}
+
 export interface TProfileAccordingToType {
   pfp_url: string;
   cover_url: string | null;

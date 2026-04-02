@@ -1,9 +1,6 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { profileQueryKeys, TProfileResponse } from "@/hooks/api";
-import { fetchSelfProfile } from "@/hooks/api/profile/queries";
 import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
 import { TProfileAccordingToType } from "@/hooks/api/circles/types";
 
@@ -25,10 +22,10 @@ export function ProfileProvider({
   children: React.ReactNode;
   type?: "user" | "circle";
 }) {
-  const { data: profileData, isLoading } = useGetProfileAccordingToType(type, id);
+  const { data: profileData, isLoading } = useGetProfileAccordingToType({type, id, enabled: true});
 
   return (
-    <ProfileContext.Provider value={{ id: profileData?.id ?? "", data: profileData, isLoading, type }}>
+    <ProfileContext.Provider value={{ id: profileData?.id ?? "", data: profileData!, isLoading, type }}>
       {children}
     </ProfileContext.Provider>
   );

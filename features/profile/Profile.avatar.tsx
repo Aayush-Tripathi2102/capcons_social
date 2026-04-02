@@ -41,7 +41,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
   if (isLoading) {
     return (
       <Skeleton
-        className={cn(avatarSizeVariants({ size }), "rounded-full", className)}
+        className={cn(avatarSizeVariants({ size }), "ring-1! rounded-full", className)}
       />
     );
   }

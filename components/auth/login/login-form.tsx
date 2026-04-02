@@ -91,6 +91,9 @@ export function LoginForm() {
                 localStorageService.setActiveWorkspaceId(
                   "674e9cf6477a49f180248d72",
                 );
+                localStorageService.setActiveCircleSlug(
+                    "capcons",
+                );
                 localStorageService.setActiveUserIsVerified(
                   data.is_verified ? "true" : "false",
                 );

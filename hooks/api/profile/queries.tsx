@@ -120,6 +120,63 @@ export const useGetProfile = (
   });
 };
 
+export const useGetProfileBySlug = (
+  {slug,enabled}:{
+    slug:string,
+    enabled:boolean,
+  },
+  options: Omit<
+    UseQueryOptions<
+      TProfileByUserslugResponse,
+      Error,
+      TProfileUI,
+      ReturnType<typeof profileQueryKeys.getBySlug>
+    >,
+    "queryKey" | "queryFn"
+  > = {},
+) => {
+  return useQuery({
+    queryKey: profileQueryKeys.getBySlug(slug),
+    queryFn: ()=>fetchProfileBySlug(slug),
+    enabled: enabled,
+    select: (res): TProfileUI => {
+      const profile = res.data;
+      return {
+        id: profile._id,
+        name: profile.name,
+        username: profile.userslug,
+        bio: profile.description || "No bio provided",
+        profile_picture: profile.pfp_url,
+        posts_count: 0,
+        followers_count: profile.friend_count,
+        following_count: profile.circle_count,
+        slug: profile.userslug,
+        story: profile.story,
+        category: profile.category,
+        designation: profile.designation,
+        business_url: profile.business_url,
+        youtube: profile.youtube,
+        instagram: profile.instagram,
+        xlink: profile.xlink,
+        education: profile.education,
+        experience: profile.experience,
+        pronouns: profile.pronouns,
+        gender: profile.gender,
+        onboarding_step: profile.onboarding_step,
+        dob: profile.dob,
+        interests: profile.interests,
+        color_card_id: profile.color_card_id,
+        is_profile_private: profile.is_profile_private,
+        post_count: profile.post_count,
+        invitation_count: profile.invitation_count,
+        conn_status: profile.conn_status,
+        circle_count: profile.circle_count,
+      };
+    },
+    ...options,
+  });
+};
+
 /* -------------------------------------------------------------------------- */
 /*                           Mutation Functions                               */
 /* -------------------------------------------------------------------------- */

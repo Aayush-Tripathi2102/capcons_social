@@ -39,8 +39,8 @@ export default function CapconsPost({
     promoted,
     bookmarks,
     isRetweeted,
+    authorType,
   } = resolvedData;
-
   const hasEngagementData = [replies, retweets, likes, views, bookmarks].some(
     (value) => value !== undefined,
   );
@@ -115,6 +115,7 @@ export default function CapconsPost({
         slotClassNames={resolvedSlotClassNames}
         data={resolvedData}
         disableInteractions={disableInteractions}
+        authorType={authorType||"user"}
       />
     </div>
   );
