@@ -43,7 +43,7 @@ function PostBodyHeader({
         )}
         {time && (
           <span className="text-xs text-muted-foreground truncate shrink-0">
-            · {formatDateDistanceToNow(time)}
+            &bull;{" "}{formatDateDistanceToNow(time)}
           </span>
         )}
       </div>

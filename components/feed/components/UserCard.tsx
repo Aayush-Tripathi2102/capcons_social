@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/preview-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
-import { useGetProfileBySlug } from "@/hooks/api/profile/queries";
+import Link from "next/link";
 import React, { useState } from "react";
 
 export interface UserCardProps {
@@ -43,8 +43,13 @@ function UserCardSkeleton() {
 
 export function UserCard({ children, slug, authorType }: UserCardProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { data: profileData, isPending } = useGetProfileAccordingToType({type:authorType, id:slug, enabled:isOpen && !!slug});
-  console.log(profileData)
+  const { data: profileData, isPending } = useGetProfileAccordingToType({
+    type: authorType,
+    id: slug,
+    enabled: isOpen && !!slug,
+  });
+
+  const profileLink = authorType === "user" ? `/social/profile/${slug}` : `/social/circle/${slug}`;
 
   return (
     <PreviewCard open={isOpen} onOpenChange={setIsOpen}>
@@ -60,16 +65,18 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
           <>
             <div className="flex">
               <div className="flex flex-col gap-2">
-                <Avatar className="size-10 cursor-pointer border border-border">
-                  <AvatarImage
-                    src={profileData?.pfp_url}
-                    alt={`'s profile photo`}
-                    className={"border-none! rounded-full"}
-                  />
-                  <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
-                    {profileData?.name?.charAt(0)}
-                  </AvatarFallback>
-                </Avatar>
+                <Link href={profileLink}>
+                  <Avatar className="size-10 cursor-pointer border border-border">
+                    <AvatarImage
+                      src={profileData?.pfp_url}
+                      alt={`'s profile photo`}
+                      className={"border-none! rounded-full"}
+                    />
+                    <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
+                      {profileData?.name?.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
               </div>
               <div className="flex gap-2 w-full justify-end items-center">
                 <Button

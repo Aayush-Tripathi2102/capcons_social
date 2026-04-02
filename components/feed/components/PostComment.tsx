@@ -10,26 +10,31 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useGetProfile } from "@/hooks/api";
+import { useCreateComment, useGetProfile } from "@/hooks/api";
 import { cn, generateFallback } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowUp, Smile } from "lucide-react";
 import { memo, useRef, useState } from "react";
 import { EmojiPicker } from "@/components/posts/_editor";
+import { PostData } from "../type";
 
 function PostComment({
   className,
   inputClassName,
   buttonClassName,
+  data,
 }: {
   className?: string;
   inputClassName?: string;
   buttonClassName?: string;
+  data: PostData;
 }) {
+  const { id } = data;
   const { data: profileData, isLoading } = useGetProfile();
+  const [comment, setComment] = useState("");
+  const { mutateAsync: createComment } = useCreateComment();
   const generatedFallback = generateFallback(profileData?.name || "");
   const [isEmojiOpen, setIsEmojiOpen] = useState(false);
-  const [comment, setComment] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   /** Insert emoji at the current cursor position in the input */
@@ -53,35 +58,65 @@ function PostComment({
     });
   };
 
+  const handleSubmit = () => {
+    if (!comment.trim()) return;
+    createComment({
+      target_type: "post",
+      target_id: id || "",
+      content: comment,
+    });
+    setComment("");
+  };
+
   return (
     <InputGroup
-      className={cn("shadow-none! gap-0! before:shadow-none!", className)}
+      className={cn(
+        "shadow-none! gap-0! before:shadow-none! ring-0! focus-visible:ring-0! focus-visible:border-none! has-focus-visible:border-border!",
+        className,
+      )}
     >
       <InputGroupInput
         ref={inputRef}
         aria-label="Post your comment"
         placeholder="Post your comment"
         type="text"
+        size={"sm"}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
-        className={cn("text-xs sm:text-sm *:[input]:text-xs", inputClassName)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSubmit();
+          }
+        }}
+        autoFocus
+        className={cn(
+          "text-sm font-medium *:[input]:text-sm *:[input]:font-medium",
+          inputClassName,
+        )}
       />
-      <InputGroupAddon align="inline-start" className="py-1 gap-0! -ms-1!">
+      <InputGroupAddon
+        align="inline-start"
+        className="py-1 gap-0! translate-x-.5!"
+      >
         {isLoading ? (
-          <Skeleton className="size-8 rounded-full" />
+          <Skeleton className="size-6 rounded-full" />
         ) : (
-          <Avatar className={"border border-border"}>
+          <Avatar className={"border border-border size-6"}>
             <AvatarImage
               src={profileData?.profile_picture || generatedFallback}
               alt={profileData?.name || ""}
             />
-            <AvatarFallback>
+            <AvatarFallback className={"text-center w-full h-full p-4"}>
               {profileData?.name?.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
         )}
       </InputGroupAddon>
-      <InputGroupAddon align="inline-end" className="py-1 gap-1 -translate-x-1!">
+      <InputGroupAddon
+        align="inline-end"
+        className="py-1 gap-1 -translate-x-1!"
+      >
         <Popover open={isEmojiOpen} onOpenChange={setIsEmojiOpen}>
           <PopoverTrigger
             render={
@@ -89,22 +124,26 @@ function PostComment({
                 size={"icon-sm"}
                 variant={"outline"}
                 aria-label="Open emoji picker"
-                className="flex items-center justify-center size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
               >
                 <Smile className="size-4" />
               </Button>
             }
           />
-          <PopoverContent side="top" align="end" sideOffset={6} className="p-0!">
+          <PopoverContent side="top" align="end" className="p-0!">
             <EmojiPicker onSelect={handleEmojiSelect} />
           </PopoverContent>
         </Popover>
-        <Button size="icon-sm" className={buttonClassName}>
+        <Button
+          onClick={handleSubmit}
+          size="icon-sm"
+          className={buttonClassName}
+        >
           <ArrowUp className="size-4" />
         </Button>
       </InputGroupAddon>
     </InputGroup>
   );
 }
+
 
 export default memo(PostComment);

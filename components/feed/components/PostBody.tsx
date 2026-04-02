@@ -56,72 +56,73 @@ export default function PostBody({
       slotClassNames={slotClassNames}
       data={data}
     >
-        {sections.replyContext && replyTo && (
-          <PostReplyContext
-            replyTo={replyTo || ""}
-            className={slotClassNames?.replyContext}
-          />
-        )}
-
-        {sections.labels && labels && !isRetweeted && labels.length > 0 && (
-          <PostBodyTags
-            labels={labels || []}
-            className={slotClassNames?.labels}
-            labelClassName={slotClassNames?.label}
-          />
-        )}
-
-        {sections.content && content && !isRetweeted && (
-          <PostBodyContent
-            content={content || ""}
-            contentClassName={slotClassNames?.content}
-          />
-        )}
-
-        {sections.linkPreview && !media && content && (
-          <PostLinkPreview content={content || ""} />
-        )}
-
-        {sections.media && media && (
-          <div className={slotClassNames?.media}>
-            <PostBodyMedia
-              data={data}
-              sensitiveRevealed={sensitiveRevealed}
-              setSensitiveRevealed={setSensitiveRevealed}
-              disableInteractions={disableInteractions}
-              sensitiveClassName={slotClassNames?.media}
-            />
-          </div>
-        )}
-
-        {sections.repost && isRetweeted && (
-          <RepostComponent
-            isRepostContent={true}
-            resharePid={data?.resharePid ?? ""}
-          />
-        )}
-
-        <PostEngagement
-          data={data || {}}
-          shouldRenderEngagement={engagement.shouldRender}
-          showCounts={engagement.showCounts}
-          showRetweetCount={engagement.showRetweetCount}
-          showBookmarkCount={engagement.showBookmarkCount}
-          disableInteractions={disableInteractions}
-          showReplyButton={engagement.actions.reply}
-          showRepostButton={engagement.actions.repost}
-          showLikeButton={engagement.actions.like}
-          showViewsButton={engagement.actions.views}
-          showBookmarkButton={engagement.actions.bookmark}
-          showShareButton={engagement.actions.share}
-          onReply={handleReply}
-          engagementClassName={slotClassNames?.engagement}
-          actionClassName={slotClassNames?.engagementAction}
+      {sections.replyContext && replyTo && (
+        <PostReplyContext
+          replyTo={replyTo || ""}
+          className={slotClassNames?.replyContext}
         />
+      )}
+
+      {sections.labels && labels && !isRetweeted && labels.length > 0 && (
+        <PostBodyTags
+          labels={labels || []}
+          className={slotClassNames?.labels}
+          labelClassName={slotClassNames?.label}
+        />
+      )}
+
+      {sections.content && content && !isRetweeted && (
+        <PostBodyContent
+          content={content || ""}
+          contentClassName={slotClassNames?.content}
+        />
+      )}
+
+      {sections.linkPreview && !media && content && (
+        <PostLinkPreview content={content || ""} />
+      )}
+
+      {sections.media && media && (
+        <div className={slotClassNames?.media}>
+          <PostBodyMedia
+            data={data}
+            sensitiveRevealed={sensitiveRevealed}
+            setSensitiveRevealed={setSensitiveRevealed}
+            disableInteractions={disableInteractions}
+            sensitiveClassName={slotClassNames?.media}
+          />
+        </div>
+      )}
+
+      {sections.repost && isRetweeted && (
+        <RepostComponent
+          isRepostContent={true}
+          resharePid={data?.resharePid ?? ""}
+        />
+      )}
+
+      <PostEngagement
+        data={data || {}}
+        shouldRenderEngagement={engagement.shouldRender}
+        showCounts={engagement.showCounts}
+        showRetweetCount={engagement.showRetweetCount}
+        showBookmarkCount={engagement.showBookmarkCount}
+        disableInteractions={disableInteractions}
+        showReplyButton={engagement.actions.reply}
+        showRepostButton={engagement.actions.repost}
+        showLikeButton={engagement.actions.like}
+        showViewsButton={engagement.actions.views}
+        showBookmarkButton={engagement.actions.bookmark}
+        showShareButton={engagement.actions.share}
+        onReply={handleReply}
+        engagementClassName={slotClassNames?.engagement}
+        actionClassName={slotClassNames?.engagementAction}
+      />
 
       {commentBox && (
         <div className="mt-4">
           <PostComment
+            data={data}
             className={slotClassNames?.comment}
             inputClassName={slotClassNames?.commentInput}
             buttonClassName={slotClassNames?.commentButton}

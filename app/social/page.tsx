@@ -10,12 +10,10 @@ import dynamic from "next/dynamic";
 import PostLoader from "./_components/PostLoader";
 import EditorLoader from "./_components/EditorLoader";
 import type { PostData } from "@/components/feed/type";
+import { CreatePostButton } from "./_components/CreatePostButton";
 
 const Editor = dynamic(
-  () =>
-    import("@/components/posts/_editor/editor").then(
-      (mod) => mod.Editor,
-    ),
+  () => import("@/components/posts/_editor/editor").then((mod) => mod.Editor),
   {
     loading: () => <EditorLoader />,
     ssr: false,
@@ -58,7 +56,7 @@ const Socail = () => {
       </div>
     );
   }, []);
-console.log(posts)
+  console.log(posts);
   return (
     <>
       <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">
@@ -119,6 +117,9 @@ console.log(posts)
           loader={FeedLoader}
           endMessage={null}
         />
+        <div className="relative">
+          <CreatePostButton />
+        </div>
       </div>
       <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
         <HomeSidebar />
