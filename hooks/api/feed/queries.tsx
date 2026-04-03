@@ -21,6 +21,7 @@ import {
   TPostResponse,
   TCirclePostResponse,
   TPost,
+  TPollOption,
 } from "./types";
 import {
   XPostProps,
@@ -413,11 +414,13 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             if (contentObj.poll) {
               mObj = {
                 poll: {
-                  options: (contentObj.poll.options || []).map((o) => ({
-                    id: o?.id || "unknown",
-                    name: o?.text || "",
-                    votes: o?.votes || 0,
-                  })),
+                  options: (contentObj.poll.options || []).map(
+                    (o: TPollOption) => ({
+                      id: o?.id || "unknown",
+                      name: o?.text || "",
+                      votes: o?.votes || 0,
+                    }),
+                  ),
                   isVoted: contentObj.is_voted ?? false,
                   votedOptionId: contentObj.vote_option_id,
                 },
@@ -460,7 +463,9 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             sensitive: false,
             bookmarks: contentObj.is_bookmarked ? "1" : "0",
             object_links: item?.content?.object_links || [],
-            authorType: (item?.author_type === "circle" ? "circle" : "user") as "circle" | "user",
+            authorType: (item?.author_type === "circle" ? "circle" : "user") as
+              | "circle"
+              | "user",
           };
         }),
       ),
@@ -758,7 +763,9 @@ export const useGetBookmarks = () => {
           labels: post.tags,
           bookmarks: post.is_bookmarked ? "1" : "0",
           object_links: post.object_links,
-          authorType: (post.author_type === "circle" ? "circle" : "user") as "circle" | "user",
+          authorType: (post.author_type === "circle" ? "circle" : "user") as
+            | "circle"
+            | "user",
         };
       }),
   });

@@ -1,7 +1,9 @@
-import { cn,  formatDateDistanceToNow } from "@/lib/utils";
+import { cn, formatDateDistanceToNow } from "@/lib/utils";
 import { memo } from "react";
 import { VerificationBadge } from "./VerificationBadge";
 import { UserCard } from "./UserCard";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useRouter } from "next/navigation";
 
 function PostBodyHeader({
   author,
@@ -20,17 +22,46 @@ function PostBodyHeader({
   headerClassName?: string;
   authorType: "circle" | "user";
 }) {
+  const isMobile = useIsMobile();
+  const router = useRouter();
+
+  const profileLink =
+    authorType === "user"
+      ? `/social/profile/${username}`
+      : `/social/circle/${username}`;
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+     if (isMobile) {
+       router.push(profileLink);
+     }
+  };
+
+  const UserNameComponent = (
+    <span
+      onClick={handleClick}
+      className="text-sm font-bold truncate hover:underline cursor-pointer underline-offset-2"
+    >
+      {author}
+    </span>
+  );
+
   return (
     <div
       className={cn("flex flex-col justify-center truncate", headerClassName)}
     >
       <div className="flex gap-1 items-center">
         {author && (
-          <UserCard slug={username} authorType={authorType}>
-            <span className="text-sm font-bold truncate hover:underline cursor-pointer underline-offset-2">
-              {author}
-            </span>
-          </UserCard>
+          <>
+            {isMobile ? (
+              <>{UserNameComponent}</>
+            ) : (
+              <UserCard slug={username} authorType={authorType}>
+                {UserNameComponent}
+              </UserCard>
+            )}
+          </>
         )}
         {verified && <VerificationBadge type={verifiedType} />}
       </div>
@@ -43,7 +74,7 @@ function PostBodyHeader({
         )}
         {time && (
           <span className="text-xs text-muted-foreground truncate shrink-0">
-            &bull;{" "}{formatDateDistanceToNow(time)}
+            &bull; {formatDateDistanceToNow(time)}
           </span>
         )}
       </div>

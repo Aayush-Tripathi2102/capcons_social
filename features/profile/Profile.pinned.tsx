@@ -22,7 +22,6 @@ const CapconsPost = dynamic(() => import("@/components/feed/CapconsPost"), {
 
 export function ProfilePinned() {
   const { id, type } = useProfileContext();
-  console.log("id", id)
 
   const { data: profile } = useGetProfile();
   const {

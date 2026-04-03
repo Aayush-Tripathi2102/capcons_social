@@ -1,15 +1,41 @@
 import React from "react";
 import {
   Profile,
-  ProfileActions,
-  ProfileAvatar,
-  ProfileBio,
-  ProfileCover,
-  ProfileIdentity,
-  ProfileStats,
-  ProfileTabs,
 } from "@/features/profile";
 import CircleHeader from "./_components/CircleHeader";
+import { ProfileHeaderSkeleton } from "@/features/profile/skeletons";
+import dynamic from "next/dynamic";
+import ProfileTabLoader from "../../_components/ProfileTabLoader";
+
+const ProfileCover = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileCover),
+  { loading: () => <ProfileHeaderSkeleton /> },
+);
+const ProfileAvatar = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileAvatar),
+  { loading: () => <ProfileHeaderSkeleton /> },
+);
+const ProfileActions = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileActions),
+  { loading: () => <ProfileHeaderSkeleton /> },
+);
+const ProfileIdentity = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileIdentity),
+  { loading: () => <ProfileHeaderSkeleton /> },
+);
+const ProfileBio = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileBio),
+  { loading: () => <ProfileHeaderSkeleton /> },
+);
+const ProfileStats = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileStats),
+  { loading: () => <ProfileHeaderSkeleton /> },
+);
+const ProfileTabs = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileTabs),
+  { loading: () => <ProfileTabLoader /> },
+);
+
 
 export default async function CircleProfilePage({
   params,

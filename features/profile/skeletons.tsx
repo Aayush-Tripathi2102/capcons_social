@@ -8,7 +8,7 @@ export function ProfileHeaderSkeleton() {
       <Skeleton className="w-full h-37.5 sm:h-50" />
       <div className="px-4">
         <div className="flex items-end justify-between -mt-16 mb-3">
-          <Skeleton className="w-32 h-32 rounded-full border-[0.1rem] border-border" />
+          <Skeleton className="w-32 h-32 rounded-full" />
           <Skeleton className="w-26 h-9.5 rounded-full" />
         </div>
         <div className="flex flex-col gap-2 mt-1">

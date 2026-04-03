@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import PostAuthorAvtar from "./PostAuthorAvtar";
 import PostBodyHeader from "./PostBodyHeader";
 import { CapconsPostResolvedSections, CapconsPostSlotClassNames, PostData } from "../type";
+import { memo } from "react";
 
 interface PostHeaderProps {
   type: "post" | "repost";
@@ -11,7 +12,7 @@ interface PostHeaderProps {
   children: React.ReactNode;
 }
 
-export default function PostHeader({
+function PostHeader({
   type,
   sections,
   slotClassNames,
@@ -84,3 +85,5 @@ export default function PostHeader({
     </div>
   );
 }
+
+export default memo(PostHeader);

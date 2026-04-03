@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/api/auth/queries.tsx
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -326,9 +327,11 @@ export const useResetPassword = () => {
 };
 
 export const useLogout = () => {
+  const router = useRouter();
   return useMutation({
     mutationFn: logoutFn,
     onSettled: () => {
+      router.replace(APP_ROUTES.LOGIN);
       localStorageService.clearActiveWorkspaceId();
       localStorageService.clearActiveUserId();
     },

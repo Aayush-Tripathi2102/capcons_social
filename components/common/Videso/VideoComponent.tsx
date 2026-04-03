@@ -89,7 +89,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       >
         {videos.map((video, index) => (
           <VideoItem
-            key={video.url}
+            key={`${video.url} ${index}`}
             video={video}
             index={index}
             videos={videos}

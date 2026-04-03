@@ -150,18 +150,19 @@ interface WaveformBarProps {
 function WaveformBar({ amp, filled, active }: WaveformBarProps) {
   return (
     <motion.div
-      className="flex-1 w-[3px] sm:w-[4px] rounded-full"
+      className={cn(
+        "flex-1 w-[3px] sm:w-[4px] rounded-full transition-colors duration-150",
+        active
+          ? "bg-[hsl(220,80%,65%)]"
+          : filled
+            ? "bg-foreground"
+            : "bg-muted-foreground",
+      )}
       style={{ height: `${Math.max(15, amp * 100)}%` }}
       animate={{
-        backgroundColor: active
-          ? "hsl(220,80%,65%)"
-          : filled
-            ? "var(--foreground)"
-            : "var(--muted-foreground)",
         scaleY: active ? [1, 1.3, 1] : 1,
       }}
       transition={{
-        backgroundColor: { duration: 0.15 },
         scaleY: active
           ? { repeat: Infinity, duration: 0.5, ease: "easeInOut" }
           : { duration: 0 },

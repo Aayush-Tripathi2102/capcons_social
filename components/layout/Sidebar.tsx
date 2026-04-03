@@ -13,22 +13,16 @@ import {
 import { MdLogout } from "react-icons/md";
 import Logo from "../common/logo";
 import { useLogout } from "@/hooks/api";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const isChatPage = pathname === "/social/chat";
-  const router = useRouter();
   const { mutateAsync: logout } = useLogout();
   const handleLogout = async () => {
-    logout(undefined, {
-      onSuccess: () => {
-        router.replace("/login");
-        router.refresh();
-      },
-    });
-    localStorage.clear()
+    logout();
+    localStorage.clear();
     const res = await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",
@@ -39,18 +33,24 @@ export default function Sidebar() {
     }
   };
   return (
-    <div className={cn(
-      "hidden lg:flex fixed h-screen pb-2 justify-between border-r! border-border transition-all duration-300 ease-in-out z-50",
-      isChatPage ? "w-20" : "w-53"
-    )}>
-      <div className={cn(
-        "fixed bottom-0 top-0 flex flex-col transition-all duration-300 ease-in-out",
-        isChatPage ? "w-20" : "w-53"
-      )}>
-        <div className={cn(
-          "px-4 pt-2 transition-all duration-300",
-          isChatPage ? "pl-4" : "pl-2"
-        )}>
+    <div
+      className={cn(
+        "hidden lg:flex fixed h-screen pb-2 justify-between border-r! border-border transition-all duration-300 ease-in-out z-50",
+        isChatPage ? "w-20" : "w-53",
+      )}
+    >
+      <div
+        className={cn(
+          "fixed bottom-0 top-0 flex flex-col transition-all duration-300 ease-in-out",
+          isChatPage ? "w-20" : "w-53",
+        )}
+      >
+        <div
+          className={cn(
+            "px-4 pt-2 transition-all duration-300",
+            isChatPage ? "pl-4" : "pl-2",
+          )}
+        >
           <Logo hideText={isChatPage} />
         </div>
 
@@ -74,7 +74,9 @@ export default function Sidebar() {
           <SidebarItem
             variant="secondary"
             href="/social/chat"
-            icon={<ChatBubbleLeftRightIcon className=" size-5 text-foreground" />}
+            icon={
+              <ChatBubbleLeftRightIcon className=" size-5 text-foreground" />
+            }
             isCompressed={isChatPage}
           >
             Chat
