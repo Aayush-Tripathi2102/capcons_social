@@ -99,7 +99,47 @@ export interface TCircleProfileResponse extends TApiBaseResponse {
   data: TCircleProfile;
 }
 
-export interface TCircleProfileBySlugResponse extends TCircleProfileResponse {}
+export interface TCircleProfileBySlugResponse {
+  data: {
+    _id: string;
+    color_1_hex: string;
+    dark_color_1_hex: string;
+    description: string;
+    tagline: string;
+    logo_url: string;
+    dark_logo_url: string;
+    cover_image_url: string;
+    cover_video_url: string;
+    location: string;
+    domain_type: string;
+    genre: string;
+    estimated_community_size: number;
+    typography: string;
+    goal: string;
+    revenue: string;
+    circle_name: string;
+    slug: string;
+    website: string;
+    currency: string;
+    language: string;
+    privacy: string;
+    member_count: number;
+    members: [
+      {
+        _id: string;
+        user_name: string;
+        name: string;
+        pfp_url: string;
+      },
+    ];
+    total_posts: number;
+    circle_request_status: number;
+    owner_name: string;
+    created_at: string;
+    is_store: boolean;
+  };
+  message: string;
+}
 
 export interface TProfileAccordingToType {
   pfp_url: string;

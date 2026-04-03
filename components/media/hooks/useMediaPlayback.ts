@@ -12,7 +12,7 @@ import {
 import { playbackManager } from "../core/PlaybackManager";
 import { MediaVisibilityState, type MediaKind } from "../core/types";
 
-interface UseMediaPlaybackOptions<TElement extends HTMLMediaElement> {
+interface UseMediaPlaybackOptions {
   kind: Exclude<MediaKind, "image">;
   mediaId: string;
   autoPlay?: boolean;
@@ -30,7 +30,7 @@ export function useMediaPlayback<TElement extends HTMLMediaElement>({
   forcePause = false,
   // onRelease,
   visibilityState = MediaVisibilityState.INACTIVE,
-}: UseMediaPlaybackOptions<TElement>) {
+}: UseMediaPlaybackOptions) {
   const elementRef = useRef<TElement | null>(null);
   const manualPauseRef = useRef(false);
   const reactId = useId();
@@ -148,8 +148,17 @@ export function useMediaPlayback<TElement extends HTMLMediaElement>({
     (event: SyntheticEvent<TElement>) => {
       playbackManager.restoreSession(mediaId, event.currentTarget);
       setMuted(event.currentTarget.muted);
+
+      if (
+        autoPlay &&
+        visibilityState === MediaVisibilityState.ACTIVE &&
+        !manualPauseRef.current &&
+        event.currentTarget.paused
+      ) {
+        void requestPlay();
+      }
     },
-    [mediaId],
+    [autoPlay, mediaId, requestPlay, visibilityState],
   );
 
   const handleTimeUpdate = useCallback(

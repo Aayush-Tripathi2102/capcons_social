@@ -1,6 +1,8 @@
 import { MediaVisibilityState } from "@/components/media/core/types";
 export const SINGLE_VIDEO_MAX_WIDTH = 45;
 export const SINGLE_VIDEO_MAX_HEIGHT = 32;
+export const SINGLE_VIDEO_TALL_MAX_HEIGHT = 40;
+export const SINGLE_VIDEO_PORTRAIT_MAX_HEIGHT = 36;
 export const EMPTY_STYLE: React.CSSProperties = {};
 
 export const MOBILE_BREAKPOINT = 768;
@@ -65,4 +67,20 @@ export const getAspectRatio = (index: number, videos: unknown[]) => {
   if (count === 2) return "3/4";
   if (count === 3) return index === 0 ? "3/4" : "3/2";
   return "1/1";
+};
+
+export const getSingleVideoMaxHeight = (aspectRatio: number | null) => {
+  if (!aspectRatio) {
+    return SINGLE_VIDEO_MAX_HEIGHT;
+  }
+
+  if (aspectRatio < 0.7) {
+    return SINGLE_VIDEO_TALL_MAX_HEIGHT;
+  }
+
+  if (aspectRatio < 1) {
+    return SINGLE_VIDEO_PORTRAIT_MAX_HEIGHT;
+  }
+
+  return SINGLE_VIDEO_MAX_HEIGHT;
 };
