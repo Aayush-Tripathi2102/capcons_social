@@ -27,7 +27,7 @@ const LazyVideoPlayerShell = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative flex min-h-72 w-full items-center justify-center overflow-hidden rounded-[2rem] bg-black">
+      <div className="relative flex min-h-72 w-full items-center justify-center overflow-hidden rounded-4xl bg-black">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.18),transparent_50%)]" />
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-white/70" />
       </div>

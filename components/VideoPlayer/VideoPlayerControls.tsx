@@ -84,7 +84,13 @@ function PlaybackGroup() {
       <TooltipControl
         content="Play or pause"
         trigger={
-          <PlayButton className="media-button--play" render={<Button />}>
+          <PlayButton
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            className="media-button--play"
+            render={<Button />}
+          >
             <RotateCcw className="media-icon media-icon--restart" />
             <Play className="media-icon media-icon--play" />
             <Pause className="media-icon media-icon--pause" />
@@ -127,7 +133,13 @@ function CompactPlaybackGroup() {
       <TooltipControl
         content="Play or pause"
         trigger={
-          <PlayButton className="media-button--play" render={<Button />}>
+          <PlayButton
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            className="media-button--play"
+            render={<Button />}
+          >
             <RotateCcw className="media-icon media-icon--restart" />
             <Play className="media-icon media-icon--play" />
             <Pause className="media-icon media-icon--pause" />
@@ -218,7 +230,11 @@ function CompactUtilityGroup({
   return (
     <div className="media-button-group">
       <VolumePopover />
-      {onExpand ? <ExpandControl onExpand={onExpand} /> : <NativeFullscreenControl />}
+      {onExpand ? (
+        <ExpandControl onExpand={onExpand} />
+      ) : (
+        <NativeFullscreenControl />
+      )}
     </div>
   );
 }

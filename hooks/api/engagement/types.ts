@@ -6,16 +6,18 @@ import type { TComment } from "../feed/types";
 /*                               Request DTOs                                 */
 /* -------------------------------------------------------------------------- */
 
+export type TTargetType = "post" | "comment";
+
 export type TGetCommentsDTO = {
   targetId: string;
-  targetType: string;
+  targetType: TTargetType;
   page?: number;
   length?: number;
 };
 
 export type TCreateCommentDTO = {
   target_id: string;
-  target_type: string;
+  target_type: TTargetType;
   content: string;
   parent_comment_id?: string; // used for replies
 };
