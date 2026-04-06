@@ -49,7 +49,10 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
     enabled: isOpen && !!slug,
   });
 
-  const profileLink = authorType === "user" ? `/social/profile/${slug}` : `/social/circle/${slug}`;
+  const profileLink =
+    authorType === "user"
+      ? `/social/profile/${slug}`
+      : `/social/circle/${slug}`;
 
   return (
     <PreviewCard open={isOpen} onOpenChange={setIsOpen}>
@@ -65,7 +68,12 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
           <>
             <div className="flex">
               <div className="flex flex-col gap-2">
-                <Link href={profileLink}>
+                <Link
+                  href={profileLink}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
+                >
                   <Avatar className="size-10 cursor-pointer border border-border">
                     <AvatarImage
                       src={profileData?.pfp_url}
@@ -150,9 +158,11 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
               </div>
             </div>
             <div>
-              <p className="text-sm font-semibold w-full whitespace-nowrap">
-                {profileData?.name}
-              </p>
+              <Link href={profileLink}>
+                <Button variant={"link"} className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap">
+                  {profileData?.name}
+                </Button>
+              </Link>
               <p className="text-xs text-muted-foreground w-full whitespace-nowrap">
                 @{profileData?.slug} &bull; {profileData?.members_count}{" "}
                 followers

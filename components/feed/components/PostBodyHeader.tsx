@@ -4,6 +4,7 @@ import { VerificationBadge } from "./VerificationBadge";
 import { UserCard } from "./UserCard";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 function PostBodyHeader({
   author,
@@ -33,18 +34,17 @@ function PostBodyHeader({
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
 
-     if (isMobile) {
-       router.push(profileLink);
-     }
+    router.push(profileLink);
   };
 
   const UserNameComponent = (
-    <span
+    <Button
+      variant={"link"}
       onClick={handleClick}
-      className="text-sm font-bold truncate hover:underline cursor-pointer underline-offset-2"
+      className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap"
     >
       {author}
-    </span>
+    </Button>
   );
 
   return (

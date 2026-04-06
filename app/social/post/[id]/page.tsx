@@ -1,7 +1,10 @@
-import React from 'react'
+import { useGetPostById } from '@/hooks/api/feed/queries';
+import React, { use } from 'react'
+import PostWrapper from './PostWrapper'
 
-export default function page() {
+export default function PostDetail({params}: {params: Promise<{id: string}>}) {
+  const {id} =  use(params);
   return (
-    <div>page</div>
+    <PostWrapper id={id} />
   )
 }

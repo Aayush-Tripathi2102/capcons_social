@@ -14,6 +14,8 @@ import {
   CapconsPostSlotClassNames,
   PostData,
 } from "../type";
+import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function PostBody({
   sections,
@@ -22,7 +24,7 @@ export default function PostBody({
   data,
   disableInteractions = false,
   isRepostContent = false,
-  authorType,
+  isRedirect = false,
 }: {
   sections: CapconsPostResolvedSections;
   engagement: CapconsPostResolvedEngagementConfig;
@@ -30,20 +32,16 @@ export default function PostBody({
   data: PostData;
   disableInteractions?: boolean;
   isRepostContent?: boolean;
-  authorType: "circle" | "user";
+  isRedirect?: boolean;
 }) {
-  const {
-    content,
-    media,
-    labels,
-    replyTo,
-    isRetweeted,
-  } = data ?? {};
+  const router = useRouter();
+
+  const { content, media, labels, replyTo, isRetweeted } = data ?? {};
 
   const [sensitiveRevealed, setSensitiveRevealed] = useState(false);
   const [commentBox, setCommentBox] = useState(false);
 
-  const handleReply = async (post: PostData) => {
+  const handleReply = async () => {
     if (engagement.showCommentsDialog) {
       setCommentBox((current) => !current);
     }
@@ -71,36 +69,44 @@ export default function PostBody({
         />
       )}
 
-      {sections.content && content && !isRetweeted && (
-        <PostBodyContent
-          content={content || ""}
-          contentClassName={slotClassNames?.content}
-        />
-      )}
-
-      {sections.linkPreview && !media && content && (
-        <PostLinkPreview content={content || ""} />
-      )}
-
-      {sections.media && media && (
-        <div className={slotClassNames?.media}>
-          <PostBodyMedia
-            data={data}
-            sensitiveRevealed={sensitiveRevealed}
-            setSensitiveRevealed={setSensitiveRevealed}
-            disableInteractions={disableInteractions}
-            sensitiveClassName={slotClassNames?.media}
+      <div
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!isRedirect) return;
+          router.push(`/social/post/${data.id}`);
+        }}
+        className={cn(isRedirect && "cursor-pointer")}
+      >
+        {sections.content && content && !isRetweeted && (
+          <PostBodyContent
+            content={content || ""}
+            contentClassName={slotClassNames?.content}
           />
-        </div>
-      )}
+        )}
 
-      {sections.repost && isRetweeted && (
-        <RepostComponent
-          isRepostContent={true}
-          resharePid={data?.resharePid ?? ""}
-        />
-      )}
+        {sections.linkPreview && !media && content && (
+          <PostLinkPreview content={content || ""} />
+        )}
 
+        {sections.media && media && (
+          <div className={slotClassNames?.media}>
+            <PostBodyMedia
+              data={data}
+              sensitiveRevealed={sensitiveRevealed}
+              setSensitiveRevealed={setSensitiveRevealed}
+              disableInteractions={disableInteractions}
+              sensitiveClassName={slotClassNames?.media}
+            />
+          </div>
+        )}
+
+        {sections.repost && isRetweeted && (
+          <RepostComponent
+            isRepostContent={true}
+            resharePid={data?.resharePid ?? ""} 
+          />
+        )}
+      </div>
       <PostEngagement
         data={data || {}}
         shouldRenderEngagement={engagement.shouldRender}

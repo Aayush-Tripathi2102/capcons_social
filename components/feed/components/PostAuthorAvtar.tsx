@@ -27,9 +27,7 @@ function PostAuthorAvtar({
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
 
-     if (isMobile) {
-       router.push(profileLink);
-     }
+    router.push(profileLink);
   };
 
   const AvatarComponent = (
@@ -39,7 +37,7 @@ function PostAuthorAvtar({
         alt="pfp-image"
         fill
         className="object-cover"
-    />
+      />
     </div>
   );
   return (

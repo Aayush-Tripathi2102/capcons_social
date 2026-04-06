@@ -8,6 +8,8 @@ import {
 } from "./type";
 import PostMeta from "./components/PostMeta";
 import PostBody from "./components/PostBody";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function CapconsPost({
   data,
@@ -26,8 +28,10 @@ export default function CapconsPost({
   sections,
   engagementButtons,
   isRepostContent = false,
+  isRedirect = true,
 }: CapconsPostProps) {
   const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
+  const router = useRouter();
 
   const {
     author,
@@ -85,7 +89,11 @@ export default function CapconsPost({
     body: cn(slotClassNames?.body, bodyClassName),
     header: cn(slotClassNames?.header, headerClassName),
     content: cn(slotClassNames?.content, contentClassName),
-    engagement: cn(slotClassNames?.engagement, 'text-xs! sm:text-sm!', engagementClassName),
+    engagement: cn(
+      slotClassNames?.engagement,
+      "text-xs! sm:text-sm!",
+      engagementClassName,
+    ),
   };
 
   return (
@@ -100,23 +108,22 @@ export default function CapconsPost({
         showMeta={resolvedSections.meta}
         className={resolvedSlotClassNames.meta}
       />
-
-      <PostBody
-        isRepostContent={isRepostContent}
-        sections={resolvedSections}
-        engagement={{
-          shouldRender: shouldRenderEngagement,
-          showCounts,
-          showRetweetCount,
-          showBookmarkCount,
-          showCommentsDialog,
-          actions: resolvedActions,
-        }}
-        slotClassNames={resolvedSlotClassNames}
-        data={resolvedData}
-        disableInteractions={disableInteractions}
-        authorType={authorType||"user"}
-      />
+        <PostBody
+          isRepostContent={isRepostContent}
+          sections={resolvedSections}
+          engagement={{
+            shouldRender: shouldRenderEngagement,
+            showCounts,
+            showRetweetCount,
+            showBookmarkCount,
+            showCommentsDialog,
+            actions: resolvedActions,
+          }}
+          slotClassNames={resolvedSlotClassNames}
+          data={resolvedData}
+          disableInteractions={disableInteractions}
+          isRedirect={isRedirect}
+        />
     </div>
   );
 }

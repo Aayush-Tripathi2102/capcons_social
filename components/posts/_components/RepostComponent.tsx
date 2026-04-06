@@ -42,6 +42,7 @@ export function RepostComponent({
         bookmark: false,
       }}
       disableInteractions={true}
+      isRedirect={false}
     />
   );
 }
