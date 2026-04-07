@@ -87,6 +87,8 @@ export function DiscussionReplyBox({
     try {
       await onSubmit(content);
       setValue("");
+    } catch {
+      return;
     } finally {
       setBusy(false);
     }

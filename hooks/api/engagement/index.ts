@@ -2,6 +2,7 @@
 
 export {
   useGetCommentsInfinite,
+  useCommentReplies,
   useCreateComment,
   useDeleteComment,
   useVotePoll,
@@ -12,7 +13,11 @@ export {
 export type {
   TCommentResponse,
   TCreateCommentDTO,
+  TCreateCommentResponse,
   TDeleteCommentDTO,
+  TEngagementAuthorSnapshot,
+  TEngagementCommentRecord,
+  TEngagementReplyRecord,
   TGetCommentsDTO,
   TVotePollDTO,
   TVotePollResponse,

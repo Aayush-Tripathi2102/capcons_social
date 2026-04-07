@@ -1,6 +1,6 @@
 // hooks/api/engagement/types.ts
 import type { TApiBaseResponse } from "@/hooks/api/shared/types";
-import type { TComment } from "../feed/types";
+import type { TComment, TReply } from "../feed/types";
 
 /* -------------------------------------------------------------------------- */
 /*                               Request DTOs                                 */
@@ -31,6 +31,33 @@ export type TVotePollDTO = {
   option_id: string;
 };
 
+export type TEngagementAuthorSnapshot = {
+  name?: string;
+  avatar?: string;
+};
+
+export type TEngagementReplyRecord = TReply & {
+  _id?: string;
+  author_name?: string;
+  author_pfp_url?: string;
+  author?: TEngagementAuthorSnapshot;
+  content?: string;
+  likes?: number;
+  likes_count?: number;
+};
+
+export type TEngagementCommentRecord = TComment & {
+  _id?: string;
+  author_name?: string;
+  author_pfp_url?: string;
+  author?: TEngagementAuthorSnapshot;
+  content?: string;
+  likes?: number;
+  likes_count?: number;
+  replies?: TEngagementReplyRecord[];
+  replies_count?: number;
+};
+
 /* -------------------------------------------------------------------------- */
 /*                               Response Types                               */
 /* -------------------------------------------------------------------------- */
@@ -38,6 +65,14 @@ export type TVotePollDTO = {
 export type TCommentResponse = TApiBaseResponse & {
   data: TComment[];
   count: number;
+};
+
+export type TCreateCommentResponse = TApiBaseResponse & {
+  data?: {
+    _id?: string;
+    comment_id?: string;
+    reply_id?: string;
+  };
 };
 
 export type TVotePollResponse = TApiBaseResponse;
