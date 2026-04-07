@@ -16,7 +16,7 @@ export function DiscussionItem({
   return (
     <AccordionItem
       className={cn(
-        "relative mt-2 pl-4 before:absolute before:bottom-0 before:left-0 before:top-0 before:w-0.5 before:bg-gradient-to-b before:from-border before:via-border/60 before:to-border/40",
+        "relative mt-2 pl-4 before:absolute before:bottom-0 before:left-0 before:top-0 before:w-0.5 before:bg-linear-to-b before:from-border before:via-border/60 before:to-border/40",
         className,
       )}
       {...props}

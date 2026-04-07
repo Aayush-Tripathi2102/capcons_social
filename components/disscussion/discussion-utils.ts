@@ -25,6 +25,11 @@ const DEPTH_COLORS: string[] = [
   "hsl(160, 65%, 42%)",
 ];
 
+export const ROOT_COMMENT_DEPTH = 2;
+export const MAX_VISIBLE_REPLY_LEVELS = 2;
+export const MAX_VISIBLE_COMMENT_DEPTH =
+  ROOT_COMMENT_DEPTH + MAX_VISIBLE_REPLY_LEVELS;
+
 export function buildCommentMap(comments: Comment[]): CommentMap {
   const map: CommentMap = new Map();
 
@@ -75,6 +80,32 @@ export function dedupeComments(comments: Comment[]) {
       return false;
     }
 
+    if (comment.isOptimistic) {
+      const matchingPersistedComment = comments.find((candidate) => {
+        if (candidate.id === comment.id || candidate.isOptimistic) {
+          return false;
+        }
+
+        const optimisticCreatedAt = new Date(comment.createdAt).getTime();
+        const persistedCreatedAt = new Date(candidate.createdAt).getTime();
+        const createdWithinSameMinute =
+          Number.isFinite(optimisticCreatedAt) &&
+          Number.isFinite(persistedCreatedAt) &&
+          Math.abs(optimisticCreatedAt - persistedCreatedAt) < 60_000;
+
+        return (
+          candidate.parentId === comment.parentId &&
+          candidate.author.id === comment.author.id &&
+          candidate.body.trim() === comment.body.trim() &&
+          createdWithinSameMinute
+        );
+      });
+
+      if (matchingPersistedComment) {
+        return false;
+      }
+    }
+
     seen.add(comment.id);
 
     return true;
@@ -96,7 +127,8 @@ export const DEFAULT_FEATURES: Required<DiscussionFeatures> = {
   showCollapseButton: true,
   collapsible: true,
   lazyLoadReplies: false,
-  maxDepth: 8,
+  maxDepth: MAX_VISIBLE_COMMENT_DEPTH,
+  showViewThread: true,
   inlineRepliesFromDepth: 1,
   dateFormat: defaultDateFormat,
   scoreFormat: defaultScoreFormat,

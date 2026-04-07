@@ -1,10 +1,18 @@
 import * as React from "react";
 
+import CapconsPost from "@/components/feed/CapconsPost";
+import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
+import type { PostData } from "@/components/feed/type";
 import {
+  CommentNode,
   Discussion,
   type Comment,
   type DiscussionCallbacks,
 } from "@/components/disscussion";
+import {
+  MAX_VISIBLE_COMMENT_DEPTH,
+  ROOT_COMMENT_DEPTH,
+} from "@/components/disscussion/discussion-utils";
 import {
   useCreateComment,
   useGetCommentsInfinite,
@@ -20,16 +28,21 @@ function createClientReplyId() {
 function mapCommentRecordToDiscussionComment(
   comment: TEngagementCommentRecord,
   fallbackIndex: number,
+  parentId?: string,
 ): Comment {
   return {
     id: comment.comment_id || comment._id || `comment-${fallbackIndex}`,
+    parentId,
     author: {
       id: comment.author_id || "unknown",
       name: comment.author_name || comment.author?.name || "User",
       avatar: comment.author_pfp_url || comment.author?.avatar,
+      slug: comment.author_slug || "",
     },
     body: comment.text || comment.content || "",
-    score: comment.likes || comment.likes_count || 0,
+    score: comment.likes_count || 0,
+    isLiked: comment.is_liked || false,
+    likeCount: comment.likes_count || 0,
     createdAt: comment.created_at || new Date().toISOString(),
     replyCount: comment.replies_count ?? comment.replies?.length ?? 0,
   };
@@ -38,11 +51,11 @@ function mapCommentRecordToDiscussionComment(
 export function PostComments({
   isAuthenticated = false,
   postId,
-  postContainerHeight,
+  post,
 }: {
   isAuthenticated?: boolean;
   postId: string;
-  postContainerHeight?: number;
+  post?: PostData;
 }) {
   const { data: profileData } = useGetProfile();
   const {
@@ -61,7 +74,6 @@ export function PostComments({
   );
   const { mutateAsync: createComment } = useCreateComment();
   const [isReplyPending, startReplyTransition] = React.useTransition();
-
 
   const mappedComments: Comment[] = React.useMemo(() => {
     if (!commentsData?.pages) {
@@ -98,13 +110,13 @@ export function PostComments({
               content: trimmedContent,
               parent_comment_id: commentId,
             });
+            const persistedId =
+              response.data?.reply_id ||
+              response.data?.comment_id ||
+              response.data?._id;
 
             resolve({
-              id:
-                response.data?.reply_id ||
-                response.data?.comment_id ||
-                response.data?._id ||
-                createClientReplyId(),
+              id: persistedId || createClientReplyId(),
               parentId: commentId,
               author: {
                 id:
@@ -115,11 +127,18 @@ export function PostComments({
                   profileData?.name ||
                   localStorageService.getActiveUserUsername() ||
                   "You",
+                slug:
+                  profileData?.slug ||
+                  localStorageService.getActiveUserUserslug() ||
+                  "you",
                 avatar: profileData?.profile_picture,
               },
               body: trimmedContent,
               score: 0,
+              isLiked: false,
+              likeCount: 0,
               createdAt: new Date().toISOString(),
+              isOptimistic: !persistedId,
             });
           } catch (error) {
             reject(error);
@@ -159,17 +178,47 @@ export function PostComments({
   }, []);
 
   return (
-    <div className="w-full px-4 py-4 pb-6 sm:px-6">
-      <Discussion
-        callbacks={discussionCallbacks}
-        comments={mappedComments}
-        hasNextPage={Boolean(hasNextPage)}
-        isAuthenticated={isAuthenticated}
-        isLoading={isCommentsPending || isFetchingNextPage}
-        loader={FeedLoader}
-        postContainerHeight={postContainerHeight}
-        onLoadMore={handleLoadMore}
-      />
+    <div className="w-full">
+      {post && (
+        <CapconsPost
+          className="border-t-0! border-b"
+          data={post}
+          isRedirect={false}
+        />
+      )}
+
+      <div className="w-full px-4 py-4 pb-6 sm:px-6 [&>div]:overflow-x-visible!">
+        <Discussion
+          callbacks={discussionCallbacks}
+          comments={mappedComments}
+          features={{ maxDepth: MAX_VISIBLE_COMMENT_DEPTH, showAwards: false, showSave: false, showShare: false, showViewThread: false }}
+          isAuthenticated={isAuthenticated}
+          isLoading={isCommentsPending && mappedComments.length === 0}
+          renderComments={(comments) => (
+            <InfiniteScroll
+              className="pb-0!"
+              endMessage={null}
+              getItemKey={(comment) => comment.id}
+              hasNextPage={Boolean(hasNextPage)}
+              isLoading={isFetchingNextPage}
+              items={comments}
+              loader={FeedLoader}
+              maxRenderedItems={40}
+              onLoadMore={handleLoadMore}
+              overscan={5}
+              renderItem={(comment) => (
+                <CommentNode
+                  comment={comment}
+                  depth={ROOT_COMMENT_DEPTH}
+                  key={comment.id}
+                />
+              )}
+              threshold={200}
+              virtualized={false}
+            />
+          )}
+        />
+      </div>
     </div>
   );
 }

@@ -51,8 +51,9 @@ export type TEngagementCommentRecord = TComment & {
   author_name?: string;
   author_pfp_url?: string;
   author?: TEngagementAuthorSnapshot;
+  author_slug?: string;
   content?: string;
-  likes?: number;
+  is_liked?: boolean;
   likes_count?: number;
   replies?: TEngagementReplyRecord[];
   replies_count?: number;

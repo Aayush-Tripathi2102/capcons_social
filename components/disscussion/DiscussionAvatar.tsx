@@ -1,8 +1,9 @@
-import React from 'react'
-import { useDiscussion } from './discussion-context';
-import { CommentAuthor } from './types';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { cn } from '@/lib/utils';
+import React from "react";
+import { useDiscussion } from "./discussion-context";
+import { CommentAuthor } from "./types";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { cn } from "@/lib/utils";
+import { UserCard } from "../feed/components/UserCard";
 
 export function DiscussionAvatar({
   author,
@@ -13,6 +14,7 @@ export function DiscussionAvatar({
   size?: "sm" | "md";
   className?: string;
 }) {
+  console.log(author);
   const { callbacks, features } = useDiscussion();
 
   if (!features.showAvatar) {
@@ -43,15 +45,17 @@ export function DiscussionAvatar({
       className={cn("cursor-pointer shrink-0", className)}
       onClick={handleClick}
     >
-      <Avatar
-        className={cn(
-          "font-semibold ring-offset-1 ring-offset-background transition-all hover:ring-2 hover:ring-ring",
-          sizeClass,
-        )}
-      >
-        <AvatarImage alt={author.name} src={author.avatar} />
-        <AvatarFallback>{author.name.charAt(0).toUpperCase()}</AvatarFallback>
-      </Avatar>
+      <UserCard slug={author.slug} authorType="user">
+        <Avatar
+          className={cn(
+            "font-semibold ring-offset-1 ring-offset-background transition-all hover:ring-2 hover:ring-ring",
+            sizeClass,
+          )}
+        >
+          <AvatarImage alt={author.name} src={author.avatar} />
+          <AvatarFallback>{author.name.charAt(0).toUpperCase()}</AvatarFallback>
+        </Avatar>
+      </UserCard>
     </button>
   );
 }

@@ -15,6 +15,7 @@ export function Discussion(props: DiscussionProps) {
   return <LazyDiscussionRoot {...props} />;
 }
 
+export { CommentNode } from "./DiscussionNode";
 export { DiscussionReplyBox } from "./DiscussionReplyBox";
 export {
   DiscussionBody,

@@ -1,13 +1,76 @@
 import React, { useState } from "react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
-import { MessageSquare, Award, Share2, Bookmark, Flag, MoreHorizontal, Pencil, Trash2, ExternalLink, Loader2 } from "lucide-react";
-import { DialogHeader, DialogPanel, DialogFooter, Dialog, DialogPopup, DialogTitle, DialogDescription } from "../ui/dialog";
+import {
+  Award,
+  Share2,
+  Bookmark,
+  Flag,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  ExternalLink,
+  Loader2,
+} from "lucide-react";
+import {
+  DialogHeader,
+  DialogPanel,
+  DialogFooter,
+  Dialog,
+  DialogPopup,
+  DialogTitle,
+  DialogDescription,
+} from "../ui/dialog";
 import { useDiscussion } from "./discussion-context";
 import { DiscussionAuthPrompt } from "./DiscussionAuthPrompt";
 import { useTransitionAction } from "./useTransitionAction";
 import { Comment } from "./types";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { RiReplyFill } from "react-icons/ri";
+
+const ActionItem = ({
+  asMenuItem,
+  icon: Icon,
+  label,
+  onClick,
+  className,
+  iconClassName,
+  children,
+}: {
+  asMenuItem?: boolean;
+  icon: React.ElementType;
+  label: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
+  iconClassName?: string;
+  children?: React.ReactNode;
+}) => {
+  if (asMenuItem) {
+    return (
+      <MenuItem onClick={onClick} className={cn("text-xs!", className)}>
+        <Icon className={cn("h-3.5 w-3.5", iconClassName)} />
+        {label}
+        {children}
+      </MenuItem>
+    );
+  }
+
+  return (
+    <Button
+      className={cn(
+        "gap-1 px-2 text-muted-foreground hover:text-foreground",
+        className,
+      )}
+      onClick={onClick}
+      size="xs"
+      variant="ghost"
+    >
+      <Icon className={cn("h-3.5 w-3.5", iconClassName)} />
+      {label}
+      {children}
+    </Button>
+  );
+};
 
 export function DiscussionActions({
   comment,
@@ -68,84 +131,69 @@ export function DiscussionActions({
       }, 1500);
     });
   }
+  const renderReply = (asMenuItem?: boolean) => (
+    <ActionItem
+      asMenuItem={asMenuItem}
+      icon={RiReplyFill}
+      label="Reply"
+      onClick={onReplyClick}
+    >
+      {replyCount > 0 && (
+        <span className="text-[10px] opacity-60 ml-1">{replyCount}</span>
+      )}
+    </ActionItem>
+  );
+
+  const renderAward = (asMenuItem?: boolean) => (
+    <ActionItem
+      asMenuItem={asMenuItem}
+      icon={Award}
+      label="Award"
+      onClick={() => callbacks.onAward?.(comment.id, comment)}
+      className={cn(
+        "hover:text-yellow-500",
+        asMenuItem ? "sm:hidden" : "hidden sm:inline-flex"
+      )}
+    />
+  );
+
+  const renderShare = (asMenuItem?: boolean) => (
+    <ActionItem
+      asMenuItem={asMenuItem}
+      icon={Share2}
+      label="Share"
+      onClick={() => callbacks.onShare?.(comment.id, comment)}
+      className={asMenuItem ? "sm:hidden" : "hidden sm:inline-flex"}
+    />
+  );
+
+  const renderSave = (asMenuItem?: boolean) => (
+    <ActionItem
+      asMenuItem={asMenuItem}
+      icon={Bookmark}
+      label={saveAction.isPending ? "Saving" : isSaved ? "Saved" : "Save"}
+      onClick={handleSave}
+      className={cn(
+        isSaved ? "text-yellow-500" : "",
+        asMenuItem ? "sm:hidden" : "hidden sm:inline-flex"
+      )}
+      iconClassName={isSaved ? "fill-current" : ""}
+    />
+  );
 
   return (
     <div className={cn("relative", className)}>
       <div className="flex flex-wrap items-center gap-0.5">
-        {features.showReplies && canReply && (
-          <Button
-            className="gap-1 px-2 text-muted-foreground hover:text-foreground"
-            onClick={onReplyClick}
-            size="xs"
-            variant="ghost"
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            Reply
-            {replyCount > 0 && (
-              <span className="text-[10px] opacity-60">{replyCount}</span>
-            )}
-          </Button>
-        )}
+        {features.showReplies && canReply && renderReply()}
 
-        {features.showAwards && callbacks.onAward && isAuthenticated && (
-          <Button
-            className="gap-1 px-2 text-muted-foreground hover:text-yellow-500"
-            onClick={() => callbacks.onAward?.(comment.id, comment)}
-            size="xs"
-            variant="ghost"
-          >
-            <Award className="h-3.5 w-3.5" />
-            Award
-          </Button>
-        )}
+        {features.showAwards &&
+          callbacks.onAward &&
+          isAuthenticated &&
+          renderAward()}
 
-        {features.showShare && (
-          <Button
-            className="gap-1 px-2 text-muted-foreground hover:text-foreground"
-            onClick={() => callbacks.onShare?.(comment.id, comment)}
-            size="xs"
-            variant="ghost"
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            Share
-          </Button>
-        )}
+        {features.showShare && renderShare()}
 
-        {isAuthenticated && features.showSave && (
-          <Button
-            className={cn(
-              "gap-1 px-2",
-              isSaved
-                ? "text-yellow-500"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-            onClick={handleSave}
-            size="xs"
-            variant="ghost"
-          >
-            <Bookmark
-              className={cn("h-3.5 w-3.5", isSaved && "fill-current")}
-            />
-            {saveAction.isPending ? "Saving" : isSaved ? "Saved" : "Save"}
-          </Button>
-        )}
-
-        {isAuthenticated && features.showReport && (
-          <Button
-            className={cn(
-              "gap-1 px-2",
-              showReport
-                ? "text-red-500"
-                : "text-muted-foreground hover:text-red-500",
-            )}
-            onClick={() => resetReportState(true)}
-            size="xs"
-            variant="ghost"
-          >
-            <Flag className="h-3.5 w-3.5" />
-            Report
-          </Button>
-        )}
+        {isAuthenticated && features.showSave && renderSave()}
 
         {isAuthenticated && features.showMoreOptions && (
           <Menu>
@@ -157,6 +205,14 @@ export function DiscussionActions({
             </MenuTrigger>
 
             <MenuPopup align="start" className="w-40">
+              {features.showAwards &&
+                callbacks.onAward &&
+                isAuthenticated &&
+                renderAward(true)}
+              {features.showShare && renderShare(true)}
+              {isAuthenticated &&
+                features.showSave &&
+                renderSave(true)}
               {callbacks.onEdit && (
                 <MenuItem
                   onClick={() =>
@@ -168,22 +224,39 @@ export function DiscussionActions({
                 </MenuItem>
               )}
 
-              {callbacks.onDelete && (
+              {isAuthenticated && features.showReport && (
+                <MenuItem
+                  className={cn(
+                    showReport
+                      ? "text-red-500"
+                      : "text-muted-foreground hover:text-red-500 text-xs!",
+                  )}
+                  onClick={() => resetReportState(true)}
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  Report
+                </MenuItem>
+              )}
+
+              {
                 <MenuItem
                   onClick={() => callbacks.onDelete?.(comment.id, comment)}
                   variant="destructive"
+                  className="text-xs!"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
                 </MenuItem>
-              )}
+              }
 
-              <MenuItem
-                onClick={() => callbacks.onViewThread?.(comment.id, comment)}
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                View thread
-              </MenuItem>
+              {features.showViewThread &&
+                <MenuItem
+                  onClick={() => callbacks.onViewThread?.(comment.id, comment)}
+                  className="text-xs!"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  View thread
+              </MenuItem>}
             </MenuPopup>
           </Menu>
         )}

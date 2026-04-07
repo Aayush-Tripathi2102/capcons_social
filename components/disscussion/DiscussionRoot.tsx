@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { DiscussionContext } from "./discussion-context";
 import { CommentNode } from "./DiscussionNode";
 import { DiscussionCommentsSkeleton } from "./DiscussionSkeleton";
-import { buildCommentMap, DEFAULT_FEATURES } from "./discussion-utils";
+import {
+  buildCommentMap,
+  DEFAULT_FEATURES,
+  ROOT_COMMENT_DEPTH,
+} from "./discussion-utils";
 import type { Comment, DiscussionProps, VoteType } from "./types";
-import { InfiniteScroll } from "../feed/components/InfiniteScroll";
 
 export function DiscussionRoot({
   comments,
@@ -18,15 +21,16 @@ export function DiscussionRoot({
   className,
   isAuthenticated = true,
   isLoading = false,
-  hasNextPage = false,
-  onLoadMore = () => {},
-  loader,
-  postContainerHeight,
+  showCollapsableIcon = true,
+  renderComments,
 }: DiscussionProps) {
-  const scrollContainerId = `discussion-scroll-${useId().replace(/:/g, "")}`;
   const mergedFeatures = useMemo(
-    () => ({ ...DEFAULT_FEATURES, ...features }),
-    [features],
+    () => ({
+      ...DEFAULT_FEATURES,
+      ...features,
+      showCollapseButton: showCollapsableIcon,
+    }),
+    [features, showCollapsableIcon],
   );
   const [voteState, setVoteStateMap] = useState<Map<string, VoteType>>(
     () => new Map(),
@@ -118,33 +122,22 @@ export function DiscussionRoot({
 
   return (
     <DiscussionContext.Provider value={contextValue}>
-      <div
-        className={cn(" overflow-x-hidden", className)}
-        // style={{
-        //   maxHeight: `calc(100vh - ${postContainerHeight}px)`,
-        // }}
-        id={scrollContainerId}
-      >
+      <div className={cn("overflow-x-hidden", className)}>
         {isLoading && comments.length === 0 && <DiscussionCommentsSkeleton />}
-        <InfiniteScroll
-          estimateSize={() => 20}
-          endMessage={null}
-          getItemKey={(comment) => comment.id}
-          hasNextPage={hasNextPage}
-          isLoading={isLoading}
-          items={comments}
-          loader={loader}
-          maxRenderedItems={40}
-          onLoadMore={onLoadMore}
-          overscan={5}
-          renderItem={(comment) => (
-            <CommentNode comment={comment} depth={0} key={comment.id} />
-          )}
-          className="scrollbar-hidden! pb-0!"
-          scrollableTarget={scrollContainerId}
-          threshold={100}
-          virtualized={false}
-        />
+        {(comments.length > 0 || !isLoading) &&
+          (renderComments ? (
+            renderComments(comments)
+          ) : (
+            <div className="space-y-4">
+              {comments.map((comment) => (
+                <CommentNode
+                  comment={comment}
+                  depth={ROOT_COMMENT_DEPTH}
+                  key={comment.id}
+                />
+              ))}
+            </div>
+          ))}
       </div>
     </DiscussionContext.Provider>
   );

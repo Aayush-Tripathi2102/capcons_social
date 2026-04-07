@@ -3,6 +3,9 @@ import { Shield, Crown, Pin } from "lucide-react";
 import React from "react";
 import { useDiscussion } from "./discussion-context";
 import { Comment } from "./types";
+import { Button } from "../ui/button";
+import { UserCard } from "../feed/components/UserCard";
+import Link from "next/link";
 
 export function DiscussionAuthorBar({
   comment,
@@ -14,6 +17,8 @@ export function DiscussionAuthorBar({
   const { callbacks, features } = useDiscussion();
   const { author } = comment;
 
+  const profileLink = `/social/profile/${author.slug}`;
+
   return (
     <div
       className={cn(
@@ -21,17 +26,24 @@ export function DiscussionAuthorBar({
         className,
       )}
     >
-      <button
-        className={cn(
-          "max-w-[160px] truncate text-sm font-semibold leading-none hover:underline",
-          author.isMod && "text-green-600 dark:text-green-400",
-          author.isOP && !author.isMod && "text-blue-600 dark:text-blue-400",
-          !author.isMod && !author.isOP && "text-foreground",
-        )}
-        onClick={() => callbacks.onProfileClick?.(author.id, author)}
-      >
-        {author.name}
-      </button>
+      <UserCard slug={author.slug} authorType="user">
+        <Link href={profileLink}>
+          <Button
+            variant={"link"}
+            className={cn(
+              "inline-block overflow-visible! max-w-[160px] truncate h-auto! mx-0 p-0 text-sm font-semibold leading-none hover:underline",
+              author.isMod && "text-green-600 dark:text-green-400",
+              author.isOP &&
+                !author.isMod &&
+                "text-blue-600 dark:text-blue-400",
+              !author.isMod && !author.isOP && "text-foreground",
+            )}
+            onClick={() => callbacks.onProfileClick?.(author.id, author)}
+          >
+            {author.name}
+          </Button>
+        </Link>
+      </UserCard>
 
       {author.isOP && (
         <span className="rounded bg-blue-100 px-1 py-0.5 text-[10px] font-bold leading-none text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">

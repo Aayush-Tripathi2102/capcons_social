@@ -7,6 +7,7 @@ export type VoteType = "up" | "down" | null;
 export interface CommentAuthor {
   id: string;
   name: string;
+  slug: string;
   avatar?: string;
   flair?: string;
   isOP?: boolean;
@@ -37,6 +38,9 @@ export interface Comment {
   isPinned?: boolean;
   isDeleted?: boolean;
   isRemoved?: boolean;
+  isOptimistic?: boolean;
+  likeCount: number;
+  isLiked: boolean;
 }
 
 export type CommentMap = Map<string, Comment>;
@@ -92,6 +96,7 @@ export interface DiscussionFeatures {
   collapsible?: boolean;
   lazyLoadReplies?: boolean;
   maxDepth?: number;
+  showViewThread?: boolean;
   inlineRepliesFromDepth?: number;
   dateFormat?: (date: string | Date) => string;
   scoreFormat?: (score: number) => string;
@@ -107,10 +112,8 @@ export interface DiscussionProps {
   className?: string;
   isAuthenticated?: boolean;
   isLoading?: boolean;
-  hasNextPage?: boolean;
-  onLoadMore?: () => void | Promise<void>;
-  loader?: React.ComponentType;
-  postContainerHeight?: number;
+  showCollapsableIcon?: boolean;
+  renderComments?: (comments: Comment[]) => React.ReactNode;
 }
 
 export interface DiscussionContextValue {

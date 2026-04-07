@@ -8,8 +8,6 @@ import {
 } from "./type";
 import PostMeta from "./components/PostMeta";
 import PostBody from "./components/PostBody";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 export default function CapconsPost({
   data,
@@ -31,7 +29,6 @@ export default function CapconsPost({
   isRedirect = true,
 }: CapconsPostProps) {
   const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
-  const router = useRouter();
 
   const {
     author,
@@ -43,7 +40,6 @@ export default function CapconsPost({
     promoted,
     bookmarks,
     isRetweeted,
-    authorType,
   } = resolvedData;
   const hasEngagementData = [replies, retweets, likes, views, bookmarks].some(
     (value) => value !== undefined,
