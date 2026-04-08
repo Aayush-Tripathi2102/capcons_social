@@ -152,7 +152,7 @@ const VideoItemFrame = forwardRef<
       ref={ref}
       className={`
         ${itemClass}
-        ${isSingle ? "rounded-2xl border border-border overflow-hidden" : ""}
+        ${isSingle ? "rounded-2xl overflow-hidden" : ""}
       `}
       style={style}
       onClick={!isSingle ? openLightbox : undefined}

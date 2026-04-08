@@ -56,6 +56,7 @@ function mapEngagementCommentToDiscussionComment(
     body: comment.text || comment.content || "",
     score: comment.likes_count || 0,
     createdAt: comment.created_at || new Date().toISOString(),
+    isEdited: Boolean(comment.edited_at),
     replyCount: comment.replies_count ?? comment.replies?.length ?? 0,
     isLiked: comment.is_liked || false,
     likeCount: comment.likes_count || 0,
@@ -81,6 +82,7 @@ export function CommentNode({
     addReply,
     callbacks,
     collapseState,
+    currentUserId,
     dynamicReplies,
     features,
     isAuthenticated,
@@ -89,6 +91,9 @@ export function CommentNode({
   } = useDiscussion();
   const replyAction = useTransitionAction();
   const [accordionOpen, setAccordionOpen] = useState(false);
+  const [editedBody, setEditedBody] = useState<string | null>(null);
+  const [isDeletedLocally, setIsDeletedLocally] = useState(false);
+  const [showEditPanel, setShowEditPanel] = useState(false);
   const [showReplyPanel, setShowReplyPanel] = useState(false);
 
   const isCollapsed = collapseState.get(comment.id) ?? false;
@@ -166,6 +171,18 @@ export function CommentNode({
         shouldRenderReplies);
   const showCollapsedRailIcon =
     showCollapsableIcon && (isCollapsed);
+  const canEditComment = Boolean(
+    callbacks.onEdit &&
+      currentUserId &&
+      isAuthenticated &&
+      currentUserId === comment.author.id,
+  );
+  const canDeleteComment = Boolean(
+    callbacks.onDelete &&
+      currentUserId &&
+      isAuthenticated &&
+      currentUserId === comment.author.id,
+  );
   const railLineLeftClass = isMainComment ? "left-[1rem]" : "left-2";
   const railToggleHitboxLeftClass = isMainComment ? "left-[1rem]" : "left-2";
   const railToggleButtonPositionClass = isMainComment
@@ -174,6 +191,15 @@ export function CommentNode({
   const railToggleButtonPositionClassPlus = isMainComment
     ? "top-[5.5rem]! left-[1rem]! -translate-y-1/2!"
     : "top-1.5 left-2.5";
+  const displayComment = useMemo(
+    () => ({
+      ...comment,
+      body: editedBody ?? comment.body,
+      isDeleted: comment.isDeleted || isDeletedLocally,
+      isEdited: comment.isEdited || editedBody !== null,
+    }),
+    [comment, editedBody, isDeletedLocally],
+  );
 
   function toggleCollapse() {
     const nextCollapsed = !isCollapsed;
@@ -198,6 +224,34 @@ export function CommentNode({
     if (useAccordion) {
       setAccordionOpen(true);
     }
+  }
+
+  async function handleEditSubmit(content: string) {
+    const trimmedContent = content.trim();
+
+    if (!trimmedContent || !canEditComment || !callbacks.onEdit) {
+      return;
+    }
+
+    if (trimmedContent === displayComment.body.trim()) {
+      setShowEditPanel(false);
+      return;
+    }
+
+    await callbacks.onEdit(comment.id, trimmedContent, displayComment);
+    setEditedBody(trimmedContent);
+    setShowEditPanel(false);
+  }
+
+  async function handleDeleteClick() {
+    if (!canDeleteComment || !callbacks.onDelete || displayComment.isDeleted) {
+      return;
+    }
+
+    await callbacks.onDelete(comment.id, displayComment);
+    setShowEditPanel(false);
+    setShowReplyPanel(false);
+    setIsDeletedLocally(true);
   }
 
   const replyNodes = replies.map((reply, index) => (
@@ -309,7 +363,7 @@ export function CommentNode({
   const inlineReplies = renderRepliesAtCurrentDepth ? null : renderReplies();
   const overflowReplies = renderRepliesAtCurrentDepth ? renderReplies() : null;
 
-  if (comment.isDeleted) {
+  if (displayComment.isDeleted) {
     return (
       <div className={cn("py-1", showThreadRail && "mt-2 pl-9")}>
         <p className="text-xs italic text-muted-foreground">[deleted]</p>
@@ -317,7 +371,7 @@ export function CommentNode({
     );
   }
 
-  if (comment.isRemoved) {
+  if (displayComment.isRemoved) {
     return (
       <div className={cn("py-1", showThreadRail && "mt-2 pl-9")}>
         <p className="text-xs italic text-muted-foreground">
@@ -333,7 +387,7 @@ export function CommentNode({
         className={cn(
           "group/node relative",
           isMainComment && "mt-0! p-0! py-8!",
-          showThreadRail && "first:mt-3 pl-9",
+          showThreadRail && "first:mt-0 pl-9",
         )}
       >
         {showThreadRail && (
@@ -343,7 +397,7 @@ export function CommentNode({
                 aria-hidden
                 data-comment-rail="main-line"
                 className={cn(
-                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary!",
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-zinc-200 dark:bg-neutral-700 duration-300 hover:bg-primary!",
                   railLineLeftClass,
                   isMainCommentLast && "hidden",
                 )}
@@ -353,7 +407,7 @@ export function CommentNode({
                 aria-hidden
                 data-comment-rail="nested-line"
                 className={cn(
-                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary!",
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-zinc-200 dark:bg-neutral-700 duration-300  hover:bg-primary!",
                   railLineLeftClass,
                   !shouldContinueRail && "hidden",
                 )}
@@ -364,7 +418,7 @@ export function CommentNode({
                 aria-hidden
                 data-comment-rail="nested-corner"
                 className={cn(
-                  "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-border dark:border-neutral-700 duration-300 hover:border-border!",
+                  "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-zinc-200 dark:border-neutral-700 duration-300  hover:border-primary!",
                   isFirst ? "-top-2 h-8" : "-top-14 h-20",
                 )}
               />
@@ -393,7 +447,7 @@ export function CommentNode({
             aria-label="Expand thread"
             className={cn(
               "absolute z-10 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full border border-zinc-500 bg-background text-zinc-500 shadow-sm cursor-pointer",
-              railToggleButtonPositionClassPlus, 
+              railToggleButtonPositionClassPlus,
             )}
             onClick={(event) => {
               event.stopPropagation();
@@ -446,7 +500,7 @@ export function CommentNode({
         className={cn(
           "group/node relative",
           isMainComment && "mt-0! p-0!",
-          showThreadRail && "first:mt-3 pl-9",
+          showThreadRail && "first:mt-0 pl-9",
         )}
       >
         {showThreadRail && (
@@ -456,7 +510,7 @@ export function CommentNode({
                 aria-hidden
                 data-comment-rail="main-line"
                 className={cn(
-                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-zinc-200 dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
                   railLineLeftClass,
                   isMainCommentLast && "hidden",
                 )}
@@ -466,7 +520,7 @@ export function CommentNode({
                 aria-hidden
                 data-comment-rail="nested-line"
                 className={cn(
-                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-zinc-200 dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
                   railLineLeftClass,
                   !shouldContinueRail && "hidden",
                 )}
@@ -477,7 +531,7 @@ export function CommentNode({
                 aria-hidden
                 data-comment-rail="nested-corner"
                 className={cn(
-                  "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-border dark:border-neutral-700 duration-300 hover:border-border!",
+                  "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-zinc-200 dark:border-neutral-700 duration-300 hover:border-border!",
                   isFirst ? "-top-2 h-8" : "-top-14 h-20",
                 )}
               />
@@ -529,22 +583,44 @@ export function CommentNode({
 
           <div className="min-w-0 flex-1 pb-2">
             <div className="flex flex-wrap items-center gap-2">
-              <DiscussionAuthorBar comment={comment} />
-              <DiscussionAwards comment={comment} />
+              <DiscussionAuthorBar comment={displayComment} />
+              <DiscussionAwards comment={displayComment} />
             </div>
 
             <div className="mt-1 wrap-break-word text-sm leading-relaxed text-foreground">
-              {features.renderBody(comment.body, comment)}
+              {features.renderBody(displayComment.body, displayComment)}
             </div>
 
             <div className="mt-2 flex flex-nowrap items-center gap-1">
-              <DiscussionVote comment={comment} />
+              <DiscussionVote comment={displayComment} />
               <DiscussionActions
                 canReply={showReplyButton}
-                comment={comment}
-                onReplyClick={() => setShowReplyPanel((current) => !current)}
+                comment={displayComment}
+                onDeleteClick={() => {
+                  void handleDeleteClick();
+                }}
+                onEditClick={() => {
+                  setShowReplyPanel(false);
+                  setShowEditPanel(true);
+                }}
+                onReplyClick={() => {
+                  setShowEditPanel(false);
+                  setShowReplyPanel((current) => !current);
+                }}
               />
             </div>
+
+            {showEditPanel && canEditComment && (
+              <LazyDiscussionReplyBox
+                ariaLabel={`Edit comment by ${comment.author.name}`}
+                authorName={comment.author.name}
+                initialValue={displayComment.body}
+                onClose={() => setShowEditPanel(false)}
+                onSubmit={handleEditSubmit}
+                placeholder="Edit your comment..."
+                submitLabel="Save"
+              />
+            )}
 
             {showReplyPanel &&
               (isAuthenticated ? (

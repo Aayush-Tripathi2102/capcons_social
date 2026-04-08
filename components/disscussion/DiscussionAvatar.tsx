@@ -14,7 +14,6 @@ export function DiscussionAvatar({
   size?: "sm" | "md";
   className?: string;
 }) {
-  console.log(author);
   const { callbacks, features } = useDiscussion();
 
   if (!features.showAvatar) {

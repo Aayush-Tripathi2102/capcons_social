@@ -75,15 +75,26 @@ const ActionItem = ({
 export function DiscussionActions({
   comment,
   onReplyClick,
+  onEditClick,
+  onDeleteClick,
   canReply = true,
   className,
 }: {
   comment: Comment;
   onReplyClick: () => void;
+  onEditClick?: () => void;
+  onDeleteClick?: () => void;
   canReply?: boolean;
   className?: string;
 }) {
-  const { callbacks, features, isAuthenticated, saveState, setSave } =
+  const {
+    callbacks,
+    currentUserId,
+    features,
+    isAuthenticated,
+    saveState,
+    setSave,
+  } =
     useDiscussion();
   const saveAction = useTransitionAction();
   const reportAction = useTransitionAction();
@@ -93,6 +104,20 @@ export function DiscussionActions({
 
   const isSaved = saveState.get(comment.id) ?? comment.isSaved ?? false;
   const replyCount = comment.replyCount ?? comment.replies?.length ?? 0;
+  const canEditComment = Boolean(
+    onEditClick &&
+      callbacks.onEdit &&
+      isAuthenticated &&
+      currentUserId &&
+      currentUserId === comment.author.id,
+  );
+  const canDeleteComment = Boolean(
+    onDeleteClick &&
+      callbacks.onDelete &&
+      isAuthenticated &&
+      currentUserId &&
+      currentUserId === comment.author.id,
+  );
 
   function resetReportState(nextOpen: boolean) {
     setShowReport(nextOpen);
@@ -213,11 +238,9 @@ export function DiscussionActions({
               {isAuthenticated &&
                 features.showSave &&
                 renderSave(true)}
-              {callbacks.onEdit && (
+              {canEditComment && (
                 <MenuItem
-                  onClick={() =>
-                    callbacks.onEdit?.(comment.id, comment.body, comment)
-                  }
+                  onClick={onEditClick}
                   className="text-xs! cursor-pointer"
                 >
                   <Pencil className="h-3 w-3" />
@@ -239,16 +262,16 @@ export function DiscussionActions({
                 </MenuItem>
               )}
 
-              {
+              {canDeleteComment && (
                 <MenuItem
-                  onClick={() => callbacks.onDelete?.(comment.id, comment)}
+                  onClick={onDeleteClick}
                   variant="destructive"
                   className="text-xs! cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
                 </MenuItem>
-              }
+              )}
 
               {features.showViewThread &&
                 <MenuItem

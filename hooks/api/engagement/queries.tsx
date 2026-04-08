@@ -16,6 +16,8 @@ import {
   TCreateCommentResponse,
   TDeleteCommentDTO,
   TGetCommentsDTO,
+  TUpdateCommentDTO,
+  TUpdateCommentResponse,
   TVotePollDTO,
   TVotePollResponse,
 } from "./types";
@@ -138,8 +140,17 @@ export const deleteCommentFn = async (
   payload: TDeleteCommentDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.delete<TApiBaseResponse>(
+    API_ENDPOINTS.engagement.deleteComment(payload.comment_id),
+  );
+  return data;
+};
+
+export const updateCommentFn = async (
+  payload: TUpdateCommentDTO,
+): Promise<TUpdateCommentResponse> => {
+  const { data } = await apiRequest.patch<TUpdateCommentResponse>(
     API_ENDPOINTS.engagement.comment,
-    { data: payload },
+    payload,
   );
   return data;
 };
@@ -225,6 +236,19 @@ export const useDeleteComment = () => {
 
   return useMutation({
     mutationFn: deleteCommentFn,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [engagementStandaloneKeys.getCommentsInfinite],
+      });
+    },
+  });
+};
+
+export const useUpdateComment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateCommentFn,
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: [engagementStandaloneKeys.getCommentsInfinite],

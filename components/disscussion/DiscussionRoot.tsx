@@ -21,6 +21,7 @@ export function DiscussionRoot({
   className,
   isAuthenticated = true,
   isLoading = false,
+  currentUserId,
   showCollapsableIcon = true,
   renderComments,
 }: DiscussionProps) {
@@ -93,6 +94,7 @@ export function DiscussionRoot({
       repliesState,
       dynamicReplies,
       isAuthenticated,
+      currentUserId,
       setVote,
       setSave,
       setCollapse,
@@ -106,6 +108,7 @@ export function DiscussionRoot({
       collapseState,
       commentMap,
       dynamicReplies,
+      currentUserId,
       isAuthenticated,
       loadingState,
       mergedFeatures,

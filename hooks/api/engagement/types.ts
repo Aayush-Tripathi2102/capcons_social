@@ -26,6 +26,11 @@ export type TDeleteCommentDTO = {
   comment_id: string;
 };
 
+export type TUpdateCommentDTO = {
+  comment_id: string;
+  content: string;
+};
+
 export type TVotePollDTO = {
   poll_id: string;
   option_id: string;
@@ -42,6 +47,7 @@ export type TEngagementReplyRecord = TReply & {
   author_pfp_url?: string;
   author?: TEngagementAuthorSnapshot;
   content?: string;
+  edited_at?: string;
   likes?: number;
   likes_count?: number;
 };
@@ -53,6 +59,7 @@ export type TEngagementCommentRecord = TComment & {
   author?: TEngagementAuthorSnapshot;
   author_slug?: string;
   content?: string;
+  edited_at?: string;
   is_liked?: boolean;
   likes_count?: number;
   replies?: TEngagementReplyRecord[];
@@ -73,6 +80,14 @@ export type TCreateCommentResponse = TApiBaseResponse & {
     _id?: string;
     comment_id?: string;
     reply_id?: string;
+  };
+};
+
+export type TUpdateCommentResponse = TApiBaseResponse & {
+  data?: {
+    _id?: string;
+    comment_id?: string;
+    edited_at?: string;
   };
 };
 

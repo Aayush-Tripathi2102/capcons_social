@@ -112,6 +112,7 @@ export interface DiscussionProps {
   className?: string;
   isAuthenticated?: boolean;
   isLoading?: boolean;
+  currentUserId?: string | null;
   showCollapsableIcon?: boolean;
   renderComments?: (comments: Comment[]) => React.ReactNode;
 }
@@ -127,6 +128,7 @@ export interface DiscussionContextValue {
   repliesState: Map<string, Comment[]>;
   dynamicReplies: Map<string, Comment[]>;
   isAuthenticated: boolean;
+  currentUserId?: string | null;
   setVote: (id: string, vote: VoteType) => void;
   setSave: (id: string, saved: boolean) => void;
   setCollapse: (id: string, collapsed: boolean) => void;

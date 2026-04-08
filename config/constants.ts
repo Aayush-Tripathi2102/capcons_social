@@ -87,6 +87,7 @@ export const API_ENDPOINTS = {
     unbookmark: (id: string) => `users/unbookmark/${id}`,
     getComments: "/engagement/comment/entity",
     comment: "/engagement/comment",
+    deleteComment: (id: string) => `/engagement/comment/${id}`,
   },
   blog: {
     list: (circleId: string) => `/blogs/mblog/list/${circleId}`,

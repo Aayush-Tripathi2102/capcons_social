@@ -5,6 +5,7 @@ export {
   useCommentReplies,
   useCreateComment,
   useDeleteComment,
+  useUpdateComment,
   useVotePoll,
   engagementStandaloneKeys,
   engagementQueryKeys,
@@ -19,6 +20,8 @@ export type {
   TEngagementCommentRecord,
   TEngagementReplyRecord,
   TGetCommentsDTO,
+  TUpdateCommentDTO,
+  TUpdateCommentResponse,
   TVotePollDTO,
   TVotePollResponse,
 } from "./types";

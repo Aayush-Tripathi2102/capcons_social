@@ -42,7 +42,7 @@ export function PostLinkPreview({ content }: { content?: string | null }) {
   if (!data) return null;
 
   return (
-    <div className="mt-2.5">
+    <div className="mt-2.5" onClick={(e) => e.stopPropagation()}>
       <LinkPreviewCard data={data} onDismiss={() => {}} />
     </div>
   );

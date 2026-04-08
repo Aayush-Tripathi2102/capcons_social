@@ -56,7 +56,8 @@ export function VideoPlayerControls({
     <Controls.Root
       className={cn(
         "media-surface media-controls",
-        variant === "compact" && "media-controls--compact",
+        variant === "compact" &&
+          "media-controls--compact rounded-2xl! bottom-2.5! p-0! px-2! gap-0!",
       )}
     >
       <Tooltip.Provider>

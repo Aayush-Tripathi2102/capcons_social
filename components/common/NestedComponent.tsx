@@ -55,32 +55,48 @@ export function NestedMedia({
 }) {
   if (!media) return null;
 
-  if (media.images?.length)
-    return (
-      <ImageComponent
-        isSingle={media.images.length === 1}
-        hasMore={media.images.length > 4}
-        images={media.images}
-      />
-    );
-  if (media.videos?.length) return <VideoComponent videos={media.videos} />;
-  if (media.audio) return <AudioComponent audio={media.audio} />;
-  if (media.doc) return <DocComponent doc={media.doc} />;
-  if (media.link) return <LinkComponent link={media.link} />;
-  if (media.poll)
-    return (
-      <PollComponent
-        {...media.poll}
-        postId={postId}
-        isVoted={isVoted}
-        votedOptionId={votedOptionId}
-        options={options ?? []}
-        totalVotes={totalVotes}
-      />
-    );
-  if (media.location) return <LocationComponent location={media.location} />;
-  if (media.event) return <EventComponent event={media.event} />;
-  if (media.blog) return <BlogComponent blog={media.blog} />;
-  if (media.thread) return <ThreadComponent thread={media.thread} />;
-  return null;
+  const renderContent = () => {
+    if (media.images?.length)
+      return (
+        <ImageComponent
+          isSingle={media.images.length === 1}
+          hasMore={media.images.length > 4}
+          images={media.images}
+        />
+      );
+    if (media.videos?.length) return <VideoComponent videos={media.videos} />;
+    if (media.audio) return <AudioComponent audio={media.audio} />;
+    if (media.doc) return <DocComponent doc={media.doc} />;
+    if (media.link) return <LinkComponent link={media.link} />;
+    if (media.poll)
+      return (
+        <PollComponent
+          {...media.poll}
+          postId={postId}
+          isVoted={isVoted}
+          votedOptionId={votedOptionId}
+          options={options ?? []}
+          totalVotes={totalVotes}
+        />
+      );
+    if (media.location) return <LocationComponent location={media.location} />;
+    if (media.event) return <EventComponent event={media.event} />;
+    if (media.blog) return <BlogComponent blog={media.blog} />;
+    if (media.thread) return <ThreadComponent thread={media.thread} />;
+    return null;
+  };
+
+  const content = renderContent();
+  if (!content) return null;
+
+  const isVideo = !!media.videos?.length;
+
+  return (
+    <div 
+      onClick={(e) => e.stopPropagation()} 
+      className={isVideo ? "w-full min-w-[300px] sm:min-w-[400px]" : "w-full"}
+    >
+      {content}
+    </div>
+  );
 }

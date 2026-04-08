@@ -15,8 +15,10 @@ import {
 } from "@/components/disscussion/discussion-utils";
 import {
   useCreateComment,
+  useDeleteComment,
   useGetCommentsInfinite,
   useGetProfile,
+  useUpdateComment,
 } from "@/hooks/api";
 import type { TEngagementCommentRecord } from "@/hooks/api/engagement/types";
 import { localStorageService } from "@/lib/localStorage";
@@ -41,6 +43,7 @@ function mapCommentRecordToDiscussionComment(
     },
     body: comment.text || comment.content || "",
     score: comment.likes_count || 0,
+    isEdited: Boolean(comment.edited_at),
     isLiked: comment.is_liked || false,
     likeCount: comment.likes_count || 0,
     createdAt: comment.created_at || new Date().toISOString(),
@@ -73,7 +76,12 @@ export function PostComments({
     !!postId,
   );
   const { mutateAsync: createComment } = useCreateComment();
-  const [isReplyPending, startReplyTransition] = React.useTransition();
+  const { mutateAsync: deleteComment } = useDeleteComment();
+  const { mutateAsync: updateComment } = useUpdateComment();
+  const [isCommentMutationPending, startCommentMutationTransition] =
+    React.useTransition();
+  const currentUserId =
+    profileData?.id || localStorageService.getActiveUserId() || null;
 
   const mappedComments: Comment[] = React.useMemo(() => {
     if (!commentsData?.pages) {
@@ -97,12 +105,16 @@ export function PostComments({
       new Promise<Comment | null>((resolve, reject) => {
         const trimmedContent = content.trim();
 
-        if (!trimmedContent || !isAuthenticated || isReplyPending) {
+        if (
+          !trimmedContent ||
+          !isAuthenticated ||
+          isCommentMutationPending
+        ) {
           resolve(null);
           return;
         }
 
-        startReplyTransition(async () => {
+        startCommentMutationTransition(async () => {
           try {
             const response = await createComment({
               target_type: "post",
@@ -148,19 +160,90 @@ export function PostComments({
     [
       createComment,
       isAuthenticated,
-      isReplyPending,
+      isCommentMutationPending,
       postId,
       profileData,
-      startReplyTransition,
+      startCommentMutationTransition,
     ],
   );
 
-  const handleEdit = React.useCallback<NonNullable<DiscussionCallbacks["onEdit"]>>(
-    (commentId, content) =>
+  const handleEdit = React.useCallback<
+    NonNullable<DiscussionCallbacks["onEdit"]>
+  >(
+    (commentId, content, comment) =>
       new Promise<void>((resolve, reject) => {
-        
+        const trimmedContent = content.trim();
+
+        if (
+          !trimmedContent ||
+          !isAuthenticated ||
+          isCommentMutationPending ||
+          !currentUserId ||
+          comment.author.id !== currentUserId
+        ) {
+          resolve();
+          return;
+        }
+
+        if (trimmedContent === comment.body.trim()) {
+          resolve();
+          return;
+        }
+
+        startCommentMutationTransition(async () => {
+          try {
+            await updateComment({
+              comment_id: commentId,
+              content: trimmedContent,
+            });
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        });
       }),
-    [createComment, isAuthenticated, isReplyPending, postId, profileData, startReplyTransition],
+    [
+      currentUserId,
+      isAuthenticated,
+      isCommentMutationPending,
+      startCommentMutationTransition,
+      updateComment,
+    ],
+  );
+
+  const handleDelete = React.useCallback<
+    NonNullable<DiscussionCallbacks["onDelete"]>
+  >(
+    (commentId, comment) =>
+      new Promise<void>((resolve, reject) => {
+        if (
+          !isAuthenticated ||
+          isCommentMutationPending ||
+          !currentUserId ||
+          comment.author.id !== currentUserId
+        ) {
+          resolve();
+          return;
+        }
+
+        startCommentMutationTransition(async () => {
+          try {
+            await deleteComment({
+              comment_id: commentId,
+            });
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        });
+      }),
+    [
+      currentUserId,
+      deleteComment,
+      isAuthenticated,
+      isCommentMutationPending,
+      startCommentMutationTransition,
+    ],
   );
 
   const handleLoadMore = React.useCallback(async () => {
@@ -171,8 +254,9 @@ export function PostComments({
     () => ({
       onReply: handleReply,
       onEdit: handleEdit,
+      onDelete: handleDelete,
     }),
-    [handleReply],
+    [handleDelete, handleEdit, handleReply],
   );
 
   const FeedLoader = React.useCallback(() => {
@@ -192,7 +276,6 @@ export function PostComments({
         <CapconsPost
           className="border-t-0! border-b"
           data={post}
-          isRedirect={false}
         />
       )}
 
@@ -200,6 +283,7 @@ export function PostComments({
         <Discussion
           callbacks={discussionCallbacks}
           comments={mappedComments}
+          currentUserId={currentUserId}
           features={{ maxDepth: MAX_VISIBLE_COMMENT_DEPTH, showAwards: false, showSave: false, showShare: false, showViewThread: false }}
           isAuthenticated={isAuthenticated}
           isLoading={isCommentsPending && mappedComments.length === 0}

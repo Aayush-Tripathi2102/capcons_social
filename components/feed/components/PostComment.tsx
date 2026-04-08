@@ -70,6 +70,7 @@ function PostComment({
 
   return (
     <InputGroup
+      onClick={(e) => e.stopPropagation()}
       className={cn(
         "shadow-none! gap-0! before:shadow-none! ring-0! focus-visible:ring-0! focus-visible:border-none! has-focus-visible:border-border!",
         className,

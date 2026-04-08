@@ -1,23 +1,23 @@
-import { HomeSidebar } from "../_components/HomeSidebar";
+import { HomeSidebar } from "../../_components/HomeSidebar";
 import { API_URL, API_ENDPOINTS } from "@/config/constants";
 
 interface ProfileLayoutProps {
   children: React.ReactNode;
-  params: Promise<{ userslug: string }>;
+  params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ userslug: string }>;
+  params: Promise<{ id: string }>;
 }) {
-  const { userslug } = await params;
+  const { id } = await params;
 
   try {
-    const res = await fetch(`${API_URL}${API_ENDPOINTS.profile.userBySlug(userslug)}`);
+    const res = await fetch(`${API_URL}/${API_ENDPOINTS.feed.post(id)}`);
     if (!res.ok) throw new Error("Failed to fetch");
     const user = await res.json();
-    
+
     return {
       title: `${user?.data?.name} (@${user?.data?.name})`,
       description: user?.data?.description,
@@ -42,7 +42,9 @@ export async function generateMetadata({
 export default function ProfileLayout({ children }: ProfileLayoutProps) {
   return (
     <div className="w-full flex-1 flex flex-row">
-      <div className="bg-card max-w-150! w-full min-w-0  pb-20 min-h-svh">{children}</div>
+      <div className="bg-card max-w-150! w-full min-w-0  pb-20 min-h-svh">
+        {children}
+      </div>
       <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
         <HomeSidebar />
       </div>

@@ -38,16 +38,18 @@ export function DiscussionVote({
   };
 
   return (
-    <div className={cn("flex items-center gap-0.5", className)}>
+    <div className={cn("flex items-center gap-0.5 ml-[.15rem]", className)}>
       <button
-        aria-label="Upvote"
+        aria-label="like"
         type="button"
-        className={cn("flex gap-1 items-center text-xs cursor-pointer")}
+        className={cn(
+          "flex gap-1 items-center text-xs cursor-pointer! [&:hover>svg]:stroke-red-500 [&:active>svg]:scale-130 ",
+        )}
         onClick={() => handleLike()}
         disabled={isLikePending}
       >
         <Heart
-          className={cn("h-3 w-3", isLiked && "fill-red-500 stroke-red-500")}
+          className={cn("h-3 w-3", isLiked && "fill-red-500 stroke-red-500 ")}
         />
         <MetricValue value={String(likeCount)} />
       </button>

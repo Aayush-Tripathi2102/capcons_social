@@ -14,8 +14,6 @@ import {
   CapconsPostSlotClassNames,
   PostData,
 } from "../type";
-import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
 
 export default function PostBody({
   sections,
@@ -24,7 +22,6 @@ export default function PostBody({
   data,
   disableInteractions = false,
   isRepostContent = false,
-  isRedirect = false,
 }: {
   sections: CapconsPostResolvedSections;
   engagement: CapconsPostResolvedEngagementConfig;
@@ -32,9 +29,7 @@ export default function PostBody({
   data: PostData;
   disableInteractions?: boolean;
   isRepostContent?: boolean;
-  isRedirect?: boolean;
 }) {
-  const router = useRouter();
 
   const { content, media, labels, replyTo, isRetweeted } = data ?? {};
 
@@ -68,45 +63,35 @@ export default function PostBody({
           labelClassName={slotClassNames?.label}
         />
       )}
+      {sections.content && content && !isRetweeted && (
+        <PostBodyContent
+          content={content || ""}
+          contentClassName={slotClassNames?.content}
+        />
+      )}
 
-      <div
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!isRedirect) return;
-          router.push(`/social/post/${data.id}`);
-        }}
-        className={cn(isRedirect && "cursor-pointer")}
-      >
-        {sections.content && content && !isRetweeted && (
-          <PostBodyContent
-            content={content || ""}
-            contentClassName={slotClassNames?.content}
+      {sections.linkPreview && !media && content && (
+        <PostLinkPreview content={content || ""} />
+      )}
+
+      {sections.media && media && (
+        <div className={slotClassNames?.media}>
+          <PostBodyMedia
+            data={data}
+            sensitiveRevealed={sensitiveRevealed}
+            setSensitiveRevealed={setSensitiveRevealed}
+            disableInteractions={disableInteractions}
+            sensitiveClassName={slotClassNames?.media}
           />
-        )}
+        </div>
+      )}
 
-        {sections.linkPreview && !media && content && (
-          <PostLinkPreview content={content || ""} />
-        )}
-
-        {sections.media && media && (
-          <div className={slotClassNames?.media}>
-            <PostBodyMedia
-              data={data}
-              sensitiveRevealed={sensitiveRevealed}
-              setSensitiveRevealed={setSensitiveRevealed}
-              disableInteractions={disableInteractions}
-              sensitiveClassName={slotClassNames?.media}
-            />
-          </div>
-        )}
-
-        {sections.repost && isRetweeted && (
-          <RepostComponent
-            isRepostContent={true}
-            resharePid={data?.resharePid ?? ""} 
-          />
-        )}
-      </div>
+      {sections.repost && isRetweeted && (
+        <RepostComponent
+          isRepostContent={true}
+          resharePid={data?.resharePid ?? ""}
+        />
+      )}
       <PostEngagement
         data={data || {}}
         shouldRenderEngagement={engagement.shouldRender}

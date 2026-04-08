@@ -76,5 +76,4 @@ export interface CapconsPostProps {
   sections?: Partial<Record<CapconsPostSection, boolean>>;
   engagementButtons?: Partial<Record<CapconsPostEngagementAction, boolean>>;
   isRepostContent?: boolean;
-  isRedirect?: boolean;
 }

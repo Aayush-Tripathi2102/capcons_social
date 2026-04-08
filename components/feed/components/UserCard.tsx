@@ -63,9 +63,11 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
         className={"flex-col! gap-2 rounded-2xl!"}
       >
         {isPending ? (
-          <UserCardSkeleton />
+          <div onClick={(e) => e.stopPropagation()} className="w-full">
+            <UserCardSkeleton />
+          </div>
         ) : (
-          <>
+          <div onClick={(e) => e.stopPropagation()} className="w-full">
             <div className="flex">
               <div className="flex flex-col gap-2">
                 <Link
@@ -116,7 +118,7 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
                       strokeLinejoin="round"
                     />
                     <path
-                      d="M3.5 8h17M2.5 12.243c0-4.357 0-6.536 1.252-7.89C5.004 3 7.02 3 11.05 3h1.9c4.03 0 6.046 0 7.298 1.354C21.5 5.707 21.5 7.886 21.5 12.244v.513c0 4.357 0 6.536-1.252 7.89C18.996 22 16.98 22 12.95 22h-1.9c-4.03 0-6.046 0-7.298-1.354C2.5 19.293 2.5 17.114 2.5 12.756v-.513zM3 8h18"
+                      d="M3.5 8h17M2.5 12.243c0-4.357 0-6.536 1.252-7.89C5.004 3 7.02 3 11.05 3h1.9c4.03 0 6.046 0-7.298 1.354C21.5 5.707 21.5 7.886 21.5 12.244v.513c0 4.357 0 6.536-1.252 7.89C18.996 22 16.98 22 12.95 22h-1.9c-4.03 0-6.046 0-7.298-1.354C2.5 19.293 2.5 17.114 2.5 12.756v-.513zM3 8h18"
                       stroke="currentColor"
                       strokeWidth="1.5"
                       strokeLinecap="round"
@@ -146,7 +148,7 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
                       strokeLinejoin="round"
                     />
                     <path
-                      d="M14.1706 20.8905C18.3536 20.6125 21.6856 17.2332 21.9598 12.9909C22.0134 12.1607 22.0134 11.3009 21.9598 10.4707C21.6856 6.22838 18.3536 2.84913 14.1706 2.57107C12.7435 2.47621 11.2536 2.47641 9.8294 2.57107C5.64639 2.84913 2.31441 6.22838 2.04024 10.4707C1.98659 11.3009 1.98659 12.1607 2.04024 12.9909C2.1401 14.536 2.82343 15.9666 3.62791 17.1746C4.09501 18.0203 3.78674 19.0758 3.30021 19.9978C2.94941 20.6626 2.77401 20.995 2.91484 21.2351C3.05568 21.4752 3.37026 21.4829 3.99943 21.4982C5.24367 21.5285 6.08268 21.1757 6.74868 20.6846C7.1264 20.4061 7.31527 20.2668 7.44544 20.2508C7.5756 20.2348 7.83177 20.3403 8.34401 20.5513C8.8044 20.7409 9.33896 20.8579 9.8294 20.8905C11.2536 20.9852 12.7435 20.9854 14.1706 20.8905Z"
+                      d="M14.1706 20.8905C18.3536 20.6125 21.6856 17.2332 21.9598 12.9909C22.0134 12.1607 22.0134 11.3009 21.9598 10.4707C21.6856 6.22838 18.3536 2.84913 14.1706 2.57107C12.7435 2.47621 11.2536 2.47641 9.8294 2.57107C5.64639 2.84913 2.31441 6.22838 2.04024 10.4707C1.98659 11.3009 1.98659 12.1607 2.04024 12.9909C2.1401 14.536 2.8234 15.9666 3.62791 17.1746C4.09501 18.0203 3.78674 19.0758 3.30021 19.9978C2.94941 20.6626 2.77401 20.995 2.91484 21.2351C3.05568 21.4752 3.37026 21.4829 3.99943 21.4982C5.24367 21.5285 6.08268 21.1757 6.74868 20.6846C7.1264 20.4061 7.31527 20.2668 7.44544 20.2508C7.5756 20.2348 7.83177 20.3403 8.34401 20.5513C8.8044 20.7409 9.33896 20.8579 9.8294 20.8905C11.2536 20.9852 12.7435 20.9854 14.1706 20.8905Z"
                       stroke="currentColor"
                       strokeWidth="1.5"
                       strokeLinejoin="round"
@@ -154,11 +156,11 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
                   </svg>
                 </Button>
 
-                <Button size={"xs"}>Follow</Button>
+                <Button size={"xs"} onClick={(e) => e.stopPropagation()}>Follow</Button>
               </div>
             </div>
             <div>
-              <Link href={profileLink}>
+              <Link href={profileLink} onClick={(e) => e.stopPropagation()}>
                 <Button variant={"link"} className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap">
                   {profileData?.name}
                 </Button>
@@ -171,7 +173,7 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
                 {profileData?.description}
               </p>
             </div>
-          </>
+          </div>
         )}
       </PreviewCardPopup>
     </PreviewCard>

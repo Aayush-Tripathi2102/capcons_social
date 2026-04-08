@@ -10,19 +10,27 @@ import { Textarea } from "@/components/ui/textarea";
 
 export interface DiscussionReplyBoxProps {
   authorName: string;
+  ariaLabel?: string;
   className?: string;
+  initialValue?: string;
   onClose: () => void;
   onSubmit: (content: string) => Promise<void> | void;
+  placeholder?: string;
+  submitLabel?: string;
 }
 
 export function DiscussionReplyBox({
   authorName,
+  ariaLabel,
   className,
+  initialValue = "",
   onClose,
   onSubmit,
+  placeholder,
+  submitLabel = "Reply",
 }: DiscussionReplyBoxProps) {
   const [busy, setBusy] = useState(false);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialValue);
 
   const canSubmit = value.trim().length > 0 && !busy;
 
@@ -98,9 +106,9 @@ export function DiscussionReplyBox({
     <div className={cn("mt-2 space-y-2", className)}>
       <Textarea
         autoFocus
-        aria-label={`Reply to ${authorName}`}
+        aria-label={ariaLabel ?? `Reply to ${authorName}`}
         onChange={(event) => setValue(event.target.value)}
-        placeholder={`Reply to ${authorName}\u2026`}
+        placeholder={placeholder ?? `Reply to ${authorName}\u2026`}
         rows={3}
         size="sm"
         value={value}
@@ -113,7 +121,7 @@ export function DiscussionReplyBox({
           ) : (
             <CornerDownLeft className="size-4" />
           )}
-          Reply
+          {submitLabel}
         </Button>
 
         <Button onClick={onClose} size="sm" variant="ghost">

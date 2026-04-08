@@ -8,6 +8,7 @@ import {
 } from "./type";
 import PostMeta from "./components/PostMeta";
 import PostBody from "./components/PostBody";
+import { useRouter } from "next/navigation";
 
 export default function CapconsPost({
   data,
@@ -26,9 +27,9 @@ export default function CapconsPost({
   sections,
   engagementButtons,
   isRepostContent = false,
-  isRedirect = true,
 }: CapconsPostProps) {
   const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
+  const router = useRouter();
 
   const {
     author,
@@ -94,7 +95,11 @@ export default function CapconsPost({
 
   return (
     <div
-      className={cn("border-t! border-border! bg-card w-full! p-4", className)}
+      onClick={(e) => {
+        e.stopPropagation();
+        router.push(`/social/post/${resolvedData?.id}`);
+      }}
+      className={cn("border-t! border-border! bg-card w-full! p-4 cursor-pointer", className)}
     >
       <PostMeta
         pinned={pinned}
@@ -118,7 +123,6 @@ export default function CapconsPost({
           slotClassNames={resolvedSlotClassNames}
           data={resolvedData}
           disableInteractions={disableInteractions}
-          isRedirect={isRedirect}
         />
     </div>
   );

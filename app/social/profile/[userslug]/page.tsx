@@ -57,15 +57,12 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           </div>
           <ProfileIdentity />
           <ProfileBio />
-          {/* <ProfileMeta /> */}
           <ProfileStats />
-          {/* <ProfileHighlights /> */}
         </div>
 
       <ProfileTabs />
       <ProfileEditModal />
 
-      {/* Feed section managed by tabs but we provide the initial structure */}
     </Profile>
   );
 }
