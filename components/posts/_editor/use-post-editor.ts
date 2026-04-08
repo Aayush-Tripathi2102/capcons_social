@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useCallback } from "react";
@@ -5,8 +6,6 @@ import { useEditor, ReactRenderer, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import CharacterCount from "@tiptap/extension-character-count";
 import Mention from "@tiptap/extension-mention";
-import Link from "@tiptap/extension-link";
-import Underline from "@tiptap/extension-underline";
 import tippy, { type Instance as TippyInstance } from "tippy.js";
 import { HashtagExtension } from "./hashtag";
 import { MentionList, type MentionListRef } from "./mention-list";
@@ -225,17 +224,17 @@ export function usePostEditor({
     extensions: [
       StarterKit.configure({
         hardBreak: { keepMarks: false },
-      }),
-      CharacterCount.configure({ limit: charLimit }),
-      Underline,
-      Link.configure({
-        openOnClick: false,
-        autolink: true,
-        HTMLAttributes: {
-          class:
-            "text-primary text-sm underline underline-offset-2 hover:text-primary cursor-pointer",
+        underline: {},
+        link: {
+          openOnClick: false,
+          autolink: true,
+          HTMLAttributes: {
+            class:
+              "text-primary text-sm underline underline-offset-2 hover:text-primary cursor-pointer",
+          },
         },
       }),
+      CharacterCount.configure({ limit: charLimit }),
       Mention.configure({
         HTMLAttributes: {
           class:

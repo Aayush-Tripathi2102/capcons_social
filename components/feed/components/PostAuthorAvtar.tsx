@@ -2,18 +2,44 @@ import { EnhancedImage } from "@/components/ehnanceImage";
 import { cn } from "@/lib/utils";
 import { memo } from "react";
 import { UserCard } from "./UserCard";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useRouter } from "next/navigation";
 
 function PostAuthorAvtar({
   avatar,
   className,
   username,
-  authorType="user",
+  authorType = "user",
 }: {
   avatar: string;
   className?: string;
   username: string;
   authorType: "circle" | "user";
 }) {
+  const isMobile = useIsMobile();
+  const router = useRouter();
+
+  const profileLink =
+    authorType === "user"
+      ? `/social/profile/${username}`
+      : `/social/circle/${username}`;
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    router.push(profileLink);
+  };
+
+  const AvatarComponent = (
+    <div onClick={handleClick} className="size-full">
+      <EnhancedImage
+        src={avatar?.trim() || ""}
+        alt="pfp-image"
+        fill
+        className="object-cover"
+      />
+    </div>
+  );
   return (
     <div
       className={cn(
@@ -21,14 +47,13 @@ function PostAuthorAvtar({
         className,
       )}
     >
-      <UserCard slug={username || ""} authorType={authorType}>
-        <EnhancedImage
-          src={avatar?.trim() || ""}
-          alt="pfp-image"
-          fill
-          className="object-cover"
-      />
-      </UserCard>
+      {isMobile ? (
+        AvatarComponent
+      ) : (
+        <UserCard slug={username || ""} authorType={authorType}>
+          {AvatarComponent}
+        </UserCard>
+      )}
     </div>
   );
 }

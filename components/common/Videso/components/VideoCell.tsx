@@ -18,6 +18,7 @@ export default function VideoCell({
   isThumbnail = false,
   onClick,
   forcePause = false,
+  maxHeightRem = SINGLE_VIDEO_MAX_HEIGHT,
   respectVideoAspectRatio = false,
   visibilityState,
   onLoaded,
@@ -27,11 +28,12 @@ export default function VideoCell({
   className?: string;
   style?: React.CSSProperties;
   isThumbnail?: boolean;
-  onClick?: (event: React.MouseEvent) => void;
+  onClick?: React.MouseEventHandler<HTMLElement>;
   forcePause?: boolean;
+  maxHeightRem?: number;
   respectVideoAspectRatio?: boolean;
   visibilityState?: VideoPostVisibilityState;
-  onLoaded?: () => void;
+  onLoaded?: (metadata: { width: number; height: number }) => void;
 }) {
   const { ref: visibilityRef, inView } = useMediaVisibility({
     active: true,
@@ -68,17 +70,20 @@ export default function VideoCell({
   const frameStyle = respectVideoAspectRatio
     ? {
         ...style,
-        maxHeight: `${SINGLE_VIDEO_MAX_HEIGHT}rem`,
+        maxHeight: `${maxHeightRem}rem`,
       }
     : style;
   const mediaClassName = respectVideoAspectRatio
     ? "mx-auto h-auto w-full max-w-full object-contain"
     : "h-full w-full object-cover";
+  const wrapperClassName = respectVideoAspectRatio
+    ? "group relative mx-auto overflow-hidden max-w-full"
+    : "group relative w-full overflow-hidden";
 
   return (
     <div
       ref={setRefs}
-      className={`group relative w-full overflow-hidden bg-black ${className} ${
+      className={`${wrapperClassName} ${className} ${
         isThumbnail ? "cursor-zoom-in" : ""
       }`}
       style={style}
@@ -97,7 +102,7 @@ export default function VideoCell({
             video={video}
             mediaClassName={mediaClassName}
             onClick={onClick}
-            overlay={overlay}
+            maxHeightRem={maxHeightRem}
             preload={visibilityConfig.preload}
             respectVideoAspectRatio={respectVideoAspectRatio}
             visibilityState={localVisibilityState}

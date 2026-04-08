@@ -43,7 +43,10 @@ function PostBodyMedia({
             sensitiveClassName,
           )}
           onClick={
-            disableInteractions ? undefined : () => setSensitiveRevealed(true)
+            disableInteractions ? undefined : (e) => {
+               e.stopPropagation();
+               setSensitiveRevealed(true);
+            }
           }
           onKeyDown={
             disableInteractions
@@ -61,7 +64,7 @@ function PostBodyMedia({
           </p>
         </div>
       ) : (
-        <>
+        <div className={media?.videos?.length ? "w-full min-w-full" : "w-fit"}>
           {mediaType === "quote" && media?.originalPost && (
             <QuoteComponent original={media?.originalPost} />
           )}
@@ -77,7 +80,7 @@ function PostBodyMedia({
               totalVotes={isPoll ? media?.poll?.totalVotes : undefined}
             />
           )}
-        </>
+        </div>
       )}
     </>
   );

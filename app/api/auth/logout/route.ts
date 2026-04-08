@@ -1,45 +1,51 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { API_URL, COOKIE_NAMES } from "@/config/constants";
-import { cookies } from "next/headers";
-
-const PROD_DOMAIN = ".capcons.com";
 
 export async function POST(req: NextRequest) {
   try {
-    // const isProd = process.env.NODE_ENV === "production";
-    const cookieStore = await cookies();
+    const isProd = process.env.NODE_ENV === "production";
 
+    // Call backend logout (optional but recommended)
     await fetch(`${API_URL}/auth/logout`, {
       method: "POST",
       headers: {
         Cookie: req.headers.get("cookie") || "",
       },
+      credentials: "include",
     });
 
-    const clientResponse = NextResponse.json({ success: true });
+    const res = NextResponse.json({ success: true });
 
-    const cookieOptions: any = {
-      path: "/",
-      maxAge: 0,
-      sameSite: "none",
-      secure: false,
-    };
-
-    // if (isProd) {
-    //   cookieOptions.domain = PROD_DOMAIN;
-    // }
-
-    [
+    const cookieNames = [
       COOKIE_NAMES.ACCESS_TOKEN,
       COOKIE_NAMES.REFRESH_TOKEN,
       COOKIE_NAMES.SESSION,
-    ].forEach((name) => {
-      clientResponse.cookies.set(name, "", cookieOptions);
+    ];
+
+    // 🔥 IMPORTANT: different config for local vs prod
+    const baseOptions: any = {
+      path: "/",
+      maxAge: 0,
+    };
+
+    if (isProd) {
+      baseOptions.sameSite = "none";
+      baseOptions.secure = true;
+      baseOptions.domain = ".capcons.com";
+    } else {
+      // ✅ LOCALHOST FIX
+      baseOptions.sameSite = "lax";
+      baseOptions.secure = false;
+      // ❗ DO NOT set domain on localhost
+    }
+
+    cookieNames.forEach((name) => {
+      res.cookies.set(name, "", baseOptions);
     });
 
-    return clientResponse;
-  } catch (error: any) {
-    return NextResponse.json({ success: true }); 
+    return res;
+  } catch (error) {
+    return NextResponse.json({ success: true });
   }
 }

@@ -1,25 +1,28 @@
 // hooks/api/engagement/queries.tsx
 import {
   InfiniteData,
-  useInfiniteQuery,
+  keepPreviousData,
   useMutation,
   useQueryClient,
-  useSuspenseInfiniteQuery,
-  UseSuspenseQueryOptions,
+  useInfiniteQuery,
 } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
-import type { TApiBaseResponse } from "../shared/types";
 import {
   TCommentResponse,
   TCreateCommentDTO,
+  TCreateCommentResponse,
   TDeleteCommentDTO,
   TGetCommentsDTO,
+  TUpdateCommentDTO,
+  TUpdateCommentResponse,
   TVotePollDTO,
   TVotePollResponse,
 } from "./types";
 import { feedStandaloneKeys, TFeedResponse } from "../feed";
+import type { TApiBaseResponse } from "../shared/types";
 
 /* -------------------------------------------------------------------------- */
 /*                             Query Key Setup                                */
@@ -57,18 +60,21 @@ export const fetchComments = async (
 
 export const useGetCommentsInfinite = (
   filters: Omit<TGetCommentsDTO, "page">,
+  enabled: boolean = true,
 ) => {
-  return useSuspenseInfiniteQuery({
+  return useInfiniteQuery({
     queryKey: engagementQueryKeys.getCommentsInfinite(filters),
     queryFn: ({ pageParam = 1 }) =>
       fetchComments(
         filters.targetId,
         filters.targetType,
         pageParam as number,
-        filters.length || 10, // Default length
+        filters.length || 10,
       ),
     initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages) => {
+    enabled,
+    placeholderData: keepPreviousData,
+    getNextPageParam: (lastPage: TCommentResponse, allPages: TCommentResponse[]) => {
       if (!lastPage || !Array.isArray(lastPage.data)) return undefined;
 
       const totalCount = lastPage.count ?? 0;
@@ -86,14 +92,44 @@ export const useGetCommentsInfinite = (
   });
 };
 
+export const useCommentReplies = ({
+  commentId,
+  enabled = true,
+  length = 5,
+}: {
+  commentId: string;
+  enabled?: boolean;
+  length?: number;
+}) => {
+  const query = useGetCommentsInfinite(
+    {
+      targetId: commentId,
+      targetType: "comment",
+      length,
+    },
+    enabled && !!commentId,
+  );
+
+  const replies = useMemo(
+    () => query.data?.pages.flatMap((page) => page.data || []) ?? [],
+    [query.data],
+  );
+
+  return {
+    ...query,
+    replies,
+    totalCount: query.data?.pages[0]?.count ?? 0,
+  };
+};
+
 /* -------------------------------------------------------------------------- */
 /*                           Mutation Functions                               */
 /* -------------------------------------------------------------------------- */
 
 export const createCommentFn = async (
   payload: TCreateCommentDTO,
-): Promise<TApiBaseResponse> => {
-  const { data } = await apiRequest.post<TApiBaseResponse>(
+): Promise<TCreateCommentResponse> => {
+  const { data } = await apiRequest.post<TCreateCommentResponse>(
     API_ENDPOINTS.engagement.comment,
     payload,
   );
@@ -104,8 +140,17 @@ export const deleteCommentFn = async (
   payload: TDeleteCommentDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.delete<TApiBaseResponse>(
+    API_ENDPOINTS.engagement.deleteComment(payload.comment_id),
+  );
+  return data;
+};
+
+export const updateCommentFn = async (
+  payload: TUpdateCommentDTO,
+): Promise<TUpdateCommentResponse> => {
+  const { data } = await apiRequest.patch<TUpdateCommentResponse>(
     API_ENDPOINTS.engagement.comment,
-    { data: payload },
+    payload,
   );
   return data;
 };
@@ -174,9 +219,14 @@ export const useCreateComment = () => {
       }
     },
     onSettled: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [feedStandaloneKeys.getInfinite],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [feedStandaloneKeys.getInfinite],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [engagementStandaloneKeys.getCommentsInfinite],
+        }),
+      ]);
     },
   });
 };
@@ -186,6 +236,19 @@ export const useDeleteComment = () => {
 
   return useMutation({
     mutationFn: deleteCommentFn,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [engagementStandaloneKeys.getCommentsInfinite],
+      });
+    },
+  });
+};
+
+export const useUpdateComment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateCommentFn,
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: [engagementStandaloneKeys.getCommentsInfinite],

@@ -8,6 +8,7 @@ import {
 } from "./type";
 import PostMeta from "./components/PostMeta";
 import PostBody from "./components/PostBody";
+import { useRouter } from "next/navigation";
 
 export default function CapconsPost({
   data,
@@ -28,6 +29,7 @@ export default function CapconsPost({
   isRepostContent = false,
 }: CapconsPostProps) {
   const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
+  const router = useRouter();
 
   const {
     author,
@@ -39,7 +41,6 @@ export default function CapconsPost({
     promoted,
     bookmarks,
     isRetweeted,
-    authorType,
   } = resolvedData;
   const hasEngagementData = [replies, retweets, likes, views, bookmarks].some(
     (value) => value !== undefined,
@@ -85,12 +86,20 @@ export default function CapconsPost({
     body: cn(slotClassNames?.body, bodyClassName),
     header: cn(slotClassNames?.header, headerClassName),
     content: cn(slotClassNames?.content, contentClassName),
-    engagement: cn(slotClassNames?.engagement, 'text-xs! sm:text-sm!', engagementClassName),
+    engagement: cn(
+      slotClassNames?.engagement,
+      "text-xs! sm:text-sm!",
+      engagementClassName,
+    ),
   };
 
   return (
     <div
-      className={cn("border-t! border-border! bg-card w-full! p-4", className)}
+      onClick={(e) => {
+        e.stopPropagation();
+        router.push(`/social/post/${resolvedData?.id}`);
+      }}
+      className={cn("border-t! border-border! bg-card w-full! p-4 cursor-pointer", className)}
     >
       <PostMeta
         pinned={pinned}
@@ -100,23 +109,21 @@ export default function CapconsPost({
         showMeta={resolvedSections.meta}
         className={resolvedSlotClassNames.meta}
       />
-
-      <PostBody
-        isRepostContent={isRepostContent}
-        sections={resolvedSections}
-        engagement={{
-          shouldRender: shouldRenderEngagement,
-          showCounts,
-          showRetweetCount,
-          showBookmarkCount,
-          showCommentsDialog,
-          actions: resolvedActions,
-        }}
-        slotClassNames={resolvedSlotClassNames}
-        data={resolvedData}
-        disableInteractions={disableInteractions}
-        authorType={authorType||"user"}
-      />
+        <PostBody
+          isRepostContent={isRepostContent}
+          sections={resolvedSections}
+          engagement={{
+            shouldRender: shouldRenderEngagement,
+            showCounts,
+            showRetweetCount,
+            showBookmarkCount,
+            showCommentsDialog,
+            actions: resolvedActions,
+          }}
+          slotClassNames={resolvedSlotClassNames}
+          data={resolvedData}
+          disableInteractions={disableInteractions}
+        />
     </div>
   );
 }

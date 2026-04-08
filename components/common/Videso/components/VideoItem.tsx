@@ -1,7 +1,14 @@
-import React, { memo, useState, useMemo, Dispatch } from "react";
+import React, {
+  type Dispatch,
+  forwardRef,
+  memo,
+  useMemo,
+  useState,
+} from "react";
 import { PhotoView } from "react-photo-view";
 import { PlayIcon } from "lucide-react";
 import dynamic from "next/dynamic";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   initialVideoComponentState,
@@ -12,11 +19,12 @@ import {
   VideoPostVisibilityState,
   getAspectRatio,
   getItemClass,
+  getSingleVideoMaxHeight,
 } from "../utils";
 import LightboxVideo from "./LightBoxVideo";
 
 const VideoCell = dynamic(() => import("./VideoCell"), {
-  loading: () => <Skeleton className="h-64 my-2 w-full" />,
+  loading: () => <Skeleton className="my-2 h-64 w-full" />,
 });
 
 export const VideoItem = memo(function VideoItem({
@@ -42,24 +50,6 @@ export const VideoItem = memo(function VideoItem({
   dispatch: Dispatch<Parameters<typeof videoComponentReducer>[1]>;
   singleVisibilityState: VideoPostVisibilityState;
 }) {
-  const [isLoaded, setLoaded] = useState(false);
-
-  const itemClass = useMemo(() => getItemClass(index, videos), [index, videos]);
-  const aspectRatio = useMemo(
-    () => getAspectRatio(index, videos),
-    [index, videos],
-  );
-
-  const style = useMemo(
-    () => ({
-      aspectRatio: isSingle ? (!isLoaded ? "4/3" : "auto") : aspectRatio,
-      maxHeight: isSingle ? "30rem" : undefined,
-      maxWidth: isSingle ? "100%" : undefined,
-      width: isSingle ? (!isLoaded ? "100%" : "fit-content") : undefined,
-    }),
-    [isSingle, isLoaded, aspectRatio],
-  );
-
   return (
     <PhotoView
       width={viewportWidth}
@@ -67,7 +57,7 @@ export const VideoItem = memo(function VideoItem({
       render={({ attrs }) => (
         <div
           {...attrs}
-          className="w-full h-full flex items-center justify-center"
+          className="flex h-full w-full items-center justify-center"
         >
           <LightboxVideo
             src={video.url}
@@ -76,56 +66,133 @@ export const VideoItem = memo(function VideoItem({
         </div>
       )}
     >
-      <div
-        className={`
-          ${itemClass}
-          ${isSingle ? "rounded-2xl border bg-black border-[#2f3336]/10 overflow-hidden" : ""}
-        `}
-        style={style}
-        onClick={
-          !isSingle
-            ? (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dispatch({
-                  type: "setActiveIndex",
-                  payload: index,
-                });
-              }
-            : undefined
-        }
-      >
-        {isSingle ? (
-          <VideoCell
-            video={video}
-            className="mx-auto h-full max-h-120 w-auto max-w-full object-contain"
-            forcePause={state.lightboxVisible}
-            respectVideoAspectRatio
-            visibilityState={singleVisibilityState}
-            onLoaded={() => setLoaded(true)}
-          />
-        ) : (
-          <div className="relative block h-full w-full cursor-pointer border-0 bg-black p-0 text-left">
-            <div className="absolute top-1/2 left-1/2 z-1 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white">
-              <PlayIcon className="size-4 text-black" />
-            </div>
-            <VideoCell
-              video={video}
-              isThumbnail
-              className="h-full w-full"
-              overlay={
-                hasMore && index === 3 ? (
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/55">
-                    <span className="text-2xl font-bold text-white">
-                      +{videos.length - 4}
-                    </span>
-                  </div>
-                ) : undefined
-              }
-            />
-          </div>
-        )}
-      </div>
+      <VideoItemFrame
+        video={video}
+        index={index}
+        videos={videos}
+        isSingle={isSingle}
+        hasMore={hasMore}
+        state={state}
+        dispatch={dispatch}
+        singleVisibilityState={singleVisibilityState}
+      />
     </PhotoView>
   );
 });
+
+const VideoItemFrame = forwardRef<
+  HTMLDivElement,
+  {
+    video: MediaVideo;
+    index: number;
+    videos: MediaVideo[];
+    isSingle: boolean;
+    hasMore: boolean;
+    state: typeof initialVideoComponentState;
+    dispatch: Dispatch<Parameters<typeof videoComponentReducer>[1]>;
+    singleVisibilityState: VideoPostVisibilityState;
+    onClick?: React.MouseEventHandler<HTMLElement>;
+  }
+>(function VideoItemFrame(
+  {
+    video,
+    index,
+    videos,
+    isSingle,
+    hasMore,
+    state,
+    dispatch,
+    singleVisibilityState,
+    onClick,
+  },
+  ref,
+) {
+  const [intrinsicAspectRatio, setIntrinsicAspectRatio] = useState<
+    number | null
+  >(null);
+
+  const itemClass = useMemo(() => getItemClass(index, videos), [index, videos]);
+  const aspectRatio = useMemo(
+    () => getAspectRatio(index, videos),
+    [index, videos],
+  );
+  const singleVideoMaxHeight = useMemo(
+    () => getSingleVideoMaxHeight(intrinsicAspectRatio),
+    [intrinsicAspectRatio],
+  );
+  const style = useMemo(
+    () =>
+      isSingle
+        ? {
+            aspectRatio: intrinsicAspectRatio ?? "4/3",
+            width: intrinsicAspectRatio
+              ? `min(100%, calc(${singleVideoMaxHeight}rem * ${intrinsicAspectRatio}))`
+              : "100%",
+            maxWidth: "100%",
+            maxHeight: `${singleVideoMaxHeight}rem`,
+          }
+        : {
+            aspectRatio,
+          },
+    [aspectRatio, intrinsicAspectRatio, isSingle, singleVideoMaxHeight],
+  );
+
+  const openLightbox: React.MouseEventHandler<HTMLElement> = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dispatch({
+      type: "setActiveIndex",
+      payload: index,
+    });
+    onClick?.(event);
+  };
+
+  return (
+    <div
+      ref={ref}
+      className={`
+        ${itemClass}
+        ${isSingle ? "rounded-2xl overflow-hidden" : ""}
+      `}
+      style={style}
+      onClick={!isSingle ? openLightbox : undefined}
+    >
+      {isSingle ? (
+        <VideoCell
+          video={video}
+          className="mx-auto max-w-full"
+          forcePause={state.lightboxVisible}
+          maxHeightRem={singleVideoMaxHeight}
+          respectVideoAspectRatio
+          visibilityState={singleVisibilityState}
+          onLoaded={({ width, height }) => {
+            setIntrinsicAspectRatio(width / height);
+          }}
+          onClick={openLightbox}
+        />
+      ) : (
+        <div className="relative block h-full w-full cursor-pointer border-none p-0 text-left">
+          <div className="absolute top-1/2 left-1/2 z-1 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/40">
+            <PlayIcon className="size-8 fill-white text-white" />
+          </div>
+          <VideoCell
+            video={video}
+            isThumbnail={true}
+            className="h-full w-full"
+            overlay={
+              hasMore && index === 3 ? (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/55">
+                  <span className="text-2xl font-bold text-white">
+                    +{videos.length - 4}
+                  </span>
+                </div>
+              ) : undefined
+            }
+          />
+        </div>
+      )}
+    </div>
+  );
+});
+
+VideoItemFrame.displayName = "VideoItemFrame";

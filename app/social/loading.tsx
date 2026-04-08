@@ -7,8 +7,8 @@ import EditorLoader from "./_components/EditorLoader";
 export default function Loading() {
   return (
     <div className="flex">
-      <div className="bg-card w-150! pb-20 min-h-svh">
-        <div className="h-15.5 border-b border-border w-full justify-between flex items-center px-4 md:px-6">
+      <div className="bg-card w-150! pb-20 h-svh relative overflow-y-auto! scrollbar-hidden!">
+        <div className="h-12 bg-muted border-b border-border w-full justify-between flex items-center px-4 md:px-6 sticky top-0 left-0">
           <Skeleton className="h-6 w-15" />
           <div className="gap-2 hidden md:flex items-center">
             <Skeleton className="h-6 w-20" />
@@ -22,22 +22,6 @@ export default function Loading() {
         </div>
 
         <EditorLoader />
-
-        {/* <div className="p-4 border-b border-border flex gap-4">
-          <Skeleton className="size-10 rounded-full shrink-0" />
-          <div className="flex-1 space-y-3 pt-2">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-            <div className="flex justify-between items-center pt-4">
-              <div className="flex gap-3">
-                <Skeleton className="size-8 rounded-full" />
-                <Skeleton className="size-8 rounded-full" />
-                <Skeleton className="size-8 rounded-full" />
-              </div>
-              <Skeleton className="h-9 w-20 rounded-full" />
-            </div>
-          </div>
-        </div> */}
 
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="p-4 md:p-6 border-b border-border flex gap-4">
@@ -63,12 +47,12 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="w-90 border-border border hidden md:block shrink-0 float-right h-screen">
-        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-3.5 px-4">
+      <div className="w-90 border-border border hidden md:block shrink-0 float-right h-screen relative overflow-y-auto! scrollbar-hidden!">
+        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-[.42rem] px-4 bg-muted sticky top-0 left-0">
           <Skeleton className="h-8 w-full rounded-md" />
           <Skeleton className="h-8 w-9 rounded-md" />
         </div>
-        <div className="px-4 flex flex-col gap-6 ">
+        <div className="px-4 flex flex-col gap-6">
           <SidebarChecklistSkeleton />
           <TrendingCoursesLoader />
           <ReferCardLoader />

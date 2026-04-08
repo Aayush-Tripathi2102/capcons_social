@@ -58,7 +58,7 @@ export const API_ENDPOINTS = {
     roles: "auth/role-list/user",
     mini: (ids: string) => `circles/circlelist/mini?circles=${ids}`,
     profile: (id: string) => `circles/${id}/profilepage`,
-    profileBySlug: (slug: string) => `circles/circle/slug/${slug}`,
+    profileBySlug: (slug: string) => `circles/circle/profile/${slug}`,
     section: (id: string, section: string) =>
       `circles/${id}/section/${section}`,
     create: () => "circles/circle",
@@ -87,6 +87,7 @@ export const API_ENDPOINTS = {
     unbookmark: (id: string) => `users/unbookmark/${id}`,
     getComments: "/engagement/comment/entity",
     comment: "/engagement/comment",
+    deleteComment: (id: string) => `/engagement/comment/${id}`,
   },
   blog: {
     list: (circleId: string) => `/blogs/mblog/list/${circleId}`,

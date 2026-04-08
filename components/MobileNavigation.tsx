@@ -33,11 +33,11 @@ export const MobileNavigation = () => {
   return (
     <nav
       className={cn(
-        "fixed bottom-0 z-999 lg:hidden inset-x-0 justify-between shadow-sm safe-area-bottom",
+        "fixed bottom-0 z-999 md:hidden inset-x-0 justify-between shadow-sm safe-area-bottom",
       )}
       style={{ willChange: "transform", transform: "translateZ(0)" }}
     >
-      <div className="grid h-16 shadow-sm bg-background/80 backdrop-blur-md border-t border-border grid-cols-5 mx-auto">
+      <div className="grid h-14 shadow-sm bg-background/80 backdrop-blur-md border-t border-border grid-cols-5 mx-auto">
         {navItems.map((item, index) => {
           const IconComponent = item.icon!;
           const isActive = pathname === item.href;
@@ -66,7 +66,7 @@ export const MobileNavigation = () => {
                   <IconComponent
                     strokeWidth={isActive ? 2 : 1.5}
                     className={cn(
-                      "transition-colors size-6 duration-200",
+                      "transition-colors size-5 duration-200",
                       isActive ? "text-primary" : "text-foreground",
                     )}
                   />

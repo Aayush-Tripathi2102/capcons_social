@@ -212,7 +212,11 @@ export default function PostEngagement({
               actionClassName,
               action.className,
             )}
-            onClick={action.onClick}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              if (action.onClick) action.onClick();
+            }}
             disabled={action.disabled}
           >
             {action.icon}

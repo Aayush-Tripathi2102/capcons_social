@@ -41,7 +41,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
   if (isLoading) {
     return (
       <Skeleton
-        className={cn(avatarSizeVariants({ size }), "ring-1! rounded-full", className)}
+        className={cn(avatarSizeVariants({ size }), "ring-1! ring-border! rounded-full", className)}
       />
     );
   }
@@ -53,7 +53,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
           className={cn(
             avatarSizeVariants({ size }),
             className,
-            "border-none! ring-1! z-10",
+            "border-none! ring-1! ring-border! z-10",
           )}
         >
           <Avatar className="w-full h-full cursor-pointer">
@@ -62,7 +62,10 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
                 <AvatarImage
                   src={user?.pfp_url}
                   alt={`${user?.name}'s profile photo`}
-                  className={"border-none!"}
+                  className={cn(
+                    "border-none!",
+                    status !== "loaded" && "hidden",
+                  )}
                   onLoad={() => setStatus("loaded")}
                   onError={() => setStatus("error")}
                 />
@@ -89,7 +92,14 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
         >
           <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
             <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
-              <EnhancedImage alt={`${user?.name}'s profile photo`} src={user?.pfp_url} className="w-full h-full object-fill!" sizes="120px" width={300} height={300} />
+              <EnhancedImage
+                alt={`${user?.name}'s profile photo`}
+                src={user?.pfp_url}
+                className="w-full h-full object-fill!"
+                sizes="120px"
+                width={300}
+                height={300}
+              />
             </PhotoView>
           </PhotoProvider>
         </BlobShape>

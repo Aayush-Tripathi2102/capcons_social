@@ -12,9 +12,9 @@ function PostBodyTags({
 }) {
   return (
     <div className={cn("mt-1 flex flex-wrap gap-2", className)}>
-      {labels.map((label) => (
+      {labels.map((label,index) => (
         <span
-          key={label}
+          key={index}
           className={cn(" text-xs text-primary cursor-pointer", labelClassName)}
         >
           {label}

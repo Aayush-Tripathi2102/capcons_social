@@ -42,13 +42,13 @@ export function ProfileActions() {
   return (
     <div className="flex items-center gap-2">
       {/* More options menu */}
-     {type === "circle" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! sm:text-sm!">
+     {type === "circle" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! ">
         Manage Store
       </Button>}
-     {type === "user" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! sm:text-sm!">
+     {type === "user" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! ">
         Share Profile
       </Button>}
-      <Button variant="default" size="xs" aria-label="edit-profile" className="text-xs! sm:text-sm!">
+      <Button variant="default" size="xs" aria-label="edit-profile" className="text-xs! ">
         Edit Profile
       </Button>
         

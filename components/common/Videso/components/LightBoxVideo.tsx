@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, type SyntheticEvent } from "react";
 import { MediaVisibilityState } from "@/components/media/core/types";
 import { useMediaPlayback } from "@/components/media/hooks/useMediaPlayback";
+import { VideoPlayer } from "@/components/VideoPlayer/VideoPlayer";
 
 export default function LightboxVideo({
   src,
@@ -9,12 +10,10 @@ export default function LightboxVideo({
   src: string;
   isActive: boolean;
 }) {
-  const [loading, setLoading] = useState(true);
-
-  const [srcWithTime] = useState(src);
-
   const {
     mediaRef,
+    muted,
+    requestPlay,
     handleLoadedMetadata,
     handlePause,
     handlePlay,
@@ -23,44 +22,45 @@ export default function LightboxVideo({
   } = useMediaPlayback<HTMLVideoElement>({
     kind: "video",
     mediaId: `video:${src}`,
-    autoPlay: isActive,
+    autoPlay: false,
     defaultMuted: false,
     visibilityState: isActive
       ? MediaVisibilityState.ACTIVE
       : MediaVisibilityState.INACTIVE,
   });
 
+  const handleLightboxLoadedMetadata = useCallback(
+    (event: SyntheticEvent<HTMLVideoElement>) => {
+      handleLoadedMetadata(event);
+
+      if (!isActive) {
+        return;
+      }
+
+      void requestPlay();
+    },
+    [handleLoadedMetadata, isActive, requestPlay],
+  );
+
   return (
     <div
-      className="inner-lightbox-video relative flex h-full w-full items-center justify-center"
+      className="inner-lightbox-video relative flex h-full w-full items-center justify-center md:p-20"
+      onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
     >
-      {loading && isActive && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white"></div>
-        </div>
-      )}
-      <video
-        ref={mediaRef}
-        src={srcWithTime}
-        controls
-        autoPlay={false}
-        playsInline
-        preload="metadata"
-        className="max-h-[100vh] max-w-[100vw] object-contain"
-        onCanPlay={() => setLoading(false)}
-        onWaiting={() => setLoading(true)}
-        onPlaying={() => setLoading(false)}
-        onLoadedMetadata={(event) => {
-          handleLoadedMetadata(event);
-          setLoading(false);
+      <VideoPlayer
+        src={src}
+        className="max-h-screen w-full h-full max-w-screen"
+        videoRef={mediaRef}
+        videoProps={{
+          muted,
+          onLoadedMetadata: handleLightboxLoadedMetadata,
+          onTimeUpdate: handleTimeUpdate,
+          onPlay: handlePlay,
+          onPause: handlePause,
+          onVolumeChange: handleVolumeChange,
         }}
-        onTimeUpdate={handleTimeUpdate}
-        onPlay={handlePlay}
-        onPause={handlePause}
-        onVolumeChange={handleVolumeChange}
-        onClick={(event) => event.stopPropagation()}
       />
     </div>
   );

@@ -82,14 +82,14 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       <div
         ref={isSingle ? setSingleVideoRef : undefined}
         className={`
-          mt-3
-          ${!isSingle ? "overflow-hidden rounded-2xl border border-[#2f3336]" : ""}
+          w-full mt-3
+          ${!isSingle ? "overflow-hidden bg-black rounded-2xl border border-border" : ""}
           ${gridClass}
         `}
       >
         {videos.map((video, index) => (
           <VideoItem
-            key={video.url}
+            key={`${video.url} ${index}`}
             video={video}
             index={index}
             videos={videos}

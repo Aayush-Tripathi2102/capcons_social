@@ -30,8 +30,17 @@ export class PlaybackManager {
         }
       };
 
+      const handleDocumentHidden = () => {
+        if (!document.hidden || !this.activeInstanceId) {
+          return;
+        }
+
+        this.pause(this.activeInstanceId);
+      };
+
       window.addEventListener("click", handleInteraction, { capture: true });
       window.addEventListener("touchstart", handleInteraction, { capture: true, passive: true });
+      document.addEventListener("visibilitychange", handleDocumentHidden);
     }
   }
 
