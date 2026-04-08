@@ -65,11 +65,15 @@ function mapEngagementCommentToDiscussionComment(
 export function CommentNode({
   comment,
   depth = 0,
+  hasSameDepthSuccessor,
+  isMainCommentLast,
   isFirst,
   isLast,
 }: {
   comment: Comment;
   depth?: number;
+  hasSameDepthSuccessor?: boolean;
+  isMainCommentLast?: boolean;
   isFirst?: boolean;
   isLast?: boolean;
 }) {
@@ -89,12 +93,18 @@ export function CommentNode({
 
   const isCollapsed = collapseState.get(comment.id) ?? false;
   const isDepthLimitReached = depth >= features.maxDepth;
+  const isMainComment = depth === ROOT_COMMENT_DEPTH;
+  const renderRepliesAtCurrentDepth = isDepthLimitReached;
+  const hasFollowingNodesAtSameDepth =
+    hasSameDepthSuccessor ?? isLast === false;
+  const nextDepth = isDepthLimitReached
+    ? depth
+    : Math.min(depth + 1, features.maxDepth);
   const replyCount = comment.replyCount ?? comment.replies?.length ?? 0;
-  const useAccordion = depth < features.inlineRepliesFromDepth;
+  const useAccordion =
+    depth < features.inlineRepliesFromDepth && !renderRepliesAtCurrentDepth;
   const shouldFetchReplies =
-    !isDepthLimitReached &&
-    replyCount > 0 &&
-    (useAccordion ? accordionOpen : true);
+    replyCount > 0 && (useAccordion ? accordionOpen : true);
 
   const {
     fetchNextPage,
@@ -137,14 +147,33 @@ export function CommentNode({
     [fetchedReplies, optimisticReplies, staticReplies],
   );
   const hasReplies = replyCount > 0 || replies.length > 0;
-  const shouldRenderReplies = !isDepthLimitReached && hasReplies;
-  const showReplyButton = !isDepthLimitReached;
+  const shouldRenderReplies = hasReplies;
+  const showReplyButton = true;
+  const hasMultipleFlatRepliesAtLastDepth =
+    renderRepliesAtCurrentDepth && replies.length > 1;
   const showRepliesSkeleton =
     shouldFetchReplies && isPending && replies.length === 0;
-  const showThreadRail = depth > ROOT_COMMENT_DEPTH;
+  const showThreadRail = depth >= ROOT_COMMENT_DEPTH;
   const showCollapsableIcon = features.showCollapseButton;
   const showCollapseRail =
-    features.collapsible && hasReplies && depth > ROOT_COMMENT_DEPTH;
+    features.collapsible && (hasReplies || hasMultipleFlatRepliesAtLastDepth);
+  const shouldContinueRail = isMainComment
+    ? !isMainCommentLast
+    : hasFollowingNodesAtSameDepth ||
+      (renderRepliesAtCurrentDepth &&
+        !isMainCommentLast &&
+        !isCollapsed &&
+        shouldRenderReplies);
+  const showCollapsedRailIcon =
+    showCollapsableIcon && (isCollapsed);
+  const railLineLeftClass = isMainComment ? "left-[1rem]" : "left-2";
+  const railToggleHitboxLeftClass = isMainComment ? "left-[1rem]" : "left-2";
+  const railToggleButtonPositionClass = isMainComment
+    ? "top-1/2 left-[1rem] -translate-y-1/2"
+    : "top-1.5 left-2.5";
+  const railToggleButtonPositionClassPlus = isMainComment
+    ? "top-[5.5rem]! left-[1rem]! -translate-y-1/2!"
+    : "top-1.5 left-2.5";
 
   function toggleCollapse() {
     const nextCollapsed = !isCollapsed;
@@ -171,6 +200,115 @@ export function CommentNode({
     }
   }
 
+  const replyNodes = replies.map((reply, index) => (
+    <CommentNode
+      comment={reply}
+      depth={nextDepth}
+      hasSameDepthSuccessor={
+        renderRepliesAtCurrentDepth
+          ? index < replies.length - 1 || hasFollowingNodesAtSameDepth
+          : undefined
+      }
+      isMainCommentLast={isMainCommentLast}
+      isFirst={index === 0}
+      isLast={index === replies.length - 1}
+      key={reply.id}
+    />
+  ));
+
+  function renderReplies() {
+    if (!shouldRenderReplies) {
+      return null;
+    }
+
+    if (useAccordion) {
+      return (
+        <Accordion
+          className="mt-1"
+          onValueChange={handleRepliesToggle}
+          value={accordionOpen ? ["replies"] : []}
+        >
+          <AccordionItem className="border-none" value="replies">
+            <AccordionTrigger className="py-0.5 text-xs font-medium text-primary hover:underline">
+              {accordionOpen ? (
+                <span>
+                  Hide {replyCount || replies.length}{" "}
+                  {(replyCount || replies.length) === 1 ? "reply" : "replies"}
+                </span>
+              ) : (
+                <span>
+                  View {replyCount || replies.length}{" "}
+                  {(replyCount || replies.length) === 1 ? "reply" : "replies"}
+                </span>
+              )}
+            </AccordionTrigger>
+
+            <AccordionContent className="pb-0">
+              {showRepliesSkeleton ? (
+                <DiscussionRepliesSkeleton />
+              ) : (
+                <div>
+                  {replyNodes}
+
+                  {hasNextPage && (
+                    <Button
+                      className="mt-3"
+                      disabled={isFetchingNextPage}
+                      onClick={() => void fetchNextPage()}
+                      size="sm"
+                      variant="outline"
+                    >
+                      {isFetchingNextPage
+                        ? "Loading more replies..."
+                        : "Show more replies"}
+                    </Button>
+                  )}
+
+                  {isFetching && !isPending && (
+                    <DiscussionRepliesSkeleton className="pt-3" count={2} />
+                  )}
+                </div>
+              )}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      );
+    }
+
+    return (
+      <div className="mt-1">
+        {showRepliesSkeleton ? (
+          <DiscussionRepliesSkeleton />
+        ) : (
+          <>
+            {replyNodes}
+
+            {hasNextPage && (
+              <Button
+                className="mt-3"
+                disabled={isFetchingNextPage}
+                onClick={() => void fetchNextPage()}
+                size="sm"
+                variant="outline"
+              >
+                {isFetchingNextPage
+                  ? "Loading more replies..."
+                  : "Show more replies"}
+              </Button>
+            )}
+
+            {isFetching && !isPending && (
+              <DiscussionRepliesSkeleton className="pt-3" count={2} />
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const inlineReplies = renderRepliesAtCurrentDepth ? null : renderReplies();
+  const overflowReplies = renderRepliesAtCurrentDepth ? renderReplies() : null;
+
   if (comment.isDeleted) {
     return (
       <div className={cn("py-1", showThreadRail && "mt-2 pl-9")}>
@@ -194,32 +332,53 @@ export function CommentNode({
       <div
         className={cn(
           "group/node relative",
+          isMainComment && "mt-0! p-0! py-8!",
           showThreadRail && "first:mt-3 pl-9",
         )}
       >
         {showThreadRail && (
           <>
-            <div
-              aria-hidden
-              className={cn(
-                "pointer-events-none absolute top-0 bottom-0 left-2 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary!",
-                isLast && "hidden",
-              )}
-            />
-            <div
-              aria-hidden
-              className={cn(
-                "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-border dark:border-neutral-700 duration-300 hover:border-border!",
-                isFirst ? "-top-2 h-8" : "-top-14 h-20",
-              )}
-            />
+            {isMainComment ? (
+              <div
+                aria-hidden
+                data-comment-rail="main-line"
+                className={cn(
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary!",
+                  railLineLeftClass,
+                  isMainCommentLast && "hidden",
+                )}
+              />
+            ) : (
+              <div
+                aria-hidden
+                data-comment-rail="nested-line"
+                className={cn(
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary!",
+                  railLineLeftClass,
+                  !shouldContinueRail && "hidden",
+                )}
+              />
+            )}
+            {!isMainComment && (
+              <div
+                aria-hidden
+                data-comment-rail="nested-corner"
+                className={cn(
+                  "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-border dark:border-neutral-700 duration-300 hover:border-border!",
+                  isFirst ? "-top-2 h-8" : "-top-14 h-20",
+                )}
+              />
+            )}
           </>
         )}
 
-        {showCollapseRail && showThreadRail && (
+        {showCollapseRail && showThreadRail && !showCollapsableIcon && (
           <button
             aria-label="Toggle thread"
-            className="absolute top-0 bottom-0 left-2 z-8 w-5 -translate-x-1/2 cursor-pointer rounded-full"
+            className={cn(
+              "absolute top-0 bottom-0 z-8 w-5 -translate-x-1/2 cursor-pointer rounded-full",
+              railToggleHitboxLeftClass,
+            )}
             onClick={(event) => {
               event.stopPropagation();
               toggleCollapse();
@@ -229,10 +388,13 @@ export function CommentNode({
           />
         )}
 
-        {showCollapseRail && showCollapsableIcon && (
+        {showCollapseRail && showCollapsedRailIcon && (
           <button
             aria-label="Expand thread"
-            className="absolute top-1.5 left-2.5 z-8 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full border border-zinc-500 bg-background text-zinc-500 shadow-sm cursor-pointer"
+            className={cn(
+              "absolute z-10 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full border border-zinc-500 bg-background text-zinc-500 shadow-sm cursor-pointer",
+              railToggleButtonPositionClassPlus, 
+            )}
             onClick={(event) => {
               event.stopPropagation();
               toggleCollapse();
@@ -245,7 +407,7 @@ export function CommentNode({
         )}
 
         <div
-          className="flex cursor-pointer items-start gap-2 rounded-lg px-1 py-2 text-left select-none hover:bg-muted/50"
+          className="flex cursor-pointer items-start gap-2 rounded-lg px-1 py-2 text-left select-none hover:bg-muted/80"
           onClick={toggleCollapse}
           onKeyDown={(event) => event.key === "Enter" && toggleCollapse()}
           role="button"
@@ -265,228 +427,156 @@ export function CommentNode({
             </span>{" "}
             &bull;{" "}
             {/* {features.scoreFormat(comment.score)} points &bull;{" "} */}
-            {hasReplies &&
-              `${replyCount || replies.length} ${(replyCount || replies.length) === 1 ? "reply" : "replies"} hidden`}
-            <div className="text-primary text-xs">@{comment.author.slug}</div>{" "}
+            <span className="text-primary text-xs!">
+              {hasReplies &&
+                `${replyCount || replies.length} ${(replyCount || replies.length) === 1 ? "reply" : "replies"} hidden`}
+            </span>
+            <div className="text-primary text-xs">
+              @{comment.author.slug}
+            </div>{" "}
           </span>
-
-          {showCollapseRail && showCollapsableIcon && (
-            <Plus className="ml-auto mr-2 size-3 shrink-0 text-muted-foreground" />
-          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div
-      className={cn("group/node relative", showThreadRail && "first:mt-3 pl-9")}
-    >
-      {showThreadRail && (
-        <>
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute top-0 bottom-0 left-2 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
-              isLast && "hidden",
+    <>
+      <div
+        className={cn(
+          "group/node relative",
+          isMainComment && "mt-0! p-0!",
+          showThreadRail && "first:mt-3 pl-9",
+        )}
+      >
+        {showThreadRail && (
+          <>
+            {isMainComment ? (
+              <div
+                aria-hidden
+                data-comment-rail="main-line"
+                className={cn(
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
+                  railLineLeftClass,
+                  isMainCommentLast && "hidden",
+                )}
+              />
+            ) : (
+              <div
+                aria-hidden
+                data-comment-rail="nested-line"
+                className={cn(
+                  "pointer-events-none absolute top-0 bottom-0 w-px bg-border dark:bg-neutral-700 duration-300 hover:bg-primary! z-5",
+                  railLineLeftClass,
+                  !shouldContinueRail && "hidden",
+                )}
+              />
             )}
-          />
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-border dark:border-neutral-700 duration-300 hover:border-border!",
-              isFirst ? "-top-2 h-8" : "-top-15 h-20",
+            {!isMainComment && (
+              <div
+                aria-hidden
+                data-comment-rail="nested-corner"
+                className={cn(
+                  "pointer-events-none absolute left-2 w-5 rounded-bl-2xl border-b border-l border-border dark:border-neutral-700 duration-300 hover:border-border!",
+                  isFirst ? "-top-2 h-8" : "-top-14 h-20",
+                )}
+              />
             )}
+          </>
+        )}
+
+        {showCollapseRail && showThreadRail && !showCollapsableIcon && (
+          <button
+            aria-label="Toggle thread"
+            className={cn(
+              "absolute top-0 bottom-0 z-8 w-5 -translate-x-1/2 cursor-pointer rounded-full",
+              railToggleHitboxLeftClass,
+            )}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleCollapse();
+            }}
+            title="Toggle thread"
+            type="button"
           />
-        </>
-      )}
+        )}
 
-      {showCollapseRail && showThreadRail && (
-        <button
-          aria-label="Toggle thread"
-          className="absolute top-0 bottom-0 left-4 z-8 w-5 -translate-x-1/2 cursor-pointer rounded-full"
-          onClick={(event) => {
-            event.stopPropagation();
-            toggleCollapse();
-          }}
-          title="Toggle thread"
-          type="button"
-        />
-      )}
+        {showCollapseRail && showThreadRail && showCollapsableIcon && (
+          <button
+            aria-label="Collapse thread"
+            className={cn(
+              "absolute z-10 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full border border-zinc-500 bg-background text-zinc-500 shadow-sm cursor-pointer",
+              railToggleButtonPositionClass,
+            )}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleCollapse();
+            }}
+            title="Collapse thread"
+            type="button"
+          >
+            <Minus className="h-2.5 w-2.5" />
+          </button>
+        )}
 
-      {showCollapseRail && showThreadRail && showCollapsableIcon && (
-        <button
-          aria-label="Collapse thread"
-          className="absolute top-1.5 left-2.5 z-8 flex size-3.5 -translate-x-1/2 items-center justify-center rounded-full border border-zinc-500 bg-background text-zinc-500 shadow-sm cursor-pointer"
-          onClick={(event) => {
-            event.stopPropagation();
-            toggleCollapse();
-          }}
-          title="Collapse thread"
-          type="button"
-        >
-          <Minus className="h-2.5 w-2.5" />
-        </button>
-      )}
-
-      <div className="flex gap-3">
-        <div className="relative z-8 flex shrink-0 flex-col items-center gap-2">
-          <DiscussionAvatar author={comment.author} className="bg-background" />
-        </div>
-
-        <div className="min-w-0 flex-1 pb-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <DiscussionAuthorBar comment={comment} />
-            <DiscussionAwards comment={comment} />
-          </div>
-
-          <div className="mt-1 wrap-break-word text-sm leading-relaxed text-foreground">
-            {features.renderBody(comment.body, comment)}
-          </div>
-
-          <div className="mt-2 flex flex-nowrap items-center gap-1">
-            <DiscussionVote comment={comment} />
-            <DiscussionActions
-              canReply={showReplyButton}
-              comment={comment}
-              onReplyClick={() => setShowReplyPanel((current) => !current)}
+        <div className="flex gap-3">
+          <div className="relative z-8 flex shrink-0 flex-col items-center gap-2">
+            <DiscussionAvatar
+              author={comment.author}
+              className="bg-background"
             />
           </div>
 
-          {showReplyPanel &&
-            (isAuthenticated ? (
-              <LazyDiscussionReplyBox
-                authorName={comment.author.name}
-                onClose={() => setShowReplyPanel(false)}
-                onSubmit={(content) =>
-                  replyAction.run(async () => {
-                    await handleReplySubmit(content);
-                    setShowReplyPanel(false);
-                  })
-                }
+          <div className="min-w-0 flex-1 pb-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <DiscussionAuthorBar comment={comment} />
+              <DiscussionAwards comment={comment} />
+            </div>
+
+            <div className="mt-1 wrap-break-word text-sm leading-relaxed text-foreground">
+              {features.renderBody(comment.body, comment)}
+            </div>
+
+            <div className="mt-2 flex flex-nowrap items-center gap-1">
+              <DiscussionVote comment={comment} />
+              <DiscussionActions
+                canReply={showReplyButton}
+                comment={comment}
+                onReplyClick={() => setShowReplyPanel((current) => !current)}
               />
-            ) : (
-              <DiscussionAuthPrompt />
-            ))}
+            </div>
 
-          {shouldRenderReplies && (
-            <>
-              {useAccordion ? (
-                <Accordion
-                  className="mt-1"
-                  onValueChange={handleRepliesToggle}
-                  value={accordionOpen ? ["replies"] : []}
-                >
-                  <AccordionItem className="border-none" value="replies">
-                    <AccordionTrigger className="py-0.5 text-xs font-medium text-primary hover:underline">
-                      {accordionOpen ? (
-                        <span>
-                          Hide {replyCount || replies.length}{" "}
-                          {(replyCount || replies.length) === 1
-                            ? "reply"
-                            : "replies"}
-                        </span>
-                      ) : (
-                        <span>
-                          View {replyCount || replies.length}{" "}
-                          {(replyCount || replies.length) === 1
-                            ? "reply"
-                            : "replies"}
-                        </span>
-                      )}
-                    </AccordionTrigger>
-
-                    <AccordionContent className="pb-0">
-                      {showRepliesSkeleton ? (
-                        <DiscussionRepliesSkeleton />
-                      ) : (
-                        <div>
-                          {replies.map((reply, i) => (
-                            <CommentNode
-                              comment={reply}
-                              depth={depth + 1}
-                              isFirst={i === 0}
-                              isLast={i === replies.length - 1}
-                              key={reply.id}
-                            />
-                          ))}
-
-                          {hasNextPage && (
-                            <Button
-                              className="mt-3"
-                              disabled={isFetchingNextPage}
-                              onClick={() => void fetchNextPage()}
-                              size="sm"
-                              variant="outline"
-                            >
-                              {isFetchingNextPage
-                                ? "Loading more replies..."
-                                : "Show more replies"}
-                            </Button>
-                          )}
-
-                          {isFetching && !isPending && (
-                            <DiscussionRepliesSkeleton
-                              className="pt-3"
-                              count={2}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
+            {showReplyPanel &&
+              (isAuthenticated ? (
+                <LazyDiscussionReplyBox
+                  authorName={comment.author.name}
+                  onClose={() => setShowReplyPanel(false)}
+                  onSubmit={(content) =>
+                    replyAction.run(async () => {
+                      await handleReplySubmit(content);
+                      setShowReplyPanel(false);
+                    })
+                  }
+                />
               ) : (
-                <div className="mt-1">
-                  {showRepliesSkeleton ? (
-                    <DiscussionRepliesSkeleton />
-                  ) : (
-                    <>
-                      {replies.map((reply, i) => (
-                        <CommentNode
-                          comment={reply}
-                          depth={depth + 1}
-                          isFirst={i === 0}
-                          isLast={i === replies.length - 1}
-                          key={reply.id}
-                        />
-                      ))}
+                <DiscussionAuthPrompt />
+              ))}
 
-                      {hasNextPage && (
-                        <Button
-                          className="mt-3"
-                          disabled={isFetchingNextPage}
-                          onClick={() => void fetchNextPage()}
-                          size="sm"
-                          variant="outline"
-                        >
-                          {isFetchingNextPage
-                            ? "Loading more replies..."
-                            : "Show more replies"}
-                        </Button>
-                      )}
+            {inlineReplies}
 
-                      {isFetching && !isPending && (
-                        <DiscussionRepliesSkeleton className="pt-3" count={2} />
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-
-          {/* {isDepthLimitReached && hasReplies && (
-            <button
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-              onClick={() => callbacks.onViewThread?.(comment.id, comment)}
-            >
-              <ExternalLink className="h-3 w-3" />
-              Continue this thread →
-            </button>
-          )} */}
+            {/* {isDepthLimitReached && hasReplies && (
+              <button
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                onClick={() => callbacks.onViewThread?.(comment.id, comment)}
+              >
+                <ExternalLink className="h-3 w-3" />
+                Continue this thread →
+              </button>
+            )} */}
+          </div>
         </div>
       </div>
-    </div>
+      {overflowReplies}
+    </>
   );
 }

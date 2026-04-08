@@ -26,24 +26,40 @@ export function DiscussionAuthorBar({
         className,
       )}
     >
-      <UserCard slug={author.slug} authorType="user">
-        <Link href={profileLink}>
-          <Button
-            variant={"link"}
-            className={cn(
-              "inline-block overflow-visible! max-w-[160px] truncate h-auto! mx-0 p-0 text-sm font-semibold leading-none hover:underline",
-              author.isMod && "text-green-600 dark:text-green-400",
-              author.isOP &&
-                !author.isMod &&
-                "text-blue-600 dark:text-blue-400",
-              !author.isMod && !author.isOP && "text-foreground",
-            )}
-            onClick={() => callbacks.onProfileClick?.(author.id, author)}
-          >
-            {author.name}
-          </Button>
-        </Link>
-      </UserCard>
+      <div>
+        <div className="flex items-center gap-2">
+          <UserCard slug={author.slug} authorType="user">
+            <Link href={profileLink}>
+              <Button
+                variant={"link"}
+                className={cn(
+                  "inline-block overflow-visible! max-w-[160px] h-auto! truncate mx-0 p-0 text-sm font-semibold leading-none hover:underline",
+                  author.isMod && "text-green-600 dark:text-green-400",
+                  author.isOP &&
+                    !author.isMod &&
+                    "text-blue-600 dark:text-blue-400",
+                  !author.isMod && !author.isOP && "text-foreground",
+                )}
+                onClick={() => callbacks.onProfileClick?.(author.id, author)}
+              >
+                {author.name}
+              </Button>
+            </Link>
+          </UserCard>
+
+          {features.showTimestamp && (
+            <span className="select-none text-[11px] leading-none text-muted-foreground">
+              &bull; {" "}
+              {features.dateFormat(comment.createdAt)}
+              {comment.isEdited && (
+                <span className="ml-1 italic opacity-70">(edited)</span>
+              )}
+            </span>
+          )}
+        </div>
+
+        <div className="text-sm text-muted-foreground">@{author?.slug}</div>
+      </div>
 
       {author.isOP && (
         <span className="rounded bg-blue-100 px-1 py-0.5 text-[10px] font-bold leading-none text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
@@ -68,15 +84,6 @@ export function DiscussionAuthorBar({
       {features.showFlair && author.flair && (
         <span className="max-w-[120px] truncate rounded-full bg-muted px-1.5 py-0.5 text-[10px] leading-none text-muted-foreground">
           {author.flair}
-        </span>
-      )}
-
-      {features.showTimestamp && (
-        <span className="select-none text-[11px] leading-none text-muted-foreground">
-          {features.dateFormat(comment.createdAt)}
-          {comment.isEdited && (
-            <span className="ml-1 italic opacity-70">(edited)</span>
-          )}
         </span>
       )}
 

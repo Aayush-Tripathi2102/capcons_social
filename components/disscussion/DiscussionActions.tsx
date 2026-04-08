@@ -218,8 +218,9 @@ export function DiscussionActions({
                   onClick={() =>
                     callbacks.onEdit?.(comment.id, comment.body, comment)
                   }
+                  className="text-xs! cursor-pointer"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil className="h-3 w-3" />
                   Edit
                 </MenuItem>
               )}
@@ -229,7 +230,7 @@ export function DiscussionActions({
                   className={cn(
                     showReport
                       ? "text-red-500"
-                      : "text-muted-foreground hover:text-red-500 text-xs!",
+                      : "text-muted-foreground hover:text-red-500 text-xs! cursor-pointer",
                   )}
                   onClick={() => resetReportState(true)}
                 >
@@ -242,7 +243,7 @@ export function DiscussionActions({
                 <MenuItem
                   onClick={() => callbacks.onDelete?.(comment.id, comment)}
                   variant="destructive"
-                  className="text-xs!"
+                  className="text-xs! cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete

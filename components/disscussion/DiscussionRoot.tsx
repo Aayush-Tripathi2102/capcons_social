@@ -128,11 +128,14 @@ export function DiscussionRoot({
           (renderComments ? (
             renderComments(comments)
           ) : (
-            <div className="space-y-4">
-              {comments.map((comment) => (
+            <div className="space-y-0">
+              {comments.map((comment, index) => (
                 <CommentNode
                   comment={comment}
                   depth={ROOT_COMMENT_DEPTH}
+                  isMainCommentLast={index === comments.length - 1}
+                  isFirst={index === 0}
+                  isLast={index === comments.length - 1}
                   key={comment.id}
                 />
               ))}

@@ -48,7 +48,7 @@ export function DiscussionAvatar({
       <UserCard slug={author.slug} authorType="user">
         <Avatar
           className={cn(
-            "font-semibold ring-offset-1 ring-offset-background transition-all hover:ring-2 hover:ring-ring",
+            "font-semibold",
             sizeClass,
           )}
         >

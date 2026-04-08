@@ -155,6 +155,14 @@ export function PostComments({
     ],
   );
 
+  const handleEdit = React.useCallback<NonNullable<DiscussionCallbacks["onEdit"]>>(
+    (commentId, content) =>
+      new Promise<void>((resolve, reject) => {
+        
+      }),
+    [createComment, isAuthenticated, isReplyPending, postId, profileData, startReplyTransition],
+  );
+
   const handleLoadMore = React.useCallback(async () => {
     await fetchNextPage();
   }, [fetchNextPage]);
@@ -162,6 +170,7 @@ export function PostComments({
   const discussionCallbacks = React.useMemo<DiscussionCallbacks>(
     () => ({
       onReply: handleReply,
+      onEdit: handleEdit,
     }),
     [handleReply],
   );
@@ -196,7 +205,7 @@ export function PostComments({
           isLoading={isCommentsPending && mappedComments.length === 0}
           renderComments={(comments) => (
             <InfiniteScroll
-              className="pb-0!"
+              className="pb-0! space-y-0!"
               endMessage={null}
               getItemKey={(comment) => comment.id}
               hasNextPage={Boolean(hasNextPage)}
@@ -206,10 +215,12 @@ export function PostComments({
               maxRenderedItems={40}
               onLoadMore={handleLoadMore}
               overscan={5}
-              renderItem={(comment) => (
+              renderItem={(comment, index) => (
                 <CommentNode
                   comment={comment}
                   depth={ROOT_COMMENT_DEPTH}
+                  isFirst={index === 0}
+                  isMainCommentLast={index === comments.length - 1}
                   key={comment.id}
                 />
               )}
