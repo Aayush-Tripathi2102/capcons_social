@@ -1,4 +1,3 @@
-import React from "react";
 import { Dialog, DialogContent } from "../ui/dialog";
 import { useGetPostById } from "@/hooks/api/feed/queries";
 import { MinimalExample } from "./_editor/example";

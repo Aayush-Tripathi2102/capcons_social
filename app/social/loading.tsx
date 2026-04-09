@@ -6,9 +6,9 @@ import EditorLoader from "./_components/EditorLoader";
 
 export default function Loading() {
   return (
-    <div className="flex">
-      <div className="bg-card w-150! pb-20 h-svh relative overflow-y-auto! scrollbar-hidden!">
-        <div className="h-12 bg-muted border-b border-border w-full justify-between flex items-center px-4 md:px-6 sticky top-0 left-0">
+    <div className="flex scrollbar-hidden">
+      <div className="bg-card w-150! pb-20 h-svh relative overflow-y-auto! scrollbar-hidden">
+        <div className="h-12 bg-background border-b border-border w-full justify-between flex items-center px-4 md:px-6 sticky top-0 left-0">
           <Skeleton className="h-6 w-15" />
           <div className="gap-2 hidden md:flex items-center">
             <Skeleton className="h-6 w-20" />
@@ -47,35 +47,15 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="w-90 border-border border hidden md:block shrink-0 float-right h-screen relative overflow-y-auto! scrollbar-hidden!">
-        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-[.42rem] px-4 bg-muted sticky top-0 left-0">
+      <div className="w-90 border-border border hidden md:block shrink-0 float-right h-screen relative overflow-y-auto! scrollbar-hidden">
+        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-[.42rem] px-4 bg-background sticky top-0 left-0">
           <Skeleton className="h-8 w-full rounded-md" />
           <Skeleton className="h-8 w-9 rounded-md" />
         </div>
-        <div className="px-4 flex flex-col gap-6">
+        <div className="px-4 flex flex-col pb-8 gap-6">
           <SidebarChecklistSkeleton />
           <TrendingCoursesLoader />
           <ReferCardLoader />
-          {/* <div className="bg-muted/30 rounded-2xl p-4 border border-border">
-            <Skeleton className="h-6 w-32 mb-4" />
-            <div className="space-y-5">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-10 rounded-full shrink-0" />
-                    <div className="space-y-2">
-                      <Skeleton className="h-4 w-20" />
-                      <Skeleton className="h-3 w-16" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-8 w-16 rounded-full" />
-                </div>
-              ))}
-            </div>
-          </div> */}
         </div>
       </div>
     </div>

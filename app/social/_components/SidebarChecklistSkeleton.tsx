@@ -3,7 +3,7 @@ import React from 'react'
 
 export function SidebarChecklistSkeleton() {
   return (
-    <div className="rounded-2xl border border-zinc-300 p-4 dark:border-border">
+    <div className="rounded-2xl border border-border p-4">
       <Skeleton className="aspect-[1.5/1] w-full rounded-xl" />
       <div className="mt-4 flex items-center justify-between">
         <Skeleton className="h-4 w-28" />
