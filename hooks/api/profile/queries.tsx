@@ -90,7 +90,7 @@ export const useGetProfile = (
         username: profile.userslug,
         bio: profile.description || "No bio provided",
         profile_picture: profile.pfp_url,
-        posts_count: 0, // Placeholder as in original code
+        posts_count: 0,
         followers_count: profile.friend_count,
         following_count: profile.circle_count,
         slug: profile.userslug,
@@ -145,7 +145,7 @@ export const useGetProfileBySlug = (
         id: profile._id,
         name: profile.name,
         username: profile.userslug,
-        bio: profile.description || "No bio provided",
+        bio: profile.description || "",
         profile_picture: profile.pfp_url,
         posts_count: 0,
         followers_count: profile.friend_count,

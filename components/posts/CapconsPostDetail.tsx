@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { useState, useRef } from "react";
 import type {
-  XPostProps,
+  PostProps,
   PostMediaType,
   MediaImage,
   MediaVideo,
@@ -653,7 +653,7 @@ function FocalEventBlock({ event }: { event: MediaEvent }) {
 function FocalQuoteBlock({
   original,
 }: {
-  original: NonNullable<XPostProps["data"]["media"]>["originalPost"];
+  original: NonNullable<PostProps["data"]["media"]>["originalPost"];
 }) {
   if (!original) return null;
   return (
@@ -681,7 +681,7 @@ function FocalQuoteBlock({
 function FocalRepostBlock({
   original,
 }: {
-  original: NonNullable<XPostProps["data"]["media"]>["originalPost"];
+  original: NonNullable<PostProps["data"]["media"]>["originalPost"];
 }) {
   if (!original) return null;
   return (
@@ -713,7 +713,7 @@ function FocalMedia({
   media,
   mediaType,
 }: {
-  media: NonNullable<XPostProps["data"]["media"]>;
+  media: NonNullable<PostProps["data"]["media"]>;
   mediaType?: PostMediaType;
 }) {
   if (!media) return null;
@@ -1063,7 +1063,7 @@ function ReplyRow({
 // Focal post (the "big" expanded post at the top of the detail view)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function FocalPost({ post }: { post: XPostProps["data"] }) {
+function FocalPost({ post }: { post: PostProps["data"] }) {
   const [liked, setLiked] = useState(false);
   const [retweeted, setRetweeted] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);

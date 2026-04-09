@@ -1,11 +1,11 @@
-import { XPostProps } from "./type";
+import { PostProps } from "./type";
 import { Quote } from "lucide-react";
 import { NestedMedia } from "../../common/NestedComponent";
 
 export function QuoteComponent({
   original,
 }: {
-  original: NonNullable<XPostProps["data"]["media"]>["originalPost"];
+  original: NonNullable<PostProps["data"]["media"]>["originalPost"];
 }) {
   return (
     <div className="mt-3 rounded-2xl border border-border p-3 border-l-2 border-l-blue-400">

@@ -1,10 +1,8 @@
 import * as React from "react";
 
-import CapconsPost from "@/components/feed/CapconsPost";
 import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 import type { PostData } from "@/components/feed/type";
 import {
-  CommentNode,
   Discussion,
   type Comment,
   type DiscussionCallbacks,
@@ -21,7 +19,25 @@ import {
   useUpdateComment,
 } from "@/hooks/api";
 import type { TEngagementCommentRecord } from "@/hooks/api/engagement/types";
+import PostLoader from "@/app/social/_components/PostLoader";
+import dynamic from "next/dynamic";
+import {
+  DiscussionCommentsSkeleton,
+} from "@/components/disscussion/DiscussionSkeleton";
 import { localStorageService } from "@/lib/localStorage";
+
+const CapconsPost = dynamic(() => import("@/components/feed/CapconsPost"), {
+  loading: () => <PostLoader />,
+  ssr: false,
+});
+
+const CommentNode = dynamic(
+  () => import("@/components/disscussion").then((mod) => mod.CommentNode),
+  {
+    loading: () => <DiscussionCommentsSkeleton />,
+    ssr: false,
+  },
+);
 
 function createClientReplyId() {
   return `reply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -105,11 +121,7 @@ export function PostComments({
       new Promise<Comment | null>((resolve, reject) => {
         const trimmedContent = content.trim();
 
-        if (
-          !trimmedContent ||
-          !isAuthenticated ||
-          isCommentMutationPending
-        ) {
+        if (!trimmedContent || !isAuthenticated || isCommentMutationPending) {
           resolve(null);
           return;
         }
@@ -270,21 +282,31 @@ export function PostComments({
     );
   }, []);
 
+  // return (
+  //   <>
+  //     <PostLoader />
+  //     <div className="w-full px-4 py-4 pb-6 sm:px-6 [&>div]:overflow-x-visible!">
+  //       <DiscussionCommentsSkeleton />
+  //     </div>
+  //   </>
+  // );
+
   return (
     <div className="w-full">
-      {post && (
-        <CapconsPost
-          className="border-t-0! border-b"
-          data={post}
-        />
-      )}
+      {post && <CapconsPost className="border-t-0! border-b" data={post} />}
 
       <div className="w-full px-4 py-4 pb-6 sm:px-6 [&>div]:overflow-x-visible!">
         <Discussion
           callbacks={discussionCallbacks}
           comments={mappedComments}
           currentUserId={currentUserId}
-          features={{ maxDepth: MAX_VISIBLE_COMMENT_DEPTH, showAwards: false, showSave: false, showShare: false, showViewThread: false }}
+          features={{
+            maxDepth: MAX_VISIBLE_COMMENT_DEPTH,
+            showAwards: false,
+            showSave: false,
+            showShare: false,
+            showViewThread: false,
+          }}
           isAuthenticated={isAuthenticated}
           isLoading={isCommentsPending && mappedComments.length === 0}
           renderComments={(comments) => (
@@ -310,6 +332,11 @@ export function PostComments({
               )}
               threshold={200}
               virtualized={false}
+              noItemsFound={
+                <div className="py-2 text-center text-muted-foreground">
+                  No comments yet
+                </div>
+              }
             />
           )}
         />

@@ -21,9 +21,9 @@ function DiscussionSkeletonItem({ nested = false }: { nested?: boolean }) {
         </div>
 
         <div className="flex items-center gap-2 pt-1">
-          <Skeleton className="h-6 w-18 rounded-md" />
-          <Skeleton className="h-6 w-18 rounded-md" />
-          <Skeleton className="h-6 w-14 rounded-md" />
+          <Skeleton className="h-6 w-8 rounded-md" />
+          <Skeleton className="h-6 w-8 rounded-md" />
+          <Skeleton className="h-6 w-8 rounded-md" />
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@ import {
   DashboardPermissionsActions,
   DashboardPermissionsSubjects,
 } from "@/context/OrgPermissionContext/types";
+import { localStorageService } from "./localStorage";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -375,3 +376,9 @@ export const getRoleBadgeProps = (
     return { varient: "error" as const, groupName: "Other Roles" };
   }
 };
+
+
+export function isItMyCtx(id: string) {
+  const autherId = localStorageService.getActiveUserId() ?? "";
+  return autherId === id;
+}

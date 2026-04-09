@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { XPostDetail } from "./CapconsPostDetail";
-import type { XPostProps, Reply } from "./_components/type";
+import type { PostProps, Reply } from "./_components/type";
 
 interface PostDetailClientProps {
-  post: XPostProps["data"];
+  post: PostProps["data"];
   replies: Reply[];
   postIndex: number;
 }

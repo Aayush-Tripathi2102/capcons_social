@@ -1,6 +1,6 @@
-import { type XPostProps } from "@/components/posts/_components/type";
+import { type PostProps } from "@/components/posts/_components/type";
 
-export type PostData = XPostProps["data"];
+export type PostData = PostProps["data"];
 export type MaybePromise = void | Promise<void>;
 
 export type CapconsPostSection =

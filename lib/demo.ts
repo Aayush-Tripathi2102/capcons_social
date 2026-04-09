@@ -1,4 +1,4 @@
-import { XPostProps } from "@/components/posts/_components/type";
+import { PostProps } from "@/components/posts/_components/type";
 
 export const demoXPost = {
   author: 'Manifest',
@@ -14,7 +14,7 @@ export const demoXPost = {
 }
 
 
-export const postsData: XPostProps["data"][] = [
+export const postsData: PostProps["data"][] = [
   // ─── 1. Plain text post ───────────────────────────────────────────────────
   {
     author: "Lena Fischer",

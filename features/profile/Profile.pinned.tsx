@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useGetPostsInfiniteForProfile } from "@/hooks/api/feed/queries";
+import { useCreatePost, useGetPostsInfiniteForProfile } from "@/hooks/api/feed/queries";
 import { useGetProfile } from "@/hooks/api/profile/queries";
 import { useProfileContext } from "./Profile.context";
 import dynamic from "next/dynamic";
@@ -10,6 +10,9 @@ import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 import type { PostData } from "@/components/feed/type";
 import { ProfileFeedSkeleton } from "@/app/social/_components/ProfileFeedSkeleton";
 import PostLoader from "@/app/social/_components/PostLoader";
+import EditorLoader from "@/app/social/_components/EditorLoader";
+import { localStorageService } from "@/lib/localStorage";
+import { isItMyCtx } from "@/lib/utils";
 
 const SuggestedCard = dynamic(() => import("../common/suggestedCard"), {
   loading: () => <SuggestedCardLoader />,
@@ -20,8 +23,18 @@ const CapconsPost = dynamic(() => import("@/components/feed/CapconsPost"), {
   ssr: false,
 });
 
+const Editor = dynamic(
+  () => import("@/components/posts/_editor/editor").then((mod) => mod.Editor),
+  {
+    loading: () => <EditorLoader />,
+    ssr: false,
+  },
+);
+
 export function ProfilePinned() {
   const { id, type } = useProfileContext();
+    const { mutateAsync: createPost } = useCreatePost();
+  
 
   const { data: profile } = useGetProfile();
   const {
@@ -108,9 +121,50 @@ export function ProfilePinned() {
   }
 
   if (!feedsData) return null;
-  // return <ProfileFeedSkeleton/>
   return (
     <div className="flex min-w-0 flex-col">
+      {isItMyCtx(id) && (
+        <Editor
+          className="border-t-0! border-b!"
+          onSubmit={async (data) => {
+            const autherId = localStorageService.getActiveUserId() ?? "";
+            const media = data.media.map((item) => item.url);
+          const isPoll = data.poll !== null ? true : false;
+
+          if (!isPoll) {
+            await createPost({
+              author_id: autherId,
+              author_type: "user",
+              content: data.content,
+              links: media,
+              tags: data.hashtags,
+              is_poll: isPoll,
+            });
+          } else {
+            await createPost({
+              author_id: autherId,
+              author_type: "user",
+              content: "",
+              links: media,
+              tags: data.hashtags,
+              is_poll: isPoll,
+              poll: {
+                question: data.content,
+                options:
+                  data.poll?.options.map((option) => {
+                    return {
+                      id: "",
+                      text: option.text,
+                      votes: 0,
+                    };
+                  }) || [],
+                expires_at: data.poll?.duration || "0",
+                is_active: true,
+              },
+            });
+          }
+        }}
+      />)}
       <SuggestedCard type={type} />
       <InfiniteScroll
         items={posts}

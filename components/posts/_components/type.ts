@@ -102,13 +102,13 @@ export interface BlogPost {
 
 export interface ThreadItem {
   content: string;
-  media?: XPostProps["data"]["media"];
+  media?: PostProps["data"]["media"];
   likes?: string;
   retweets?: string;
   replies?: string;
 }
 
-export interface XPostProps {
+export interface PostProps {
   data: {
     id?: string;
     sourceType?: string;
@@ -159,8 +159,8 @@ export interface XPostProps {
       // thread
       thread?: ThreadItem[];
       // repost / quote — holds the original post data
-      originalPost?: Omit<XPostProps["data"], "media"> & {
-        media?: XPostProps["data"]["media"];
+      originalPost?: Omit<PostProps["data"], "media"> & {
+        media?: PostProps["data"]["media"];
       };
     };
     /** Pinned post indicator */
@@ -201,15 +201,15 @@ export interface Reply {
   subReplies?: Omit<Reply, "subReplies">[];
   /** Whether the post author replied here */
   isAuthorReply?: boolean;
-  media?: XPostProps["data"]["media"];
+  media?: PostProps["data"]["media"];
   mediaType?: PostMediaType;
 }
 
 export type ReplySortOrder = "relevant" | "newest" | "liked";
 
 export interface XPostDetailProps {
-  /** The focal post data — same shape as XPostProps["data"] */
-  post: XPostProps["data"];
+  /** The focal post data — same shape as PostProps["data"] */
+  post: PostProps["data"];
   /** Replies to display */
   replies?: Reply[];
   /** Called when the back button is pressed */

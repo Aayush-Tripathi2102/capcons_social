@@ -5,13 +5,13 @@ import { Heart, MessageCircle, Repeat2, Share, Bookmark } from "lucide-react";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * XPostProps
+ * PostProps
  * ═══════════════════════════════════════════════════════════════════════════
  *
  * Props for the XPost component, which displays an X (Twitter)-style post
  * with author info, content, and engagement metrics.
  */
-export interface XPostProps {
+export interface PostProps {
   data?: {
     /** Author's display name. */
     author?: string;
@@ -66,8 +66,8 @@ export interface XPostProps {
  * />
  * ```
  */
-export function XPost({ data }: XPostProps) {
-  const resolved: NonNullable<XPostProps["data"]> = data ?? demoXPost;
+export function XPost({ data }: PostProps) {
+  const resolved: NonNullable<PostProps["data"]> = data ?? demoXPost;
   const author = resolved?.author;
   const username = resolved?.username;
   const avatar = resolved?.avatar;

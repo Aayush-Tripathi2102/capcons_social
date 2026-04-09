@@ -14,7 +14,7 @@ import { useState } from "react";
 import { QuoteComponent } from "./_components/QuoteComponent";
 import { RepostComponent } from "./_components/RepostComponent";
 import { NestedMedia } from "../common/NestedComponent";
-import { XPostProps } from "./_components/type";
+import { PostProps } from "./_components/type";
 import { PostLinkPreview } from "./PostLinkPreview";
 import { TFeedResponse } from "@/hooks/api";
 import Image from "next/image";

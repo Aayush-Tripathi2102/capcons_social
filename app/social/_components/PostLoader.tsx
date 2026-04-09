@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PostLoader() {
   return (
-    <div className="border-t border-border bg-card w-full p-4">
+    <div className="border-b border-border bg-card w-full p-4">
       {/* Body: avatar + content */}
       <div className="flex gap-3">
         {/* Avatar */}

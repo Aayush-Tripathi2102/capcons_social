@@ -24,6 +24,12 @@ const DefaultEndMessage = () => (
   </div>
 );
 
+const DefaultNoItemsFound = () => (
+  <div className="py-2 text-center text-muted-foreground">
+    <p>No items found</p>
+  </div>
+);
+
 function InfiniteScrollRow<T>({
   item,
   index,
@@ -47,6 +53,7 @@ interface InfiniteScrollProps<T> {
   loader?: React.ComponentType;
   endMessage?: React.ReactNode;
   errorMessage?: React.ReactNode;
+  noItemsFound?: React.ReactNode;
   renderItem: (item: T, index?: number) => React.ReactNode;
   className?: string;
   itemClassName?: string;
@@ -72,6 +79,7 @@ export function InfiniteScroll<T>({
   loader: Loader = DefaultLoader,
   endMessage = <DefaultEndMessage />,
   errorMessage,
+  noItemsFound = <DefaultNoItemsFound />,
   renderItem,
   className,
   itemClassName,
@@ -295,12 +303,6 @@ export function InfiniteScroll<T>({
       observer.disconnect();
     };
   }, [scrollableTarget, threshold, triggerLoadMore, virtualized]);
-
-  const noItemsFound = (
-    <div className="py-8 text-center text-muted-foreground">
-      <p>No items found</p>
-    </div>
-  );
 
   const shouldCapFallbackItems =
     !virtualized &&

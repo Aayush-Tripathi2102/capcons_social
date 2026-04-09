@@ -1,5 +1,5 @@
 import {
-  XPostProps,
+  PostProps,
   PostMediaType,
   PollOption,
 } from "../posts/_components/type";
@@ -45,7 +45,7 @@ export function NestedMedia({
   options,
   totalVotes,
 }: {
-  media: NonNullable<XPostProps["data"]["media"]>;
+  media: NonNullable<PostProps["data"]["media"]>;
   mediaType?: PostMediaType;
   postId?: string;
   isVoted?: boolean;

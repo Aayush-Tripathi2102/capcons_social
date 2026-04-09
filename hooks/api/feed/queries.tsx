@@ -24,7 +24,7 @@ import {
   TPollOption,
 } from "./types";
 import {
-  XPostProps,
+  PostProps,
   PostMediaType,
   MediaImage,
   MediaVideo,
@@ -119,14 +119,14 @@ export const fetchBookmarks = async (): Promise<TBookmarkResponse> => {
 
 export const mapTPostToXPost = (
   item: Partial<TPost> | undefined | null,
-): XPostProps["data"] => {
-  if (!item) return {} as XPostProps["data"];
+): PostProps["data"] => {
+  if (!item) return {} as PostProps["data"];
 
   const text = item?.content || "";
   const mediaArray: string[] = item.object_links || [];
 
   let mType: PostMediaType | undefined = undefined;
-  let mObj: XPostProps["data"]["media"] = undefined;
+  let mObj: PostProps["data"]["media"] = undefined;
 
   if (mediaArray && mediaArray?.length > 0) {
     const firstType = getMediaType(mediaArray?.[0]);
@@ -356,8 +356,8 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
     },
     select: (data) =>
       (data?.pages || []).flatMap((page) =>
-        (page?.items || []).map((item): XPostProps["data"] => {
-          if (!item) return {} as XPostProps["data"];
+        (page?.items || []).map((item): PostProps["data"] => {
+          if (!item) return {} as PostProps["data"];
           const contentObj = item?.content;
           let text = "";
           let mediaArray: string[] = [];
@@ -366,7 +366,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             return {
               id: item?.source_id,
               sourceType: item?.source_type,
-            } as XPostProps["data"];
+            } as PostProps["data"];
 
           if ("content" in contentObj) text = contentObj.content || "";
           else if ("description" in contentObj)
@@ -381,7 +381,7 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
             mediaArray = [contentObj.cover_image];
 
           let mType: PostMediaType | undefined = undefined;
-          let mObj: XPostProps["data"]["media"] = undefined;
+          let mObj: PostProps["data"]["media"] = undefined;
 
           if (mediaArray && mediaArray.length > 0) {
             const firstType = getMediaType(mediaArray[0]);
@@ -484,7 +484,7 @@ export const useGetPostById = ({
     queryFn: () => {
       return fetchPostById(id);
     },
-    select: (response): XPostProps["data"] => {
+    select: (response): PostProps["data"] => {
       const item = response?.data;
       return mapTPostToXPost(item);
     },
@@ -680,15 +680,15 @@ export const useGetBookmarks = () => {
   return useQuery({
     queryKey: feedQueryKeys.getBookmarks(),
     queryFn: fetchBookmarks,
-    select: (data): XPostProps["data"][] =>
-      data.data.map((item): XPostProps["data"] => {
+    select: (data): PostProps["data"][] =>
+      data.data.map((item): PostProps["data"] => {
         const text = item.content || "";
         const post = item;
 
         const mediaArray: string[] = post.object_links || [];
 
         let mType: PostMediaType | undefined = undefined;
-        let mObj: XPostProps["data"]["media"] = undefined;
+        let mObj: PostProps["data"]["media"] = undefined;
 
         if (mediaArray.length > 0) {
           const firstType = getMediaType(mediaArray[0]);
