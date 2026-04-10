@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { memo } from "react";
 
 function PostBodyTags({
@@ -13,12 +14,13 @@ function PostBodyTags({
   return (
     <div className={cn("mt-1 flex flex-wrap gap-2", className)}>
       {labels.map((label,index) => (
+        <Link key={index} href={`/social/search?tag=${label}`}>
         <span
-          key={index}
           className={cn(" text-xs text-primary cursor-pointer", labelClassName)}
         >
           {label}
         </span>
+        </Link>
       ))}
     </div>
   );

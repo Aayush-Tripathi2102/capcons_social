@@ -39,18 +39,17 @@ function PostBodyHeader({
   };
 
   const UserNameComponent = (
-    <Button
-      variant={"link"}
+    <div
       onClick={handleClick}
-      className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap"
+      className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap cursor-pointer hover:underline"
     >
       {author}
-    </Button>
+    </div>
   );
 
   return (
     <div
-      className={cn("flex flex-col justify-center truncate", headerClassName)}
+      className={cn("flex flex-col gap-0 truncate", headerClassName)}
     >
       <div className="flex gap-1 items-center">
         {author && (
@@ -70,7 +69,7 @@ function PostBodyHeader({
       <div className="flex gap-1 items-center">
         {username && (
           <Link href={profileLink}>
-            <div className="text-xs text-primary truncate hover:underline">
+            <div className="text-sm text-primary truncate hover:underline">
               @{username}
             </div>
           </Link>
