@@ -19,6 +19,8 @@ import {
   useUpdadeStep2,
 } from "@/hooks/api/profile/queries";
 import { useUpdateCircleProfile } from "@/hooks/api/circles/queries";
+import { ProfileAvatarSkeleton } from "@/app/social/profile/[userslug]/_components/skeleton";
+import { BlobSkeleton } from "./BlobSkeleton";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -91,14 +93,18 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
     return result[0].url;
   };
 
-  if (isLoading) {
+  if (isLoading && type === "user") {
     return (
-      <Skeleton
-        className={cn(
-          avatarSizeVariants({ size }),
-          "ring-1! ring-border! rounded-full",
-          className,
-        )}
+      <ProfileAvatarSkeleton/>
+    );
+  }
+  if (isLoading && type === "circle") {
+    return (
+      <BlobSkeleton
+        size={140}
+        bumps={11}
+        variance={3}
+        className="z-999! dark:[&_path]:stroke-border [&_path]:stroke-white cursor-pointer"
       />
     );
   }

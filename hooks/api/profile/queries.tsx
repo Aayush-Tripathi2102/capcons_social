@@ -51,10 +51,11 @@ export const fetchSelfProfile = async (
 export const fetchProfileBySlug = async (
   slug: string,
 ): Promise<TProfileByUserslugResponse> => {
+  console.log(API_ENDPOINTS.profile.userBySlug(slug))
   const { data } = await apiRequest.get<TProfileByUserslugResponse>(
     API_ENDPOINTS.profile.userBySlug(slug),
   );
-  console.log(data)
+  console.log(data, slug)
   return data;
 };
 

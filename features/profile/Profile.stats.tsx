@@ -8,10 +8,27 @@ import {
 } from "@/components/ui/preview-card";
 import { useProfileContext } from "./Profile.context";
 import { formatNumber } from "@/lib/utils/format";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProfileStats() {
-  const { data: userData } = useProfileContext();
+  const { data: userData, isLoading } = useProfileContext();
   const user = userData;
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-3 py-3">
+        <div className="flex gap-3 mt-1">
+          <Skeleton className="h-4 w-40 rounded-lg" />
+          <Skeleton className="h-4 w-32 rounded-lg" />
+        </div>
+        <div className="flex gap-5">
+          <Skeleton className="h-4 w-20 rounded-lg" />
+          <Skeleton className="h-4 w-20 rounded-lg" />
+        </div>
+      </div>
+    );
+  }
+
   if (!user) return null;
 
   const stats = [

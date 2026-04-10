@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { useIsBioExpanded, useProfileStore } from "@/stores/profile.store";
+import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 export function ProfileBio() {
-  const { data: userData } = useProfileContext();
+  const { data: userData, isLoading } = useProfileContext();
   const user = userData;
   const isBioExpanded = useIsBioExpanded();
   const toggleBio = useProfileStore((s) => s.toggleBio);
@@ -16,6 +17,15 @@ export function ProfileBio() {
   const parsedTagLine = user?.tagline ? parseBioLinks(user.tagline) : null;
 
   const needsTruncation = (user?.description?.length ?? 0) > 160;
+
+  if (isLoading) {
+    return (
+      <div className="mt-3 flex flex-col gap-2">
+        <Skeleton className="h-4 w-full rounded-lg" />
+        <Skeleton className="h-4 w-[75%] rounded-lg" />
+      </div>
+    );
+  }
 
   if (!parsedBio) return null;
 

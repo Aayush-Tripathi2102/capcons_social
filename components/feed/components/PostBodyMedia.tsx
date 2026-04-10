@@ -65,7 +65,7 @@ function PostBodyMedia({
           </p>
         </div>
       ) : (
-        <div className={cn(media?.videos?.length && "w-full min-w-full", isWidthFull && "w-fit")}>
+        <div className={cn(media?.videos?.length && "w-full min-w-full", isWidthFull && "w-fit max-w-full")}>
           {mediaType === "quote" && media?.originalPost && (
             <QuoteComponent original={media?.originalPost} />
           )}

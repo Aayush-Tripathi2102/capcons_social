@@ -1,31 +1,50 @@
 "use client";
 
 import { startTransition } from "react";
-import { Tabs, TabsList, TabsTab, TabsPanel } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { ProfileTab } from "@/lib/types/profile.types";
-import { useActiveTab, useProfileStore } from "@/stores/profile.store";
-import { ProfileFeed } from "./Profile.feed";
-import { ProfileMedia } from "./Profile.media";
-import dynamic from "next/dynamic";
-import { ProfileFeedSkeleton } from "./skeletons";
-
-const ProfilePinned = dynamic(
-  () => import("@/features/profile").then((m) => m.ProfilePinned),
-  { loading: () => <ProfileFeedSkeleton /> },
-);
-
+import { usePathname, useRouter } from "next/navigation";
 
 export function ProfileTabs() {
-  const activeTab = useActiveTab();
-  const setActiveTab = useProfileStore((s) => s.setActiveTab);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const pathParts = pathname.split("/");
+  const lastPart = pathParts[pathParts.length - 1];
+
+  // Detect route type: /social/profile/[slug] or /social/circle/[slug]
+  const routeType = pathParts[2]; // "profile" or "circle"
+  const slug = pathParts[3];
+  const basePath = `/social/${routeType}/${slug}`;
+
+  const tabs = [
+    "posts",
+    "replies",
+    "media",
+    "likes",
+    "courses",
+    "events",
+    "livestreams",
+    "ecommerce",
+  ] as const;
+
+  let activeTab = "posts";
+  if ((tabs as readonly string[]).includes(lastPart)) {
+    activeTab = lastPart;
+  }
 
   return (
     <Tabs
       value={activeTab}
-      onValueChange={(v) =>
-        startTransition(() => setActiveTab(v as ProfileTab))
-      }
+      onValueChange={(v) => {
+        startTransition(() => {
+          if (v === "posts") {
+            router.push(basePath);
+          } else {
+            router.push(`${basePath}/${v}`);
+          }
+        });
+      }}
       className="w-full min-w-0 gap-0! p-0!"
     >
       <div className="sticky top-0 z-10 flex w-full min-w-0 p-0! justify-start overflow-hidden border-b border-border rounded-none backdrop-blur-sm">
@@ -34,18 +53,7 @@ export function ProfileTabs() {
             variant={"underline"}
             className="inline-flex h-12 rounded-none! min-w-max flex-nowrap gap-4 py-0! first:pl-4"
           >
-            {(
-              [
-                "posts",
-                "replies",
-                "media",
-                "likes",
-                "courses",
-                "events",
-                "livestreams",
-                "ecommerce",
-              ] as const
-            ).map((tab) => (
+            {tabs.map((tab) => (
               <TabsTab
                 key={tab}
                 value={tab}
@@ -63,32 +71,6 @@ export function ProfileTabs() {
           </TabsList>
         </div>
       </div>
-     
-
-      <TabsPanel value="posts" className="mt-0!">
-        <ProfilePinned />
-      </TabsPanel>
-      <TabsPanel value="replies" className="mt-0">
-        <ProfileFeed mode="replies" />
-      </TabsPanel>
-      <TabsPanel value="media" className="mt-0">
-        <ProfileMedia />
-      </TabsPanel>
-      <TabsPanel value="likes" className="mt-0">
-        <ProfileFeed mode="likes" />
-      </TabsPanel>
-      <TabsPanel value="courses" className="mt-0">
-        <ProfileFeed mode="likes" />
-      </TabsPanel>
-      <TabsPanel value="events" className="mt-0">
-        <ProfileFeed mode="likes" />
-      </TabsPanel>
-      <TabsPanel value="livestreams" className="mt-0">
-        <ProfileFeed mode="likes" />
-      </TabsPanel>
-      <TabsPanel value="ecommerce" className="mt-0">
-        <ProfileFeed mode="likes" />
-      </TabsPanel>
     </Tabs>
   );
 }

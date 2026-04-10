@@ -12,10 +12,20 @@ import {
 import { useProfileContext } from "./Profile.context";
 import { useProfileStore } from "@/stores/profile.store";
 import { useFollowMutation } from "@/hooks/useProfileMutations";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProfileActions() {
-  const { data: userData , type} = useProfileContext();
+  const { data: userData, type, isLoading } = useProfileContext();
   const user = userData;
+
+  if (isLoading) {
+    return (
+      <div className="flex gap-2">
+        <Skeleton className="w-26 h-7 rounded-full" />
+        <Skeleton className="w-26 h-7 rounded-full" />
+      </div>
+    );
+  }
 
   if (!user) return null;
 
@@ -48,7 +58,7 @@ export function ProfileActions() {
      {type === "user" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! ">
         Share Profile
       </Button>}
-      <Button variant="default" size="xs" aria-label="edit-profile" className="text-xs! ">
+      <Button variant="default" size="xs" aria-label="edit-profile" className="text-xs! text-white ">
         Edit Profile
       </Button>
         

@@ -1,5 +1,46 @@
 import { API_URL, API_ENDPOINTS } from "@/config/constants";
 import { HomeSidebar } from "../../_components/HomeSidebar";
+import dynamic from "next/dynamic";
+import { Profile } from "@/features/profile";
+import {
+  ProfileCoverSkeleton,
+  ProfileAvatarSkeleton,
+  ProfileActionsSkeleton,
+  ProfileIdentitySkeleton,
+  ProfileBioSkeleton,
+  ProfileStatsSkeleton,
+  ProfileTabsSkeleton,
+} from "../../profile/[userslug]/_components/skeleton";
+import CircleHeader from "./_components/CircleHeader";
+
+const ProfileCover = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileCover),
+  { loading: () => <ProfileCoverSkeleton /> },
+);
+const ProfileAvatar = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileAvatar),
+  { loading: () => <ProfileAvatarSkeleton /> },
+);
+const ProfileActions = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileActions),
+  { loading: () => <ProfileActionsSkeleton /> },
+);
+const ProfileIdentity = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileIdentity),
+  { loading: () => <ProfileIdentitySkeleton /> },
+);
+const ProfileBio = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileBio),
+  { loading: () => <ProfileBioSkeleton /> },
+);
+const ProfileStats = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileStats),
+  { loading: () => <ProfileStatsSkeleton /> },
+);
+const ProfileTabs = dynamic(
+  () => import("@/features/profile").then((m) => m.ProfileTabs),
+  { loading: () => <ProfileTabsSkeleton /> },
+);
 
 interface CircleProfileLayoutProps {
   children: React.ReactNode;
@@ -39,15 +80,39 @@ export async function generateMetadata({
   }
 }
 
-export default function ProfileLayout({ children }: CircleProfileLayoutProps) {
+export default async function CircleProfileLayout({
+  children,
+  params,
+}: CircleProfileLayoutProps) {
+  const { circleslug } = await params;
+
   return (
-    <div className="w-full flex-1 flex flex-row">
-      <div className="bg-card md:max-w-150! w-full min-w-0  pb-20 min-h-svh">
-        {children}
+    <>
+      <div className="bg-card md:max-w-150! w-full min-w-0 pb-20 min-h-svh">
+        <Profile
+          id={circleslug}
+          type="circle"
+          className="flex flex-col gap-0 border-none!"
+        >
+          <CircleHeader />
+          <ProfileCover />
+          <div className="px-4">
+            <div className="flex items-end justify-between -mt-20 mb-3">
+              <ProfileAvatar size="xl" />
+              <ProfileActions />
+            </div>
+            <ProfileIdentity />
+            <ProfileBio />
+            <ProfileStats />
+          </div>
+
+          <ProfileTabs />
+          {children}
+        </Profile>
       </div>
-      <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
+      <div className="w-90 hidden md:block shrink-0 float-right h-screen">
         <HomeSidebar />
       </div>
-    </div>
+    </>
   );
 }

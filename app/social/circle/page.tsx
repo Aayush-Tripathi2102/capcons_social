@@ -10,8 +10,10 @@ import React, { useCallback } from 'react'
 import { CreatePostButton } from '../_components/CreatePostButton';
 import { HomeSidebar } from '../_components/HomeSidebar';
 import { useGetCircleFeedsInfinite } from '@/hooks/api/feed/queries';
+import { withOnboardingGuard } from '@/app/(auth)/register/_components/guard';
 
-export default function CirclePage() {
+
+const CirclePage = () => {
   const {
     data: posts,
     fetchNextPage,
@@ -113,3 +115,5 @@ export default function CirclePage() {
     </>
   );
 };
+
+export default withOnboardingGuard(CirclePage);
