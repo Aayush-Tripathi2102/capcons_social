@@ -1,18 +1,9 @@
 import React from "react";
 import { Sparkles, Settings } from "lucide-react";
-import {
-  ArchiveIcon,
-  EditIcon,
-  EllipsisIcon,
-  FilesIcon,
-  FilmIcon,
-  ShareIcon,
-  TrashIcon,
-} from "lucide-react";
+
 
 import { Button } from "@/components/ui/button";
 import { Group, GroupSeparator } from "@/components/ui/group";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import Link from "next/link";
 import { ModeToggle } from "@/components/mode-toggle";
 
@@ -28,9 +19,9 @@ export function FeedsHeader() {
             </Button>
           </Link>
           <GroupSeparator />
-          <Link href="/circle">
+          <Link href="/social/circle">
             <Button size="sm" variant="outline">
-              Following
+              Circles
             </Button>
           </Link>
         </Group>

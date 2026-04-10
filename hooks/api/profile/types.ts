@@ -33,6 +33,10 @@ export type TUpdateProfileDTO = {
   };
 };
 
+export type TUpdateCoverImageDTO = {
+  img_url: string;
+};
+
 export type TUpdatePfpDTO = {
   img_url: string;
 };

@@ -11,6 +11,7 @@ import PostLoader from "./_components/PostLoader";
 import EditorLoader from "./_components/EditorLoader";
 import type { PostData } from "@/components/feed/type";
 import { CreatePostButton } from "./_components/CreatePostButton";
+import Loading from "./loading";
 
 const Editor = dynamic(
   () => import("@/components/posts/_editor/editor").then((mod) => mod.Editor),
@@ -59,7 +60,7 @@ const Socail = () => {
 
   return (
     <>
-      <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">
+      <div className="flex-1 bg-card md:max-w-150! w-full min-w-0 pb-20 min-h-svh">
         <FeedsHeader />
         <Editor
           className="border-t-0!"
@@ -121,7 +122,7 @@ const Socail = () => {
           <CreatePostButton />
         </div>
       </div>
-      <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
+      <div className="min-w-90 lg:w-90 hidden md:block shrink-0  float-right  h-screen">
         <HomeSidebar />
       </div>
     </>

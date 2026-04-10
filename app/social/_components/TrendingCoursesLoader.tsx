@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function TrendingCoursesLoader() {
   return (
-    <Card className="border-none! p-0! bg-transparent shadow-none! before:shadow-none! gap-2!">
+    <Card className="border-none! p-0! bg-background shadow-none! before:shadow-none! gap-2!">
       <div className="flex items-center justify-between">
         <Skeleton className="h-6 w-32" />
         <Skeleton className="size-6" />

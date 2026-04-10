@@ -2,7 +2,36 @@
 
 import { formatDistanceToNowStrict } from "date-fns";
 
+import type { TEngagementCommentRecord } from "@/hooks/api/engagement/types";
 import type { Comment, CommentMap, DiscussionFeatures } from "./types";
+
+export function createClientReplyId() {
+  return `reply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function mapEngagementCommentToDiscussionComment(
+  comment: TEngagementCommentRecord,
+  fallbackIndex: number,
+  parentId?: string,
+): Comment {
+  return {
+    id: comment.comment_id || comment._id || `comment-${fallbackIndex}`,
+    parentId,
+    author: {
+      id: comment.author_id || "unknown",
+      name: comment.author_name || comment.author?.name || "User",
+      avatar: comment.author_pfp_url || comment.author?.avatar,
+      slug: comment.author_slug || "",
+    },
+    body: comment.text || comment.content || "",
+    score: comment.likes_count || 0,
+    isEdited: Boolean(comment.edited_at),
+    isLiked: comment.is_liked || false,
+    likeCount: comment.likes_count || 0,
+    createdAt: comment.created_at || new Date().toISOString(),
+    replyCount: comment.replies_count ?? comment.replies?.length ?? 0,
+  };
+}
 
 const DEFAULT_REPORT_REASONS = [
   "Spam",

@@ -1,7 +1,113 @@
-import React from 'react'
+import CapconsPost from '@/components/feed/CapconsPost';
+import { InfiniteScroll } from '@/components/feed/components/InfiniteScroll';
+import { PostData } from '@/components/feed/type';
+import { FeedsHeader } from '@/components/layout/feedsHeader';
+import { Editor } from '@/components/posts/_editor/editor';
+import { useCreatePost, useGetFeedsInfinite } from '@/hooks/api';
+import { localStorageService } from '@/lib/localStorage';
+import React, { useCallback } from 'react'
+import { CreatePostButton } from '../_components/CreatePostButton';
+import { HomeSidebar } from '../_components/HomeSidebar';
 
 export default function CirclePage() {
+  const {
+    data: posts,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGetFeedsInfinite();
+  const { mutateAsync: createPost } = useCreatePost();
+
+  const handleLoadMore = useCallback(async () => {
+    await fetchNextPage();
+  }, [fetchNextPage]);
+
+  const renderPost = useCallback((post: PostData) => {
+    return <CapconsPost data={post} />;
+  }, []);
+
+  const getPostKey = useCallback((post: PostData, index: number) => {
+    return `${post.id || (post.sourceType ?? "post")}-${index}`;
+  }, []);
+
+  const FeedLoader = useCallback(() => {
+    return (
+      <div className="flex justify-center py-4">
+        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
+          <span>Loading more items...</span>
+        </div>
+      </div>
+    );
+  }, []);
+
   return (
-    <div>CirclePage</div>
-  )
-}
+    <>
+      <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">
+        <FeedsHeader />
+        <Editor
+          className="border-t-0!"
+          onSubmit={async (data) => {
+            const autherId = localStorageService.getActiveUserId() ?? "";
+            const media = data.media.map((item) => item.url);
+            const isPoll = data.poll !== null ? true : false;
+
+            if (!isPoll) {
+              await createPost({
+                author_id: autherId,
+                author_type: "user",
+                content: data.content,
+                links: media,
+                tags: data.hashtags,
+                is_poll: isPoll,
+              });
+            } else {
+              await createPost({
+                author_id: autherId,
+                author_type: "user",
+                content: "",
+                links: media,
+                tags: data.hashtags,
+                is_poll: isPoll,
+                poll: {
+                  question: data.content,
+                  options:
+                    data.poll?.options.map((option) => {
+                      return {
+                        id: "",
+                        text: option.text,
+                        votes: 0,
+                      };
+                    }) || [],
+                  expires_at: data.poll?.duration || "0",
+                  is_active: true,
+                },
+              });
+            }
+          }}
+        />
+        <InfiniteScroll
+          items={posts}
+          hasNextPage={hasNextPage}
+          isLoading={isFetchingNextPage}
+          onLoadMore={handleLoadMore}
+          renderItem={renderPost}
+          getItemKey={getPostKey}
+          virtualized={false}
+          maxRenderedItems={40}
+          estimateSize={() => 520}
+          threshold={100}
+          overscan={5}
+          loader={FeedLoader}
+          endMessage={null}
+        />
+        <div className="relative">
+          <CreatePostButton />
+        </div>
+      </div>
+      <div className="w-90 hidden md:block shrink-0  float-right  h-screen">
+        <HomeSidebar />
+      </div>
+    </>
+  );
+};

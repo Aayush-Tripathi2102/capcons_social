@@ -142,13 +142,14 @@ export const useGetProfileAccordingToType = ({
           total_post: circle?.total_posts,
           tagline: circle?.tagline,
           genre: circle?.genre,
+          data: data,
           id: circle?._id,
         };
       }
       const profile = (data as TProfileResponse).data;
       return {
         pfp_url: profile?.pfp_url,
-        cover_url: null,
+        cover_url: profile?.cover_url,
         slug: profile?.userslug,
         name: profile?.name,
         description: profile?.description || "",
@@ -156,6 +157,7 @@ export const useGetProfileAccordingToType = ({
         total_post: profile?.post_count,
         tagline: null,
         genre: null,
+        data: data,
         id: profile?._id,
       };
     },
@@ -305,15 +307,75 @@ export const useUpdateCircleProfile = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateCircleProfileFn,
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       createNotification({
         type: "success",
         title: "Profile Updated",
         text: "Your Profile data updated successfully.",
       });
-      queryClient.invalidateQueries({
-        queryKey: [circleStandaloneKeys.getProfile],
-      });
+
+      const circleId = localStorageService.getActiveWorkspaceId();
+      if (circleId) {
+        queryClient.setQueryData(
+          circleQueryKeys.getProfile(circleId),
+          (oldData: TCircleProfileResponse | undefined) => {
+            if (!oldData) return oldData;
+            const p = variables.payload;
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                circle_name: p.name ?? oldData.data.circle_name,
+                website: p.website ?? oldData.data.website,
+                language: p.language ?? oldData.data.language,
+                profile: {
+                  ...oldData.data.profile,
+                  tagline: p.tag_line ?? oldData.data.profile.tagline,
+                  location: p.location ?? oldData.data.profile.location,
+                  description: p.description ?? oldData.data.profile.description,
+                  color_1_hex: p.brand_color_hex ?? oldData.data.profile.color_1_hex,
+                  dark_color_1_hex: p.dark_brand_color_hex ?? oldData.data.profile.dark_color_1_hex,
+                  logo_url: p.logo_url ?? oldData.data.profile.logo_url,
+                  dark_logo_url: p.dark_logo_url ?? oldData.data.profile.dark_logo_url,
+                  cover_image_url: p.cover_image_url ?? oldData.data.profile.cover_image_url,
+                  cover_video_url: p.cover_video_url ?? oldData.data.profile.cover_video_url,
+                  typography: p.typography ?? oldData.data.profile.typography,
+                },
+              },
+            };
+          },
+        );
+      }
+
+      const slug = localStorageService.getActiveCircleSlug();
+      if (slug) {
+        queryClient.setQueryData(
+          circleQueryKeys.getProfileBySlug(slug),
+          (oldData: TCircleProfileBySlugResponse | undefined) => {
+            if (!oldData) return oldData;
+            const p = variables.payload;
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                circle_name: p.name ?? oldData.data.circle_name,
+                website: p.website ?? oldData.data.website,
+                language: p.language ?? oldData.data.language,
+                tagline: p.tag_line ?? oldData.data.tagline,
+                location: p.location ?? oldData.data.location,
+                description: p.description ?? oldData.data.description,
+                color_1_hex: p.brand_color_hex ?? oldData.data.color_1_hex,
+                dark_color_1_hex: p.dark_brand_color_hex ?? oldData.data.dark_color_1_hex,
+                logo_url: p.logo_url ?? oldData.data.logo_url,
+                dark_logo_url: p.dark_logo_url ?? oldData.data.dark_logo_url,
+                cover_image_url: p.cover_image_url ?? oldData.data.cover_image_url,
+                cover_video_url: p.cover_video_url ?? oldData.data.cover_video_url,
+                typography: p.typography ?? oldData.data.typography,
+              },
+            };
+          },
+        );
+      }
     },
   });
 };

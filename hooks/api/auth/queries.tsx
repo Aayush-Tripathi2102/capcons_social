@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/api/auth/queries.tsx
+"use client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { apiRequest } from "@/config/clientConfig";

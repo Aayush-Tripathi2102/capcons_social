@@ -25,7 +25,11 @@ import { DiscussionAwards } from "./DiscussionAwards";
 import { DiscussionRepliesSkeleton } from "./DiscussionSkeleton";
 import { DiscussionVote } from "./DiscussionVote";
 import { useDiscussion } from "./discussion-context";
-import { dedupeComments, ROOT_COMMENT_DEPTH } from "./discussion-utils";
+import {
+  dedupeComments,
+  mapEngagementCommentToDiscussionComment,
+  ROOT_COMMENT_DEPTH,
+} from "./discussion-utils";
 import { useTransitionAction } from "./useTransitionAction";
 import type { Comment } from "./types";
 
@@ -38,30 +42,6 @@ const LazyDiscussionReplyBox = dynamic(
     ),
   },
 );
-
-function mapEngagementCommentToDiscussionComment(
-  comment: TEngagementCommentRecord,
-  fallbackIndex: number,
-  parentId?: string,
-): Comment {
-  return {
-    id: comment.comment_id || comment._id || `comment-${fallbackIndex}`,
-    parentId,
-    author: {
-      id: comment.author_id || "unknown",
-      name: comment.author_name || comment.author?.name || "User",
-      avatar: comment.author_pfp_url || comment.author?.avatar,
-      slug: comment.author_slug || "",
-    },
-    body: comment.text || comment.content || "",
-    score: comment.likes_count || 0,
-    createdAt: comment.created_at || new Date().toISOString(),
-    isEdited: Boolean(comment.edited_at),
-    replyCount: comment.replies_count ?? comment.replies?.length ?? 0,
-    isLiked: comment.is_liked || false,
-    likeCount: comment.likes_count || 0,
-  };
-}
 
 export function CommentNode({
   comment,
@@ -169,19 +149,18 @@ export function CommentNode({
         !isMainCommentLast &&
         !isCollapsed &&
         shouldRenderReplies);
-  const showCollapsedRailIcon =
-    showCollapsableIcon && (isCollapsed);
+  const showCollapsedRailIcon = showCollapsableIcon && isCollapsed;
   const canEditComment = Boolean(
     callbacks.onEdit &&
-      currentUserId &&
-      isAuthenticated &&
-      currentUserId === comment.author.id,
+    currentUserId &&
+    isAuthenticated &&
+    currentUserId === comment.author.id,
   );
   const canDeleteComment = Boolean(
     callbacks.onDelete &&
-      currentUserId &&
-      isAuthenticated &&
-      currentUserId === comment.author.id,
+    currentUserId &&
+    isAuthenticated &&
+    currentUserId === comment.author.id,
   );
   const railLineLeftClass = isMainComment ? "left-[1rem]" : "left-2";
   const railToggleHitboxLeftClass = isMainComment ? "left-[1rem]" : "left-2";

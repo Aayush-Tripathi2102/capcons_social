@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/api/circles/types.ts
 import type { TApiBaseResponse } from "@/hooks/api/shared/types";
+import { TProfileUI, TProfileResponse } from "../profile/types";
 
 export interface TMemberData {
   _id: string;
@@ -152,6 +154,7 @@ export interface TProfileAccordingToType {
   tagline: string | null;
   genre: string | null;
   id: string;
+  data: TCircleProfileBySlugResponse | TProfileResponse;
 }
 
 export interface TCircleProfileUI {

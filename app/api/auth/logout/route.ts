@@ -6,7 +6,6 @@ export async function POST(req: NextRequest) {
   try {
     const isProd = process.env.NODE_ENV === "production";
 
-    // Call backend logout (optional but recommended)
     await fetch(`${API_URL}/auth/logout`, {
       method: "POST",
       headers: {
@@ -21,27 +20,20 @@ export async function POST(req: NextRequest) {
       COOKIE_NAMES.ACCESS_TOKEN,
       COOKIE_NAMES.REFRESH_TOKEN,
       COOKIE_NAMES.SESSION,
+      "temp-auth-same",
     ];
 
-    // 🔥 IMPORTANT: different config for local vs prod
-    const baseOptions: any = {
-      path: "/",
-      maxAge: 0,
-    };
-
-    if (isProd) {
-      baseOptions.sameSite = "none";
-      baseOptions.secure = true;
-      baseOptions.domain = ".capcons.com";
-    } else {
-      // ✅ LOCALHOST FIX
-      baseOptions.sameSite = "lax";
-      baseOptions.secure = false;
-      // ❗ DO NOT set domain on localhost
-    }
-
     cookieNames.forEach((name) => {
-      res.cookies.set(name, "", baseOptions);
+      res.cookies.set(name, "", {
+        path: "/",
+        maxAge: 0,
+
+        httpOnly: true,
+        sameSite: isProd ? "none" : "lax",
+        secure: isProd,
+
+        ...(isProd && { domain: ".capcons.com" }),
+      });
     });
 
     return res;

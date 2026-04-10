@@ -1,7 +1,12 @@
 import React from "react";
-import Sidebar from "@/components/layout/Sidebar";
 import { MobileNavigation } from "@/components/MobileNavigation";
 import { SocialContainer } from "@/components/layout/SocialContainer";
+import dynamic from "next/dynamic";
+import { LeftSideBarLoader } from "./_components/LeftSideBarLoader";
+
+const Sidebar = dynamic(() => import("@/components/layout/Sidebar"), {
+  loading: () => <LeftSideBarLoader />,
+});
 
 export default function layout({ children }: { children: React.ReactNode }) {
   return (

@@ -3,12 +3,22 @@
 import { cva } from "class-variance-authority";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { cn, isItMyCircleCtx, isItMyCtx } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { BlobShape } from "./BlobAvatar";
 import { useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import { EnhancedImage } from "@/components/ehnanceImage";
+import { Button } from "@/components/ui/button";
+import { Camera, PencilIcon } from "lucide-react";
+import { FileUpload } from "@/components/common/file-upload";
+import { useUploadFile } from "@/hooks/api";
+import { TCircleProfileBySlugResponse } from "@/hooks/api/circles/types";
+import {
+  useChangeProfileImage,
+  useUpdadeStep2,
+} from "@/hooks/api/profile/queries";
+import { useUpdateCircleProfile } from "@/hooks/api/circles/queries";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -31,34 +41,81 @@ interface ProfileAvatarProps {
 }
 
 export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
-  const { data: userData, isLoading } = useProfileContext();
+  const { data: profileData, isLoading, type } = useProfileContext();
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
     "loading",
   );
+  const { mutateAsync: updateProfile, isPending: isUploadPendingCircle } =
+    useUpdateCircleProfile();
+  const {
+    mutateAsync: updateImageProfile,
+    isPending: isUpdateImageProfilePending,
+  } = useChangeProfileImage();
+  const { isPending: isUploadPending, mutateAsync: uploadImage } =
+    useUploadFile();
 
-  const user = userData;
+  const user = profileData;
+  const canIChangeCoverImage =
+    type === "user" ? isItMyCtx(user?.id) : isItMyCircleCtx(user?.id);
+
+  const handleImageUpload = async (file: File): Promise<string | null> => {
+    const result = await uploadImage({
+      contentType: "image",
+      fileOrUrl: file,
+    });
+
+    if (type === "circle") {
+      const rawData = user?.data?.data as TCircleProfileBySlugResponse["data"];
+
+      await updateProfile({
+        section: "branding",
+        payload: {
+          language: rawData?.language || "en",
+          brand_color_hex: rawData?.color_1_hex,
+          logo_url: result[0].url,
+          dark_logo_url: rawData?.dark_logo_url,
+          typography: rawData?.typography || "inter",
+          cover_image_url: rawData?.cover_image_url,
+        },
+      });
+    }
+    if (type === "user") {
+      if (!canIChangeCoverImage) {
+        return null;
+      }
+      await updateImageProfile({
+        img_url: result[0].url,
+      });
+    }
+
+    return result[0].url;
+  };
 
   if (isLoading) {
     return (
       <Skeleton
-        className={cn(avatarSizeVariants({ size }), "ring-1! ring-border! rounded-full", className)}
+        className={cn(
+          avatarSizeVariants({ size }),
+          "ring-1! ring-border! rounded-full",
+          className,
+        )}
       />
     );
   }
 
   return (
     <>
-      {userData?.cover_url === "" || userData?.cover_url === null ? (
+      {type === "user" ? (
         <div
           className={cn(
             avatarSizeVariants({ size }),
             className,
-            "border-none! ring-1! ring-border! z-10",
+            "border-none! ring-1! ring-border! z-10 relative",
           )}
         >
-          <Avatar className="w-full h-full cursor-pointer">
-            <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
-              <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
+          <PhotoProvider className="my-photo-scope cursor-pointer w-full h-full">
+            <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
+              <Avatar className="w-full! h-full! cursor-pointer">
                 <AvatarImage
                   src={user?.pfp_url}
                   alt={`${user?.name}'s profile photo`}
@@ -69,40 +126,80 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
                   onLoad={() => setStatus("loaded")}
                   onError={() => setStatus("error")}
                 />
-              </PhotoView>
-            </PhotoProvider>
-            {status === "loading" && (
-              <Skeleton className="size-40 rounded-full" />
-            )}
-            {status === "error" && (
-              <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
-                {user?.name?.[0]?.toUpperCase()}
-              </AvatarFallback>
-            )}
-          </Avatar>
-        </div>
-      ) : (
-        <BlobShape
-          size={120}
-          bumps={11}
-          variance={3}
-          className="z-10 dark:[&_path]:stroke-border [&_path]:stroke-white cursor-pointer"
-          border
-          borderWidth={2}
-        >
-          <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
-            <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
-              <EnhancedImage
-                alt={`${user?.name}'s profile photo`}
-                src={user?.pfp_url}
-                className="w-full h-full object-fill!"
-                sizes="120px"
-                width={300}
-                height={300}
-              />
+                {status === "loading" && (
+                  <Skeleton className="size-40 rounded-full" />
+                )}
+                {status === "error" && (
+                  <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
+                    {user?.name?.[0]?.toUpperCase()}
+                  </AvatarFallback>
+                )}
+              </Avatar>
             </PhotoView>
           </PhotoProvider>
-        </BlobShape>
+          {canIChangeCoverImage && (
+            <FileUpload
+              id="avatar-upload"
+              accept="images"
+              variant="plain"
+              className="absolute! right-1! sm:top-2! top-1 z-8! aspect-auto! sm:size-8 size-4 rounded-full! border border-border bg-white shadow-sm hover:bg-bg-secondary transition-colors"
+              showHoverOverlay={false}
+              clickToUpload
+              accessibilityLabel="Upload profile photo"
+              onChange={({ file }) => {
+                handleImageUpload(file);
+              }}
+              customContent={
+                <div className="flex items-center justify-center w-full h-full text-text-primary">
+                  <PencilIcon className="size-2 sm:size-3" />
+                </div>
+              }
+            />
+          )}
+        </div>
+      ) : (
+        <div className="relative">
+          <BlobShape
+            size={140}
+            bumps={11}
+            variance={3}
+            className="z-999! dark:[&_path]:stroke-border [&_path]:stroke-white cursor-pointer"
+            border
+            borderWidth={2}
+          >
+            <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
+              <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
+                <EnhancedImage
+                  alt={`${user?.name}'s profile photo`}
+                  src={user?.pfp_url}
+                  className="w-full h-full object-fill!"
+                  sizes="7.5rem"
+                  width={300}
+                  height={300}
+                />
+              </PhotoView>
+            </PhotoProvider>
+          </BlobShape>
+          {canIChangeCoverImage && (
+            <FileUpload
+              id="avatar-upload"
+              accept="images"
+              variant="plain"
+              className="absolute! right-1! sm:top-2! top-1 z-8! aspect-auto! sm:size-8 size-4 rounded-full! border border-border bg-white shadow-sm hover:bg-bg-secondary transition-colors"
+              showHoverOverlay={false}
+              clickToUpload
+              accessibilityLabel="Upload profile photo"
+              onChange={({ file }) => {
+                handleImageUpload(file);
+              }}
+              customContent={
+                <div className="flex items-center justify-center w-full h-full text-text-primary">
+                  <PencilIcon className="size-2 sm:size-3" />
+                </div>
+              }
+            />
+          )}
+        </div>
       )}
     </>
   );

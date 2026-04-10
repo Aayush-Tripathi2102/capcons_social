@@ -2,6 +2,7 @@ import React, { useLayoutEffect } from "react";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import { STEPS_ORDER } from "./steps";
 import { useGetProfile } from "@/hooks/api/profile/queries";
+import Loading from "@/app/social/loading";
 
 type Props = Record<string, unknown>;
 
@@ -24,7 +25,7 @@ export function withOnboardingGuard<T extends Props>(
     // Don't redirect while profile is still loading — otherwise step
     // defaults to 0 and triggers a redirect loop.
     if (isLoading || !data) {
-      return null;
+      return <Loading />;
     }
 
     const step = data.onboarding_step ?? 0;

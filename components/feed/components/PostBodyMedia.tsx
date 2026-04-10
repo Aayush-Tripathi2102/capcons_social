@@ -29,6 +29,7 @@ function PostBodyMedia({
   } = data ?? {};
 
   const options = media?.poll?.options;
+  const isWidthFull = mediaType === "image" || mediaType === "video";
 
   return (
     <>
@@ -64,7 +65,7 @@ function PostBodyMedia({
           </p>
         </div>
       ) : (
-        <div className={media?.videos?.length ? "w-full min-w-full" : "w-fit"}>
+        <div className={cn(media?.videos?.length && "w-full min-w-full", isWidthFull && "w-fit")}>
           {mediaType === "quote" && media?.originalPost && (
             <QuoteComponent original={media?.originalPost} />
           )}

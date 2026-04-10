@@ -6,9 +6,9 @@ import EditorLoader from "./_components/EditorLoader";
 
 export default function Loading() {
   return (
-    <div className="flex scrollbar-hidden">
-      <div className="bg-card w-150! pb-20 h-svh relative overflow-y-auto! scrollbar-hidden">
-        <div className="h-12 bg-background border-b border-border w-full justify-between flex items-center px-4 md:px-6 sticky top-0 left-0">
+    <div className="flex scrollbar-hidden w-full">
+      <div className="bg-card max-w-150! w-full pb-20 h-svh relative overflow-y-auto! scrollbar-hidden">
+        <div className="h-12 bg-background border-b border-border w-full justify-between flex items-center px-4 md:px-6 sticky top-0 left-0 z-10">
           <Skeleton className="h-6 w-15" />
           <div className="gap-2 hidden md:flex items-center">
             <Skeleton className="h-6 w-20" />
@@ -47,12 +47,12 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="w-90 border-border border hidden md:block shrink-0 float-right h-screen relative overflow-y-auto! scrollbar-hidden">
-        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-[.42rem] px-4 bg-background sticky top-0 left-0">
+      <div className="min-w-90 lg:w-90 border-border border hidden md:block shrink-0 float-right h-screen relative overflow-y-auto! scrollbar-hidden">
+        <div className="flex w-full items-center justify-between mb-4 gap-4 border-b py-[.42rem] px-4 bg-background sticky top-0 left-0 z-10">
           <Skeleton className="h-8 w-full rounded-md" />
           <Skeleton className="h-8 w-9 rounded-md" />
         </div>
-        <div className="px-4 flex flex-col pb-8 gap-6">
+        <div className="px-4 flex flex-col h-fit pb-18 lg:pb-8 gap-6">
           <SidebarChecklistSkeleton />
           <TrendingCoursesLoader />
           <ReferCardLoader />

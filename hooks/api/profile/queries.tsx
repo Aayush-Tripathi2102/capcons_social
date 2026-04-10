@@ -12,6 +12,7 @@ import {
   TProfileByUserslugResponse,
   TProfileResponse,
   TProfileUI,
+  TUpdateCoverImageDTO,
   TUpdatePfpDTO,
   TUpdateProfileDTO,
   TUpdateStep1,
@@ -52,6 +53,16 @@ export const fetchProfileBySlug = async (
 ): Promise<TProfileByUserslugResponse> => {
   const { data } = await apiRequest.get<TProfileByUserslugResponse>(
     API_ENDPOINTS.profile.userBySlug(slug),
+  );
+  return data;
+};
+
+export const changeCoverImage = async (
+  payload: TUpdateCoverImageDTO,
+): Promise<TProfileResponse> => {
+  const { data } = await apiRequest.put<TProfileResponse>(
+    API_ENDPOINTS.profile.changeCoverImage,
+    payload,
   );
   return data;
 };
@@ -121,9 +132,12 @@ export const useGetProfile = (
 };
 
 export const useGetProfileBySlug = (
-  {slug,enabled}:{
-    slug:string,
-    enabled:boolean,
+  {
+    slug,
+    enabled,
+  }: {
+    slug: string;
+    enabled: boolean;
   },
   options: Omit<
     UseQueryOptions<
@@ -137,7 +151,7 @@ export const useGetProfileBySlug = (
 ) => {
   return useQuery({
     queryKey: profileQueryKeys.getBySlug(slug),
-    queryFn: ()=>fetchProfileBySlug(slug),
+    queryFn: () => fetchProfileBySlug(slug),
     enabled: enabled,
     select: (res): TProfileUI => {
       const profile = res.data;
@@ -261,4 +275,89 @@ export const useUpdadeStep2 = () => {
   });
 };
 
+export const useChangeCoverImage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: changeCoverImage,
+    onSuccess: (data, variables) => {
+      const slug = localStorageService.getActiveUserUserslug();
+      if (slug) {
+        queryClient.setQueryData(
+          profileQueryKeys.getBySlug(slug),
+          (oldData: TProfileByUserslugResponse | undefined) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                cover_url: variables.img_url,
+              },
+            };
+          },
+        );
+      }
+
+      const userId = localStorageService.getActiveUserId();
+      if (userId) {
+        queryClient.setQueryData(
+          profileQueryKeys.getSelf(userId),
+          (oldData: TProfileResponse | undefined) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                cover_url: variables.img_url,
+              },
+            };
+          },
+        );
+      }
+    },
+  });
+};
+
+export const useChangeProfileImage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updatePfpFn,
+    onSuccess: (data, variables) => {
+      const slug = localStorageService.getActiveUserUserslug();
+      if (slug) {
+        queryClient.setQueryData(
+          profileQueryKeys.getBySlug(slug),
+          (oldData: TProfileByUserslugResponse | undefined) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                pfp_url: variables.img_url,
+              },
+            };
+          },
+        );
+      }
+
+      const userId = localStorageService.getActiveUserId();
+      if (userId) {
+        queryClient.setQueryData(
+          profileQueryKeys.getSelf(userId),
+          (oldData: TProfileResponse | undefined) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                pfp_url: variables.img_url,
+              },
+            };
+          },
+        );
+      }
+    },
+  });
+};
 

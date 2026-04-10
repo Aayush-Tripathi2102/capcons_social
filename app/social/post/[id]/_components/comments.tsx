@@ -12,11 +12,8 @@ import {
   ROOT_COMMENT_DEPTH,
 } from "@/components/disscussion/discussion-utils";
 import {
-  useCreateComment,
-  useDeleteComment,
   useGetCommentsInfinite,
   useGetProfile,
-  useUpdateComment,
 } from "@/hooks/api";
 import type { TEngagementCommentRecord } from "@/hooks/api/engagement/types";
 import PostLoader from "@/app/social/_components/PostLoader";
@@ -39,33 +36,8 @@ const CommentNode = dynamic(
   },
 );
 
-function createClientReplyId() {
-  return `reply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function mapCommentRecordToDiscussionComment(
-  comment: TEngagementCommentRecord,
-  fallbackIndex: number,
-  parentId?: string,
-): Comment {
-  return {
-    id: comment.comment_id || comment._id || `comment-${fallbackIndex}`,
-    parentId,
-    author: {
-      id: comment.author_id || "unknown",
-      name: comment.author_name || comment.author?.name || "User",
-      avatar: comment.author_pfp_url || comment.author?.avatar,
-      slug: comment.author_slug || "",
-    },
-    body: comment.text || comment.content || "",
-    score: comment.likes_count || 0,
-    isEdited: Boolean(comment.edited_at),
-    isLiked: comment.is_liked || false,
-    likeCount: comment.likes_count || 0,
-    createdAt: comment.created_at || new Date().toISOString(),
-    replyCount: comment.replies_count ?? comment.replies?.length ?? 0,
-  };
-}
+import { usePostCommentMutations } from "./usePostCommentMutations";
+import { mapEngagementCommentToDiscussionComment } from "@/components/disscussion/discussion-utils";
 
 export function PostComments({
   isAuthenticated = false,
@@ -91,13 +63,19 @@ export function PostComments({
     },
     !!postId,
   );
-  const { mutateAsync: createComment } = useCreateComment();
-  const { mutateAsync: deleteComment } = useDeleteComment();
-  const { mutateAsync: updateComment } = useUpdateComment();
-  const [isCommentMutationPending, startCommentMutationTransition] =
-    React.useTransition();
   const currentUserId =
     profileData?.id || localStorageService.getActiveUserId() || null;
+
+  const {
+    handleReply,
+    handleEdit,
+    handleDelete,
+  } = usePostCommentMutations({
+    postId,
+    isAuthenticated,
+    currentUserId,
+    profileData: profileData!,
+  });
 
   const mappedComments: Comment[] = React.useMemo(() => {
     if (!commentsData?.pages) {
@@ -107,156 +85,14 @@ export function PostComments({
     const allComments = commentsData.pages.flatMap((page) => page.data || []);
 
     return allComments.map((comment, index) =>
-      mapCommentRecordToDiscussionComment(
+      mapEngagementCommentToDiscussionComment(
         comment as TEngagementCommentRecord,
         index,
       ),
     );
   }, [commentsData]);
 
-  const handleReply = React.useCallback<
-    NonNullable<DiscussionCallbacks["onReply"]>
-  >(
-    (commentId, content) =>
-      new Promise<Comment | null>((resolve, reject) => {
-        const trimmedContent = content.trim();
 
-        if (!trimmedContent || !isAuthenticated || isCommentMutationPending) {
-          resolve(null);
-          return;
-        }
-
-        startCommentMutationTransition(async () => {
-          try {
-            const response = await createComment({
-              target_type: "post",
-              target_id: postId,
-              content: trimmedContent,
-              parent_comment_id: commentId,
-            });
-            const persistedId =
-              response.data?.reply_id ||
-              response.data?.comment_id ||
-              response.data?._id;
-
-            resolve({
-              id: persistedId || createClientReplyId(),
-              parentId: commentId,
-              author: {
-                id:
-                  profileData?.id ||
-                  localStorageService.getActiveUserId() ||
-                  "current-user",
-                name:
-                  profileData?.name ||
-                  localStorageService.getActiveUserUsername() ||
-                  "You",
-                slug:
-                  profileData?.slug ||
-                  localStorageService.getActiveUserUserslug() ||
-                  "you",
-                avatar: profileData?.profile_picture,
-              },
-              body: trimmedContent,
-              score: 0,
-              isLiked: false,
-              likeCount: 0,
-              createdAt: new Date().toISOString(),
-              isOptimistic: !persistedId,
-            });
-          } catch (error) {
-            reject(error);
-          }
-        });
-      }),
-    [
-      createComment,
-      isAuthenticated,
-      isCommentMutationPending,
-      postId,
-      profileData,
-      startCommentMutationTransition,
-    ],
-  );
-
-  const handleEdit = React.useCallback<
-    NonNullable<DiscussionCallbacks["onEdit"]>
-  >(
-    (commentId, content, comment) =>
-      new Promise<void>((resolve, reject) => {
-        const trimmedContent = content.trim();
-
-        if (
-          !trimmedContent ||
-          !isAuthenticated ||
-          isCommentMutationPending ||
-          !currentUserId ||
-          comment.author.id !== currentUserId
-        ) {
-          resolve();
-          return;
-        }
-
-        if (trimmedContent === comment.body.trim()) {
-          resolve();
-          return;
-        }
-
-        startCommentMutationTransition(async () => {
-          try {
-            await updateComment({
-              comment_id: commentId,
-              content: trimmedContent,
-            });
-            resolve();
-          } catch (error) {
-            reject(error);
-          }
-        });
-      }),
-    [
-      currentUserId,
-      isAuthenticated,
-      isCommentMutationPending,
-      startCommentMutationTransition,
-      updateComment,
-    ],
-  );
-
-  const handleDelete = React.useCallback<
-    NonNullable<DiscussionCallbacks["onDelete"]>
-  >(
-    (commentId, comment) =>
-      new Promise<void>((resolve, reject) => {
-        if (
-          !isAuthenticated ||
-          isCommentMutationPending ||
-          !currentUserId ||
-          comment.author.id !== currentUserId
-        ) {
-          resolve();
-          return;
-        }
-
-        startCommentMutationTransition(async () => {
-          try {
-            await deleteComment({
-              comment_id: commentId,
-            });
-            resolve();
-          } catch (error) {
-            reject(error);
-          }
-        });
-      }),
-    [
-      currentUserId,
-      deleteComment,
-      isAuthenticated,
-      isCommentMutationPending,
-      startCommentMutationTransition,
-    ],
-  );
 
   const handleLoadMore = React.useCallback(async () => {
     await fetchNextPage();
@@ -281,15 +117,6 @@ export function PostComments({
       </div>
     );
   }, []);
-
-  // return (
-  //   <>
-  //     <PostLoader />
-  //     <div className="w-full px-4 py-4 pb-6 sm:px-6 [&>div]:overflow-x-visible!">
-  //       <DiscussionCommentsSkeleton />
-  //     </div>
-  //   </>
-  // );
 
   return (
     <div className="w-full">

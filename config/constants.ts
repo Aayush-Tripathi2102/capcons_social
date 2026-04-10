@@ -50,9 +50,10 @@ export const API_ENDPOINTS = {
     user: (userId: string) => `/users/profile/${userId}`,
     userBySlug: (slug: string) => `/users/user/${slug}`,
     update: "/users/profile",
-    updatePfp: "/profile/pfpimage",
+    updatePfp: "/users/profile/pfpimg",
     interests: "/users/profile/interest",
     username: "/users/profile/onboarding-1",
+    changeCoverImage: "/users/profile/coverimg",
   },
   circles: {
     roles: "auth/role-list/user",

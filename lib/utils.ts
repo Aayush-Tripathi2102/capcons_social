@@ -382,3 +382,8 @@ export function isItMyCtx(id: string) {
   const autherId = localStorageService.getActiveUserId() ?? "";
   return autherId === id;
 }
+
+export function isItMyCircleCtx(id: string) {
+  const activeCircleId = localStorageService.getActiveWorkspaceId() ?? "";
+  return activeCircleId === id;
+}

@@ -16,7 +16,7 @@ export function HomeSidebar() {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   return (
-    <div className="fixed inset-y-0 w-90 overflow-x-clip border-x! border-border!">
+    <div className="fixed inset-y-0 min-w-90 lg:w-90 overflow-x-clip border-x! border-border!">
       <div className=" border-b! border-border! bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 px-3 py-2 h-12 flex gap-2">
         <InputGroup className={"border! shadow-none border-border!"}>
           <InputGroupInput
