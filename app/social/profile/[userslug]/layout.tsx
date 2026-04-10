@@ -102,7 +102,7 @@ export default async function ProfileLayout({
         <Profile
           id={userslug}
           type="user"
-          className="flex flex-col gap-4 border-none!"
+          className="flex flex-col gap-0 border-none!"
         >
           <ProfileCover />
           <div className="px-4">
