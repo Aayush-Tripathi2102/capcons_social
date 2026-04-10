@@ -193,6 +193,40 @@ export type TFeedResponse = {
   total: number;
 };
 
+export type TCircleFeedItem = {
+  _id: string;
+  author_id: string;
+  author_type: string;
+  circle_id: string;
+  content: string;
+  object_links: string[];
+  created_at: string;
+  edited_at: string;
+  tags: string[];
+  likes: number;
+  shares: number;
+  reshare_pid: string;
+  mentions: string[];
+  is_poll: boolean;
+  is_bookmarked: boolean;
+  is_voted: boolean;
+  vote_option_id: string;
+  author_name: string;
+  author_slug: string;
+  author_pfp: string;
+  author_pfp_dark: string;
+  like_count: number;
+  is_liked: boolean;
+  comment_count: number;
+  poll?: TPoll;
+};
+
+export type TCircleFeedResponse = {
+  posts: TCircleFeedItem[];
+  total: number;
+  message: string;
+};
+
 export type TBookmarkResponse = {
   data: TPost[];
   message: string;

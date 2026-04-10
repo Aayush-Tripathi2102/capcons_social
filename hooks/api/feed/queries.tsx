@@ -22,6 +22,8 @@ import {
   TCirclePostResponse,
   TPost,
   TPollOption,
+  TCircleFeedResponse,
+  TCircleFeedItem,
 } from "./types";
 import {
   PostProps,
@@ -45,6 +47,7 @@ export const feedStandaloneKeys = {
   getPostsByAuthorId: "get-posts-by-author-id",
   getBookmarks: "get-bookmarks",
   getPostsByCircleId: "get-posts-by-circle-id",
+  getCircleFeed: "get-circle-feed",
 } as const;
 
 export const feedQueryKeys = {
@@ -57,6 +60,8 @@ export const feedQueryKeys = {
   getBookmarks: () => [feedStandaloneKeys.getBookmarks] as const,
   getPostsByCircleId: (id: string) =>
     [feedStandaloneKeys.getPostsByCircleId, { id }] as const,
+  getCircleFeed: (filters?: TGetFeedDTO) =>
+    [feedStandaloneKeys.getCircleFeed, { ...filters }] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -69,6 +74,16 @@ export const fetchFeed = async (
 ): Promise<TFeedResponse> => {
   const { data } = await apiRequest.get<TFeedResponse>(
     API_ENDPOINTS.feed.list(page, limit),
+  );
+  return data;
+};
+
+export const fetchCircleFeed = async (
+  page: number,
+  limit: number,
+): Promise<TCircleFeedResponse> => {
+  const { data } = await apiRequest.get<TCircleFeedResponse>(
+    API_ENDPOINTS.feed.circleFeed(page, limit),
   );
   return data;
 };
@@ -206,6 +221,101 @@ export const mapTPostToXPost = (
     bookmarks: item?.is_bookmarked ? "1" : "0",
     object_links: item?.object_links || [],
     authorType: item?.author_type as "circle" | "user",
+  };
+};
+
+export const mapCircleFeedItemToXPost = (
+  item: TCircleFeedItem,
+): PostProps["data"] => {
+  if (!item) return {} as PostProps["data"];
+
+  const text = item?.content || "";
+  const mediaArray: string[] = item?.object_links || [];
+
+  let mType: PostMediaType | undefined = undefined;
+  let mObj: PostProps["data"]["media"] = undefined;
+
+  if (mediaArray && mediaArray.length > 0) {
+    const firstType = getMediaType(mediaArray[0]);
+
+    if (firstType === "video") {
+      mType = mediaArray.length > 1 ? "videos" : "video";
+      mObj = {
+        videos: mediaArray.map((url) => ({ url }) as MediaVideo),
+      };
+    } else if (firstType === "audio") {
+      mType = "audio";
+      mObj = { audio: { url: mediaArray[0] } as MediaAudio };
+    } else if (firstType === "doc") {
+      mType = "doc";
+      mObj = {
+        doc: {
+          url: mediaArray[0],
+          name: mediaArray[0].split("/").pop() || "Document",
+        } as MediaDoc,
+      };
+    } else {
+      mType = mediaArray.length > 1 ? "gallery" : "image";
+      mObj = {
+        images: mediaArray.map((url) => ({ url }) as MediaImage),
+      };
+    }
+  }
+
+  if (item?.is_poll) {
+    mType = "poll";
+    if (item?.poll) {
+      mObj = {
+        poll: {
+          options: (item?.poll?.options || []).map((o: TPollOption) => ({
+            id: o?.id || "unknown",
+            name: o?.text || "",
+            votes: o?.votes || 0,
+          })),
+          isVoted: item?.is_voted ?? false,
+          votedOptionId: item?.vote_option_id,
+        },
+      };
+    }
+  }
+
+  return {
+    id: item?._id || "",
+    sourceType: "post",
+    isLiked: item?.is_liked ?? false,
+    isBookmarked: item?.is_bookmarked ?? false,
+    isPoll: item?.is_poll ?? false,
+    isVoted: item?.is_voted ?? false,
+    voteOptionId: item?.vote_option_id,
+    mentions: item?.mentions || [],
+    author: item?.author_name || "Unknown User",
+    authorId: item?.author_id || "",
+    username: item?.author_slug || "unknown",
+    avatar: item?.author_pfp || "",
+    content: text,
+    time: item?.created_at || "",
+    likes: (item?.likes ?? item?.like_count ?? 0).toString(),
+    replies: (item?.comment_count ?? 0).toString(),
+    resharePid: item?.reshare_pid,
+    retweets: (item?.shares ?? 0).toString(),
+    isRetweeted:
+      item?.reshare_pid && item?.reshare_pid !== "000000000000000000000000"
+        ? true
+        : false,
+    labels: item?.tags || [],
+    views: "0",
+    verified: true,
+    verifiedType: "blue",
+    mediaType: mType,
+    media: mObj,
+    pinned: false,
+    promoted: false,
+    sensitive: false,
+    bookmarks: item?.is_bookmarked ? "1" : "0",
+    object_links: item?.object_links || [],
+    authorType: (item?.author_type === "circle" ? "circle" : "user") as
+      | "circle"
+      | "user",
   };
 };
 
@@ -468,6 +578,35 @@ export const useGetFeedsInfinite = (filters?: TGetFeedDTO) => {
               | "user",
           };
         }),
+      ),
+  });
+};
+
+export const useGetCircleFeedsInfinite = (filters?: TGetFeedDTO) => {
+  const length = filters?.length ?? 10;
+
+  return useSuspenseInfiniteQuery({
+    queryKey: feedQueryKeys.getCircleFeed(),
+    queryFn: ({ pageParam = 1 }) =>
+      fetchCircleFeed(pageParam as number, length),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      if (!lastPage || !Array.isArray(lastPage.posts)) return undefined;
+      const totalCount = lastPage.total ?? 0;
+      const fetchedCount = allPages.reduce(
+        (acc, p) => acc + (p.posts?.length ?? 0),
+        0,
+      );
+
+      if (fetchedCount < totalCount) {
+        return allPages.length + 1;
+      }
+
+      return undefined;
+    },
+    select: (data) =>
+      (data?.pages || []).flatMap((page) =>
+        (page?.posts || []).map((item) => mapCircleFeedItemToXPost(item)),
       ),
   });
 };

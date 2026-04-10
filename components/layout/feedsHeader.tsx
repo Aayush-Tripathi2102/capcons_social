@@ -13,7 +13,7 @@ export function FeedsHeader() {
       <div className="flex items-center justify-between px-4 py-3 h-12">
         <h1 className="text-base font-medium">Scroll</h1>
         <Group aria-label="File actions" className="gap-2! hidden md:flex">
-          <Link href="/">
+          <Link href="/social">
             <Button size="sm" variant="outline">
               For You
             </Button>

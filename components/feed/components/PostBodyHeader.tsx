@@ -5,6 +5,7 @@ import { UserCard } from "./UserCard";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 function PostBodyHeader({
   author,
@@ -68,9 +69,11 @@ function PostBodyHeader({
 
       <div className="flex gap-1 items-center">
         {username && (
-          <div className="text-xs text-muted-foreground truncate">
-            @{username}
-          </div>
+          <Link href={profileLink}>
+            <div className="text-xs text-primary truncate hover:underline">
+              @{username}
+            </div>
+          </Link>
         )}
         {time && (
           <span className="text-xs text-muted-foreground truncate shrink-0">

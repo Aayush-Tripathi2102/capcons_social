@@ -1,13 +1,15 @@
+"use client"
 import CapconsPost from '@/components/feed/CapconsPost';
 import { InfiniteScroll } from '@/components/feed/components/InfiniteScroll';
 import { PostData } from '@/components/feed/type';
 import { FeedsHeader } from '@/components/layout/feedsHeader';
 import { Editor } from '@/components/posts/_editor/editor';
-import { useCreatePost, useGetFeedsInfinite } from '@/hooks/api';
+import { useCreatePost } from '@/hooks/api';
 import { localStorageService } from '@/lib/localStorage';
 import React, { useCallback } from 'react'
 import { CreatePostButton } from '../_components/CreatePostButton';
 import { HomeSidebar } from '../_components/HomeSidebar';
+import { useGetCircleFeedsInfinite } from '@/hooks/api/feed/queries';
 
 export default function CirclePage() {
   const {
@@ -15,7 +17,7 @@ export default function CirclePage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useGetFeedsInfinite();
+  } = useGetCircleFeedsInfinite();
   const { mutateAsync: createPost } = useCreatePost();
 
   const handleLoadMore = useCallback(async () => {

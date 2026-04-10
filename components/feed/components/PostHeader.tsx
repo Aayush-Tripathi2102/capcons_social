@@ -1,7 +1,11 @@
 import { cn } from "@/lib/utils";
 import PostAuthorAvtar from "./PostAuthorAvtar";
 import PostBodyHeader from "./PostBodyHeader";
-import { CapconsPostResolvedSections, CapconsPostSlotClassNames, PostData } from "../type";
+import {
+  CapconsPostResolvedSections,
+  CapconsPostSlotClassNames,
+  PostData,
+} from "../type";
 import { memo } from "react";
 
 interface PostHeaderProps {
@@ -19,7 +23,8 @@ function PostHeader({
   data,
   children,
 }: PostHeaderProps) {
-  const { author, username, time, verified, verifiedType, avatar, authorType } = data ?? {};
+  const { author, username, time, verified, verifiedType, avatar, authorType } =
+    data ?? {};
 
   if (type === "repost") {
     return (
@@ -68,7 +73,12 @@ function PostHeader({
         />
       )}
 
-      <div className={cn("min-w-0 flex-1", slotClassNames?.body)}>
+      <div
+        className={cn("min-w-0 flex-1", slotClassNames?.body)}
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
         {sections.header && (author || username || time) && (
           <PostBodyHeader
             author={author || ""}
