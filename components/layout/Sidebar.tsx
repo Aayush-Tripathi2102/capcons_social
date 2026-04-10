@@ -12,25 +12,17 @@ import {
 } from "@heroicons/react/24/outline";
 import { MdLogout } from "react-icons/md";
 import Logo from "../common/logo";
-import { useLogout } from "@/hooks/api";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useLogout } from "@/hooks/api";
+import { Loader2 } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const isChatPage = pathname === "/social/chat";
-  const { mutateAsync: logout } = useLogout();
+  const { mutate: logout, isPending } = useLogout();
   const handleLogout = async () => {
     logout();
-    localStorage.clear();
-    const res = await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-
-    if (!res.ok) {
-      throw new Error("Logout failed");
-    }
   };
   return (
     <div
@@ -126,14 +118,26 @@ export default function Sidebar() {
         </div>
 
         <div className="px-3 pb-4 mt-auto">
-          <SidebarItem
+         {!isPending ? <SidebarItem
             variant="default"
             icon={<MdLogout className=" size-5 text-foreground" />}
             onClick={handleLogout}
             isCompressed={isChatPage}
           >
             Log Out
+          </SidebarItem> : (
+            <>
+            <SidebarItem
+            variant="default"
+            icon={<Loader2 className=" size-5 text-foreground animate-spin" />}
+            onClick={handleLogout}
+            disabled
+            isCompressed={isChatPage}
+          >
+            Log Out
           </SidebarItem>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -48,7 +48,6 @@ export const localStorageService = {
       useremail,
     );
   },
-
   setActiveUserUsername(username: string) {
     if (typeof window === "undefined") return;
     localStorage.setItem(

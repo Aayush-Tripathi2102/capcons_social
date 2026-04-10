@@ -30,6 +30,8 @@ import {
 import type { TApiBaseResponse } from "../shared/types";
 import { createNotification } from "@/components/notifications/notifications";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+import { profileQueryKeys } from "../profile";
 
 /* -------------------------------------------------------------------------- */
 /*                           Mutation Functions                               */
@@ -161,8 +163,22 @@ export const logoutFn = async (): Promise<TApiBaseResponse> => {
 /* -------------------------------------------------------------------------- */
 
 export const useLogin = () => {
+  const queryClient = useQueryClient();
+  const { setTheme } = useTheme();
   return useMutation({
     mutationFn: loginFn,
+    onSuccess: (data: TLoginResponse) => {
+      localStorageService.setActiveUserId(data.user_id ?? "");
+      localStorageService.setActiveWorkspaceId("674e9cf6477a49f180248d72");
+      localStorageService.setActiveCircleSlug("capcons");
+      localStorageService.setActiveUserIsVerified(
+        data.is_verified ? "true" : "false",
+      );
+      setTheme("dark");
+      queryClient.invalidateQueries({
+        queryKey: profileQueryKeys.getSelf(data.user_id ?? ""),
+      });
+    },
   });
 };
 
@@ -329,12 +345,14 @@ export const useResetPassword = () => {
 
 export const useLogout = () => {
   const router = useRouter();
+  const { setTheme } = useTheme();
+
   return useMutation({
     mutationFn: logoutFn,
-    onSettled: () => {
+    onSuccess: () => {
+      localStorageService.clearData();
+      setTheme("dark");
       router.replace(APP_ROUTES.LOGIN);
-      localStorageService.clearActiveWorkspaceId();
-      localStorageService.clearActiveUserId();
     },
   });
 };

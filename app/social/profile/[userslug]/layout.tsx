@@ -1,5 +1,6 @@
 import { HomeSidebar } from "../../_components/HomeSidebar";
 import { API_URL, API_ENDPOINTS } from "@/config/constants";
+import { cookies } from "next/headers";
 
 interface ProfileLayoutProps {
   children: React.ReactNode;
@@ -12,12 +13,18 @@ export async function generateMetadata({
   params: Promise<{ userslug: string }>;
 }) {
   const { userslug } = await params;
+  console.log(`${API_URL}${API_ENDPOINTS.profile.userBySlug(userslug)}`);
 
   try {
-    const res = await fetch(`${API_URL}/${API_ENDPOINTS.profile.userBySlug(userslug)}`);
+    const cookieStore = await cookies();
+    const res = await fetch(`${API_URL}${API_ENDPOINTS.profile.userBySlug(userslug)}`, {
+      headers: {
+        Cookie: cookieStore.toString(),
+      },
+    });
     if (!res.ok) throw new Error("Failed to fetch");
     const user = await res.json();
-    console.log(res,userslug)
+    console.log(res,user)
     return {
       title: `${user?.data?.name} (@${user?.data?.name})`,
       description: user?.data?.description,

@@ -16,6 +16,7 @@ export default function SidebarItem({
   children,
   border = false,
   variant = "default",
+  disabled = false,
   onClick,
   isCompressed = false,
 }: {
@@ -26,6 +27,7 @@ export default function SidebarItem({
   loading?: boolean;
   children?: React.ReactNode;
   border?: boolean;
+  disabled?: boolean;
   variant?: "secondary" | "default";
   onClick?: () => void;
   isCompressed?: boolean;
@@ -57,6 +59,7 @@ export default function SidebarItem({
             isCompressed && "justify-center px-2"
           )}
           onClick={onClick}
+          disabled={disabled}
         >
           <span className={cn(
             "flex items-center gap-2 font-medium",

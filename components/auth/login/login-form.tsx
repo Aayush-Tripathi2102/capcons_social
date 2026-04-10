@@ -21,6 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { SmartContactInput } from "@/components/EmailPhoneInput";
 import { useLogin } from "@/hooks/api";
 import { localStorageService } from "@/lib/localStorage";
+import { useTheme } from "next-themes";
 
 const loginSchema = z.object({
   emailOrUsername: z.union([
@@ -37,8 +38,6 @@ const loginSchema = z.object({
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
-
-
 
 export function LoginForm() {
   const router = useRouter();
@@ -87,17 +86,6 @@ export function LoginForm() {
             },
             {
               onSuccess: async (data) => {
-                localStorageService.setActiveUserId(data.user_id ?? "");
-                localStorageService.setActiveWorkspaceId(
-                  "674e9cf6477a49f180248d72",
-                );
-                localStorageService.setActiveCircleSlug(
-                    "capcons",
-                );
-                localStorageService.setActiveUserIsVerified(
-                  data.is_verified ? "true" : "false",
-                );
-
                 if (data.is_verified === false) {
                   const params = new URLSearchParams({
                     request_id: data.request_id,

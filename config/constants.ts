@@ -34,6 +34,7 @@ export const API_ENDPOINTS = {
   // CORE / DIRECT SERVICES
   auth: {
     login: "/auth/login",
+    logout: "/auth/logout",
     register: "/auth/register",
     verify: "/auth/verify",
     roleList: "auth/role-list/user",

@@ -83,7 +83,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
         ref={isSingle ? setSingleVideoRef : undefined}
         className={`
           w-full mt-3
-          ${!isSingle ? "overflow-hidden bg-black rounded-2xl border border-border" : ""}
+          ${!isSingle ? "overflow-hidden bg-background [&>div]:bg-black dark:[&>div]:bg-muted  rounded-2xl border border-border" : ""}
           ${gridClass}
         `}
       >

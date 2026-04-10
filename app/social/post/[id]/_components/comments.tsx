@@ -160,7 +160,7 @@ export function PostComments({
               threshold={200}
               virtualized={false}
               noItemsFound={
-                <div className="py-2 text-center text-muted-foreground">
+                <div className="py-2 text-center text-xs text-muted-foreground">
                   No comments yet
                 </div>
               }

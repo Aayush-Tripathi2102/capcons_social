@@ -95,7 +95,7 @@ export function NestedMedia({
   return (
     <div 
       onClick={(e) => e.stopPropagation()} 
-      className={isVideo ? "w-full min-w-[300px] sm:min-w-[400px]" : "w-full"}
+      className={isVideo ? "w-full min-w-75 sm:min-w-100" : "w-full"}
     >
       {content}
     </div>

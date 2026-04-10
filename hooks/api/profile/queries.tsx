@@ -54,6 +54,7 @@ export const fetchProfileBySlug = async (
   const { data } = await apiRequest.get<TProfileByUserslugResponse>(
     API_ENDPOINTS.profile.userBySlug(slug),
   );
+  console.log(data)
   return data;
 };
 

@@ -1,16 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
-import { API_URL, COOKIE_NAMES } from "@/config/constants";
+import { API_ENDPOINTS, API_URL, COOKIE_NAMES } from "@/config/constants";
 
 export async function POST(req: NextRequest) {
   try {
     const isProd = process.env.NODE_ENV === "production";
 
-    await fetch(`${API_URL}/auth/logout`, {
+    await fetch(`${API_URL}${API_ENDPOINTS.auth.logout}`, {
       method: "POST",
-      headers: {
-        Cookie: req.headers.get("cookie") || "",
-      },
       credentials: "include",
     });
 
@@ -24,6 +21,7 @@ export async function POST(req: NextRequest) {
     ];
 
     cookieNames.forEach((name) => {
+      res.cookies.delete(name);
       res.cookies.set(name, "", {
         path: "/",
         maxAge: 0,
@@ -38,6 +36,6 @@ export async function POST(req: NextRequest) {
 
     return res;
   } catch (error) {
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: false, error });
   }
 }
