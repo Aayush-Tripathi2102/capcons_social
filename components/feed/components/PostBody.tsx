@@ -90,6 +90,7 @@ export default function PostBody({
         <RepostComponent
           isRepostContent={true}
           resharePid={data?.resharePid ?? ""}
+          redirectPostId={data?.id}
         />
       )}
       <PostEngagement

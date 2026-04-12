@@ -6,9 +6,11 @@ import CapconsPost from "@/components/feed/CapconsPost";
 export function RepostComponent({
   resharePid,
   isRepostContent,
+  redirectPostId,
 }: {
   resharePid: string;
   isRepostContent?: boolean;
+  redirectPostId?: string;
 }) {
   const { data: original } = useGetPostById({
     id: resharePid,
@@ -42,6 +44,7 @@ export function RepostComponent({
         bookmark: false,
       }}
       disableInteractions={true}
+      redirectPostId={redirectPostId}
     />
   );
 }

@@ -28,6 +28,8 @@ export default function CapconsPost({
   sections,
   engagementButtons,
   isRepostContent = false,
+  isRedirectToPost = true,
+  redirectPostId,
 }: CapconsPostProps) {
   const resolvedData = (data ?? {}) as NonNullable<CapconsPostProps["data"]>;
   const router = useRouter();
@@ -98,7 +100,10 @@ export default function CapconsPost({
     <div
       onClick={(e) => {
         e.stopPropagation();
-        router.push(`/social/post/${resolvedData?.id}`);
+        const targetId = redirectPostId ?? resolvedData?.id;
+        if (isRedirectToPost && targetId) {
+          router.push(`/social/post/${targetId}`);
+        }
       }}
       className={cn("border-t! border-border! bg-card w-full! p-4 cursor-pointer", className)}
     >
