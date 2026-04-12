@@ -48,6 +48,10 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  if (hasAccessToken && pathname === APP_ROUTES.MARKETING) {
+    return NextResponse.redirect(new URL(APP_ROUTES.HOME, req.url));
+  }
+
   if (hasAccessToken && isAuthRoute) {
     return NextResponse.redirect(new URL(APP_ROUTES.HOME, req.url));
   }

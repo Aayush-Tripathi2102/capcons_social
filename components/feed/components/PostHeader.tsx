@@ -73,12 +73,7 @@ function PostHeader({
         />
       )}
 
-      <div
-        className={cn("min-w-0 flex-1", slotClassNames?.body)}
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-      >
+      <div className={cn("min-w-0 flex-1", slotClassNames?.body)}>
         {sections.header && (author || username || time) && (
           <PostBodyHeader
             author={author || ""}

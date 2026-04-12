@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import {
   PostProps,
   PostMediaType,
@@ -56,6 +56,8 @@ export function NestedMedia({
 }) {
   if (!media) return null;
 
+  const isSingleImage = (media.images?.length ?? 0) === 1;
+
   const renderContent = () => {
     if (media.images?.length)
       return (
@@ -93,9 +95,15 @@ export function NestedMedia({
   const isVideo = !!media.videos?.length;
 
   return (
-    <div 
-      onClick={(e) => e.stopPropagation()} 
-      className={isVideo ? "w-full min-w-75 sm:min-w-100" : "w-full"}
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className={
+        isSingleImage
+          ? "inline-block max-w-full"
+          : isVideo
+            ? "w-full min-w-75 sm:min-w-100"
+            : "w-full"
+      }
     >
       {content}
     </div>

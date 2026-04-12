@@ -4,7 +4,6 @@ import { VerificationBadge } from "./VerificationBadge";
 import { UserCard } from "./UserCard";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 function PostBodyHeader({
@@ -68,7 +67,12 @@ function PostBodyHeader({
 
       <div className="flex gap-1 items-center">
         {username && (
-          <Link href={profileLink}>
+          <Link
+            href={profileLink}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
+          >
             <div className="text-sm text-primary truncate hover:underline">
               @{username}
             </div>
