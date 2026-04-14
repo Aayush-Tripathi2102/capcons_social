@@ -11,7 +11,6 @@ import PostLoader from "./_components/PostLoader";
 import EditorLoader from "./_components/EditorLoader";
 import type { PostData } from "@/components/feed/type";
 import { CreatePostButton } from "./_components/CreatePostButton";
-import Loading from "./loading";
 
 const Editor = dynamic(
   () => import("@/components/posts/_editor/editor").then((mod) => mod.Editor),

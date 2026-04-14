@@ -14,6 +14,11 @@ import {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
+  const isOnboardingRoute =
+    pathname === APP_ROUTES.USERNAME ||
+    pathname === "/register/description" ||
+    pathname === "/register/interest" ||
+    pathname === APP_ROUTES.GENDER;
   const isApiRoute = pathname.startsWith("/api");
   const isPublicRoute =
     pathname.startsWith("/public") ||
@@ -52,7 +57,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL(APP_ROUTES.HOME, req.url));
   }
 
-  if (hasAccessToken && isAuthRoute) {
+  if (hasAccessToken && isAuthRoute && !isOnboardingRoute) {
     return NextResponse.redirect(new URL(APP_ROUTES.HOME, req.url));
   }
 

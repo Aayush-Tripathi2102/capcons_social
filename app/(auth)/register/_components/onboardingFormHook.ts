@@ -8,11 +8,13 @@ import {
   useUpdadeStep2,
 } from "@/hooks/api/profile/queries";
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 
 export default function useOnboardingForm() {
   const { data: onboardingData, isPending: isProfilePending } = useGetProfile();
   const { mutateAsync: updateStep1 } = useUpdadeStep1();
   const { mutateAsync: updateStep2 } = useUpdadeStep2();
+  const router = useRouter();
 
   const defaultValues = useMemo(
     () => ({
@@ -44,6 +46,8 @@ export default function useOnboardingForm() {
         await updateStep2({
           interests: value.interests,
         });
+
+        router.push("/social");
 
       } catch (error) {
         console.error("Submit failed:", error);
