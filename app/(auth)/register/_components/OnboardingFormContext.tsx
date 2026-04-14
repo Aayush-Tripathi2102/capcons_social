@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, Suspense, useContext } from "react";
+import React, { createContext, useContext } from "react";
 import useOnboardingForm from "./onboardingFormHook";
 
 type OnboardingFormType = ReturnType<typeof useOnboardingForm>["form"];

@@ -9,6 +9,7 @@ export const usernameSchema = z.object({
     .string()
     .min(2, "Name must be at least 2 characters")
     .nonempty("Name is required"),
+  pfp: z.string().optional(),
 });
 
 // Step 2: /register/description

@@ -3,6 +3,7 @@
 import { useForm } from "@tanstack/react-form";
 import { multiStepRegisterSchema } from "./schema";
 import {
+  useChangeProfileImage,
   useGetProfile,
   useUpdadeStep1,
   useUpdadeStep2,
@@ -14,12 +15,14 @@ export default function useOnboardingForm() {
   const { data: onboardingData, isPending: isProfilePending } = useGetProfile();
   const { mutateAsync: updateStep1 } = useUpdadeStep1();
   const { mutateAsync: updateStep2 } = useUpdadeStep2();
+  const { mutateAsync: updateProfilePicture } = useChangeProfileImage();
   const router = useRouter();
 
   const defaultValues = useMemo(
     () => ({
       // Step-1
       username: onboardingData?.username || "",
+      pfp: onboardingData?.profile_picture || "",
       // Step -2
       dob: onboardingData?.dob || "",
       description: onboardingData?.bio || "",
@@ -37,6 +40,10 @@ export default function useOnboardingForm() {
     },
     onSubmit: async ({ value }) => {
       try {
+        await updateProfilePicture({
+          img_url: value.pfp,
+        });
+
         await updateStep1({
           description: value.description,
           username: value.username,
@@ -48,7 +55,6 @@ export default function useOnboardingForm() {
         });
 
         router.push("/social");
-
       } catch (error) {
         console.error("Submit failed:", error);
       }

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import React from "react";
+import { usePathname, redirect } from "next/navigation";
+import dynamic from "next/dynamic";
 import { STEPS_ORDER } from "./steps";
 import { useGetProfile } from "@/hooks/api/profile/queries";
-import Loading from "@/app/social/loading";
+import { Spinner } from "@/components/ui/spinner";
 
 type Props = Record<string, unknown>;
 const COMPLETED_ONBOARDING_ROUTE = STEPS_ORDER[4] ?? "/social";
@@ -47,17 +48,15 @@ function getRedirectTarget(step: number, pathname: string) {
   return null;
 }
 
-function ClientRedirect({ target }: { target: string }) {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace(target);
-  }, [router, target]);
-
-  return <Loading />;
+function RegisterLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[50vh] w-full">
+      <Spinner className="size-8 text-primary" />
+    </div>
+  );
 }
 
-function OnboardingGuardContent({
+function OnboardingGuardContentComponent({
   allowMissingProfile,
   children,
 }: {
@@ -68,21 +67,26 @@ function OnboardingGuardContent({
   const pathname = normalizePathname(usePathname());
 
   if ((isLoading || isFetching) && !data) {
-    return <Loading />;
+    return <RegisterLoading />;
   }
 
   if (!data) {
-    return allowMissingProfile ? <>{children}</> : <Loading />;
+    return allowMissingProfile ? <>{children}</> : <RegisterLoading />;
   }
 
   const target = getRedirectTarget(data.onboarding_step ?? 0, pathname);
 
   if (target) {
-    return <ClientRedirect target={target} />;
+    redirect(target);
   }
 
   return <>{children}</>;
 }
+
+const OnboardingGuardContent = dynamic(
+  () => Promise.resolve(OnboardingGuardContentComponent),
+  { ssr: false, loading: () => <RegisterLoading /> }
+);
 
 export function OnboardingRouteGuard({
   children,
