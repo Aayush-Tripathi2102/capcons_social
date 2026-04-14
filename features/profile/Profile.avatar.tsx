@@ -121,7 +121,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
         >
           <PhotoProvider className="my-photo-scope cursor-pointer w-full h-full">
             <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
-              <Avatar className="w-full! h-full! cursor-pointer">
+              <Avatar className="w-full! ring-1 h-full! cursor-pointer">
                 <AvatarImage
                   src={user?.pfp_url}
                   alt={`${user?.name}'s profile photo`}

@@ -12,6 +12,7 @@ import {
   ProfileStatsSkeleton,
   ProfileTabsSkeleton,
 } from "./_components/skeleton";
+import CircleHeader from "../../circle/[circleslug]/_components/CircleHeader";
 
 const ProfileCover = dynamic(
   () => import("@/features/profile").then((m) => m.ProfileCover),
@@ -104,6 +105,7 @@ export default async function ProfileLayout({
           type="user"
           className="flex flex-col gap-0 border-none!"
         >
+          <CircleHeader />
           <ProfileCover />
           <div className="px-4">
             <div className="flex items-end justify-between -mt-20 mb-3">

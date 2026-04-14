@@ -40,18 +40,18 @@ export default function useOnboardingForm() {
     },
     onSubmit: async ({ value }) => {
       try {
-        await updateProfilePicture({
-          img_url: value.pfp,
-        });
-
         await updateStep1({
           description: value.description,
           username: value.username,
           dob: value.dob,
         });
-
+        
         await updateStep2({
           interests: value.interests,
+        });
+        
+        await updateProfilePicture({
+          img_url: value.pfp,
         });
 
         router.push("/social");

@@ -21,7 +21,7 @@ export function ProfileIdentity() {
   }
 
   return (
-    <div className="mt-1">
+    <div className="mt-1 select-none">
       <div className="flex items-center gap-1.5 flex-wrap">
         <h1 className="text-sm sm:text-base font-semibold leading-6">
           {user?.name}
@@ -33,7 +33,7 @@ export function ProfileIdentity() {
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-xs sm:text-sm text-text-secondary">
+        <span className="text-xs sm:text-sm text-primary">
           @{user?.slug}
         </span>
       </div>
