@@ -5,6 +5,7 @@ import { useGetProfile } from "@/hooks/api";
 import { TrendingCoursesLoader } from "./TrendingCoursesLoader";
 import dynamic from "next/dynamic";
 import { ReferCardLoader } from "./ReferCardLoader";
+import { motion } from "motion/react";
 
 const TrendingCourses = dynamic(
   () => import("@/components/common/SideBarCards/TrendingCourses"),
@@ -69,7 +70,13 @@ export default function HomeSidebarPage() {
     isVerified,
   ]);
   return (
-    <>
+    <motion.div 
+      initial={{ x: "100%", opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: "100%", opacity: 0 }}
+      transition={{ type: "spring", damping: 25, stiffness: 200 }}
+      className="flex w-full flex-col pb-2"
+    >
       {isChecklistReady ? (
         <OnboardingChecklist
           steps={STEPS}
@@ -80,6 +87,6 @@ export default function HomeSidebarPage() {
       )}
       <TrendingCourses />
       <ReferCard />
-    </>
+    </motion.div>
   );
 }

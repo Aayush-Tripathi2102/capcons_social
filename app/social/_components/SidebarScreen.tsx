@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { motion } from "motion/react";
 import {
   Settings,
   Bookmark,
@@ -95,51 +98,57 @@ export default function SidebarScreen() {
     {
       title: "Settings",
       description: "Edit profile, account, notifications, +2 more.",
-      icon: <Settings className="size-4" strokeWidth={1.75} />,
+      icon: <Settings className="size-5" strokeWidth={1.75} />,
     },
     {
       title: "Bookmarks",
       description: "Saved projects and posts to visit later.",
-      icon: <Bookmark className="size-4" strokeWidth={1.75} />,
+      icon: <Bookmark className="size-5" strokeWidth={1.75} />,
     },
     {
       title: "Job Preferences",
       description: "Your availability and role preferences.",
-      icon: <Briefcase className="size-4" strokeWidth={1.75} />,
+      icon: <Briefcase className="size-5" strokeWidth={1.75} />,
     },
     {
       title: "Verification",
       description: "Manage identity and other verifications.",
-      icon: <BadgeCheck className="size-4" strokeWidth={1.75} />,
+      icon: <BadgeCheck className="size-5" strokeWidth={1.75} />,
     },
     {
       title: "Custom Domain",
       description: "Use your profile as portfolio on your domain.",
-      icon: <Globe className="size-4" strokeWidth={1.75} />,
+      icon: <Globe className="size-5" strokeWidth={1.75} />,
       badge: "Not Connected",
       badgeVariant: "red" as const,
     },
     {
       title: "Invite and Earn",
       description: "See who joined using your invite link.",
-      icon: <Gift className="size-4" strokeWidth={1.75} />,
+      icon: <Gift className="size-5" strokeWidth={1.75} />,
       badge: "New",
       badgeVariant: "green" as const,
     },
     {
       title: "Analytics",
       description: "Views, clicks, and who viewed your profile.",
-      icon: <LineChart className="size-4" strokeWidth={1.75} />,
+      icon: <LineChart className="size-5" strokeWidth={1.75} />,
     },
     {
       title: "Tools",
       description: "JobHunt AI, GitHub Recap, and 2 more.",
-      icon: <Wrench className="size-4" strokeWidth={1.75} />,
+      icon: <Wrench className="size-5" strokeWidth={1.75} />,
     },
   ];
 
   return (
-    <div className="flex w-full flex-col pb-2">
+    <motion.div 
+      initial={{ x: "100%", opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: "100%", opacity: 0 }}
+      transition={{ type: "spring", damping: 25, stiffness: 200 }}
+      className="flex w-full flex-col pb-2"
+    >
       {sideBarObj.map((item, index) => (
         <React.Fragment key={index}>
           <SideBarCard
@@ -156,10 +165,10 @@ export default function SidebarScreen() {
       <div className="mt-4">
         <SideBarCard
           title="Log Out"
-          icon={<Power className="size-4" strokeWidth={2} />}
+          icon={<Power className="size-5" strokeWidth={2} />}
           isDanger
         />
       </div>
-    </div>
+    </motion.div>
   );
 }

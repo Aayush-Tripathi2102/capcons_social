@@ -16,6 +16,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useLogout } from "@/hooks/api";
 import { Loader2 } from "lucide-react";
+import { LeftSideBarCard } from "./LeftSideBarCard";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -28,13 +29,13 @@ export default function Sidebar() {
     <div
       className={cn(
         "hidden lg:flex fixed h-screen pb-2 justify-between border-r! border-border transition-all duration-300 ease-in-out z-50",
-        isChatPage ? "w-20" : "w-53",
+        isChatPage ? "w-20" : "w-60",
       )}
     >
       <div
         className={cn(
           "fixed bottom-0 top-0 flex flex-col transition-all duration-300 ease-in-out",
-          isChatPage ? "w-20" : "w-53",
+          isChatPage ? "w-20" : "w-60",
         )}
       >
         <div
@@ -117,25 +118,30 @@ export default function Sidebar() {
           </SidebarItem>
         </div>
 
-        <div className="px-3 pb-4 mt-auto">
-         {!isPending ? <SidebarItem
-            variant="default"
-            icon={<MdLogout className=" size-5 text-foreground" />}
-            onClick={handleLogout}
-            isCompressed={isChatPage}
-          >
-            Log Out
-          </SidebarItem> : (
-            <>
+        <div className="px-3 pb-4 mt-auto space-y-2">
+          <LeftSideBarCard />
+          {!isPending ? (
             <SidebarItem
-            variant="default"
-            icon={<Loader2 className=" size-5 text-foreground animate-spin" />}
-            onClick={handleLogout}
-            disabled
-            isCompressed={isChatPage}
-          >
-            Log Out
-          </SidebarItem>
+              variant="default"
+              icon={<MdLogout className=" size-5 text-foreground" />}
+              onClick={handleLogout}
+              isCompressed={isChatPage}
+            >
+              Log Out
+            </SidebarItem>
+          ) : (
+            <>
+              <SidebarItem
+                variant="default"
+                icon={
+                  <Loader2 className=" size-5 text-foreground animate-spin" />
+                }
+                onClick={handleLogout}
+                disabled
+                isCompressed={isChatPage}
+              >
+                Log Out
+              </SidebarItem>
             </>
           )}
         </div>

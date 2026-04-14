@@ -14,7 +14,7 @@ export const SocialContainer = ({ children }: SocialContainerProps) => {
     <div
       className={cn(
         "border-none! w-full! border-border! transition-all duration-300 ease-in-out flex-1 min-h-svh flex flex-row",
-        isChatPage ? "w-20 lg:ml-20" : "w-53 lg:ml-53",
+        isChatPage ? "w-20 lg:ml-20" : "w-60 lg:ml-60",
       )}
     >
       {children}
