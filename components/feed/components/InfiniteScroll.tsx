@@ -7,8 +7,13 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@/lib/utils";
+import {
+  getAutoPlayCenterZoneHeight,
+  setAutoPlayCenterZoneHeightOverride,
+} from "@/components/media/utils/getAutoPlayCenterZone";
 
 type InfiniteScrollItemKey = string | number | bigint;
 
@@ -49,6 +54,8 @@ interface InfiniteScrollProps<T> {
   hasNextPage: boolean;
   isLoading: boolean;
   onLoadMore: () => void | Promise<void>;
+  autoPlayCenterZoneHeight?: number;
+  debug?: boolean;
   threshold?: number;
   loader?: React.ComponentType;
   endMessage?: React.ReactNode;
@@ -75,6 +82,8 @@ export function InfiniteScroll<T>({
   hasNextPage,
   isLoading,
   onLoadMore,
+  autoPlayCenterZoneHeight,
+  debug = false,
   threshold = 100,
   loader: Loader = DefaultLoader,
   endMessage = <DefaultEndMessage />,
@@ -107,6 +116,15 @@ export function InfiniteScroll<T>({
     scrollOffset: 0,
     viewportSize: 0,
   });
+  const [debugZoneFrame, setDebugZoneFrame] = useState({
+    left: 0,
+    width: 0,
+  });
+  const [debugZoneHeight, setDebugZoneHeight] = useState(() =>
+    getAutoPlayCenterZoneHeight(
+      typeof window === "undefined" ? 1024 : window.innerWidth,
+    ),
+  );
 
   const orderedItems = useMemo(
     () => (reverse ? [...items].reverse() : items),
@@ -173,6 +191,81 @@ export function InfiniteScroll<T>({
     orderedItems.length,
     triggerLoadMore,
   ]);
+
+  useEffect(() => {
+    setAutoPlayCenterZoneHeightOverride(autoPlayCenterZoneHeight);
+
+    return () => {
+      setAutoPlayCenterZoneHeightOverride(undefined);
+    };
+  }, [autoPlayCenterZoneHeight]);
+
+  useEffect(() => {
+    if (!debug) {
+      return;
+    }
+
+    const updateDebugZoneHeight = () => {
+      setDebugZoneHeight((current) => {
+        const nextHeight = getAutoPlayCenterZoneHeight(window.innerWidth);
+        return current === nextHeight ? current : nextHeight;
+      });
+    };
+
+    updateDebugZoneHeight();
+    window.addEventListener("resize", updateDebugZoneHeight);
+
+    return () => {
+      window.removeEventListener("resize", updateDebugZoneHeight);
+    };
+  }, [autoPlayCenterZoneHeight, debug]);
+
+  const updateDebugZoneFrame = useCallback(() => {
+    const element = containerRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const { left, width } = element.getBoundingClientRect();
+
+    setDebugZoneFrame((current) =>
+      current.left === left && current.width === width
+        ? current
+        : { left, width },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!debug) {
+      return;
+    }
+
+    updateDebugZoneFrame();
+    window.addEventListener("resize", updateDebugZoneFrame);
+
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        window.removeEventListener("resize", updateDebugZoneFrame);
+      };
+    }
+
+    const observer = new ResizeObserver(() => {
+      updateDebugZoneFrame();
+    });
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    observer.observe(document.body);
+    observer.observe(document.documentElement);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateDebugZoneFrame);
+    };
+  }, [debug, updateDebugZoneFrame]);
 
   const updateScrollMargin = useCallback(() => {
     const element = containerRef.current;
@@ -524,12 +617,36 @@ export function InfiniteScroll<T>({
     return isLoading ? <Loader /> : null;
   };
 
+  const debugZone =
+    debug &&
+    typeof document !== "undefined" &&
+    debugZoneFrame.width > 0
+      ? createPortal(
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed z-40 overflow-visible"
+            style={{
+              top: "50vh",
+              left: debugZoneFrame.left,
+              width: debugZoneFrame.width,
+              transform: "translateY(-50%)",
+            }}
+          >
+            <div
+              className="w-full rounded-2xl border border-red-500/50 bg-red-500/12"
+              style={{ height: debugZoneHeight }}
+            />
+          </div>,
+          document.body,
+        )
+      : null;
+
   if (virtualized) {
     return (
       <div
         ref={containerRef}
         className={cn(
-          shouldUseWindowScroll ? "relative w-full" : "overflow-auto",
+          shouldUseWindowScroll ? "relative w-full" : "relative overflow-auto",
           className,
         )}
         style={shouldUseWindowScroll ? undefined : { height }}
@@ -537,6 +654,8 @@ export function InfiniteScroll<T>({
         aria-busy={isLoading}
         aria-label="Scrollable content list"
       >
+        {debugZone}
+
         <div
           className="relative w-full"
           style={{ height: virtualizer.getTotalSize() }}
@@ -610,42 +729,51 @@ export function InfiniteScroll<T>({
   return (
     <div
       ref={containerRef}
-      className={cn("space-y-4", className)}
-      style={
-        reverse
-          ? { display: "flex", flexDirection: "column-reverse" }
-          : undefined
-      }
+      className={cn("relative", className)}
       role="feed"
       aria-busy={isLoading}
       aria-label="Scrollable content list"
     >
-      {cappedFallbackState.topSpacerHeight > 0 && (
-        <div
-          aria-hidden="true"
-          style={{ height: cappedFallbackState.topSpacerHeight }}
-        />
-      )}
+      {debugZone}
 
-      {renderedItems}
+      <div
+        className="space-y-4"
+        style={
+          reverse
+            ? { display: "flex", flexDirection: "column-reverse" }
+            : undefined
+        }
+      >
+        {cappedFallbackState.topSpacerHeight > 0 && (
+          <div
+            aria-hidden="true"
+            style={{ height: cappedFallbackState.topSpacerHeight }}
+          />
+        )}
 
-      {cappedFallbackState.bottomSpacerHeight > 0 && (
-        <div
-          aria-hidden="true"
-          style={{ height: cappedFallbackState.bottomSpacerHeight }}
-        />
-      )}
+        {renderedItems}
 
-      <div ref={loadingRef} className="h-1" />
+        {cappedFallbackState.bottomSpacerHeight > 0 && (
+          <div
+            aria-hidden="true"
+            style={{ height: cappedFallbackState.bottomSpacerHeight }}
+          />
+        )}
 
-      {isLoading && <Loader />}
+        <div ref={loadingRef} className="h-1" />
 
-      {errorMessage && (
-        <div className="py-4 text-center text-destructive">{errorMessage}</div>
-      )}
+        {isLoading && <Loader />}
 
-      {!hasNextPage && !isLoading && orderedItems.length > 0 && endMessage}
-      {!hasNextPage && !isLoading && orderedItems.length === 0 && noItemsFound}
+        {errorMessage && (
+          <div className="py-4 text-center text-destructive">{errorMessage}</div>
+        )}
+
+        {!hasNextPage && !isLoading && orderedItems.length > 0 && endMessage}
+        {!hasNextPage &&
+          !isLoading &&
+          orderedItems.length === 0 &&
+          noItemsFound}
+      </div>
     </div>
   );
 }

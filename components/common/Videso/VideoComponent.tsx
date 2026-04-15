@@ -1,8 +1,12 @@
 "use client"
-import { useCallback, useReducer, useRef, useMemo } from "react";
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef } from "react";
 import { PhotoProvider } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
 import { useMediaVisibility } from "@/components/media/hooks/useMediaVisibility";
+import {
+  releasePhotoViewSessionOwner,
+  syncPhotoViewSession,
+} from "@/components/media/hooks/usePhotoViewScrollLock";
 import {
   initialVideoComponentState,
   videoComponentReducer,
@@ -13,6 +17,7 @@ import { useVideoAutoPlay } from "./hooks/useVideoAutoPlay";
 import { VideoItem } from "./components/VideoItem";
 
 export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
+  const photoViewOwnerId = useId();
   const [state, dispatch] = useReducer(
     videoComponentReducer,
     initialVideoComponentState,
@@ -42,6 +47,23 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
     ),
   });
 
+  const handlePhotoViewVisibleChange = useCallback(
+    (visible: boolean) => {
+      syncPhotoViewSession(photoViewOwnerId, visible);
+      dispatch({
+        type: "setLightboxVisible",
+        payload: visible,
+      });
+    },
+    [photoViewOwnerId],
+  );
+
+  useEffect(() => {
+    return () => {
+      releasePhotoViewSessionOwner(photoViewOwnerId);
+    };
+  }, [photoViewOwnerId]);
+
   const gridClass = useMemo(() => getGridClass(videos), [videos]);
 
   if (!videos?.length) return null;
@@ -66,12 +88,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
 
   return (
     <PhotoProvider
-      onVisibleChange={(visible) =>
-        dispatch({
-          type: "setLightboxVisible",
-          payload: visible,
-        })
-      }
+      onVisibleChange={handlePhotoViewVisibleChange}
       onIndexChange={(index) =>
         dispatch({
           type: "setActiveIndex",

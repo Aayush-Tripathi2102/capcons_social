@@ -1,10 +1,13 @@
-
-import { useState, useMemo, memo } from "react";
+import { useCallback, useEffect, useId, useMemo, useState, memo } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MediaImage } from "@/components/posts/_components/type";
 import { EnhancedImage } from "@/components/ehnanceImage";
+import {
+  releasePhotoViewSessionOwner,
+  syncPhotoViewSession,
+} from "@/components/media/hooks/usePhotoViewScrollLock";
 import {
   getAspectRatio,
   getGridClass,
@@ -112,12 +115,26 @@ export function ImageComponent({
   isSingle: boolean;
   hasMore: boolean;
 }) {
+  const photoViewOwnerId = useId();
   const gridClass = useMemo(() => getGridClass(images), [images]);
+
+  const handleVisibleChange = useCallback(
+    (visible: boolean) => {
+      syncPhotoViewSession(photoViewOwnerId, visible);
+    },
+    [photoViewOwnerId],
+  );
+
+  useEffect(() => {
+    return () => {
+      releasePhotoViewSessionOwner(photoViewOwnerId);
+    };
+  }, [photoViewOwnerId]);
 
   if (!images?.length) return null;
 
   return (
-    <PhotoProvider>
+    <PhotoProvider onVisibleChange={handleVisibleChange}>
       <div
         data-media-kind="image"
         onClick={(e) => !isSingle && e.stopPropagation()}
