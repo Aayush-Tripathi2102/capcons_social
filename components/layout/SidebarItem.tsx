@@ -65,35 +65,47 @@ export default function SidebarItem({
             "flex items-center gap-2 font-medium",
             isCompressed && "gap-0"
           )}>
-            {LeftComponent && (
-              <LeftComponent className="-ms-1 opacity-60" size={16} />
-            )}
-            {isValidElement(icon) && !LeftComponent && icon}
+            <span className="shrink-0">
+              {LeftComponent && (
+                <LeftComponent className="-ms-1 opacity-60" size={16} />
+              )}
+              {isValidElement(icon) && !LeftComponent && icon}
+            </span>
 
-            {!isCompressed && children}
+            <span
+              className={cn(
+                "whitespace-nowrap overflow-hidden transition-[max-width,opacity] duration-300 ease-in-out",
+                isCompressed ? "max-w-0 opacity-0" : "max-w-48 opacity-100"
+              )}
+            >
+              {children}
+            </span>
           </span>
 
-          {!isCompressed && (
-            <span className="flex items-center gap-2">
-              {loading && (
-                <Loader2 className="animate-spin opacity-70" size={16} />
-              )}
+          <span
+            className={cn(
+              "flex items-center gap-2 overflow-hidden transition-[max-width,opacity] duration-300 ease-in-out",
+              isCompressed ? "max-w-0 opacity-0" : "max-w-48 opacity-100"
+            )}
+          >
+            {loading && (
+              <Loader2 className="animate-spin opacity-70" size={16} />
+            )}
 
-              {!loading && RightComponent && (
-                <RightComponent className="-me-1 opacity-60" size={16} />
-              )}
-              {!loading &&
-                isValidElement(rightIcon) &&
-                !RightComponent &&
-                rightIcon}
+            {!loading && RightComponent && (
+              <RightComponent className="-me-1 opacity-60" size={16} />
+            )}
+            {!loading &&
+              isValidElement(rightIcon) &&
+              !RightComponent &&
+              rightIcon}
 
-              {badge && (
-                <span className="text-xs bg-muted px-2 py-0.5 rounded-full opacity-80">
-                  {badge}
-                </span>
-              )}
-            </span>
-          )}
+            {badge && (
+              <span className="text-xs bg-muted px-2 py-0.5 rounded-full opacity-80 whitespace-nowrap">
+                {badge}
+              </span>
+            )}
+          </span>
         </Button>
       </div>
     </Link>

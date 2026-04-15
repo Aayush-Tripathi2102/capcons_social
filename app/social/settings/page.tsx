@@ -1,7 +1,10 @@
+"use client"
+import { useRouter } from "next/navigation";
 import SettingHeader from "./_components/SettingHeader";
-import { SettingsSidebar } from "./_components/SettingsSidebar";
 
 export default function SettingsPage() {
+  const router = useRouter()
+  router.push(`/social/settings/account`)
   return (
     <>
       <SettingHeader items={[{ label: "Settings" }]} />

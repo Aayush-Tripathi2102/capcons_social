@@ -21,6 +21,7 @@ export default function ReferCard() {
             placeholder="blur"
             blurDataURL="LDP?OK}#,$%EH%v|jWxU=+ocN%WG"
             className="object-cover size-42 absolute -bottom-15 -right-12"
+            loading="eager"
           />
           <Badge className="absolute top-4 bg-white left-4 text-muted-foreground px-4! py-3!">
             Earn 10+ credits

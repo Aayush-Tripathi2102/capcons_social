@@ -182,6 +182,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
                   sizes="7.5rem"
                   width={300}
                   height={300}
+                  loading="eager"
                 />
               </PhotoView>
             </PhotoProvider>

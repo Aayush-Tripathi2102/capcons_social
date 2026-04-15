@@ -184,6 +184,7 @@ export const OnboardingChecklist = ({
             sizes="400px"
             placeholder="blur"
             blurDataURL="LEQI-?}}eRxVMSv{WBoax9ofkqWC"
+            loading="eager"
             className="object-cover"
           />
           <div className="absolute inset-0 bg-linear-to-t from-card via-card/40 via-60% to-transparent pointer-events-none" />

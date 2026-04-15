@@ -21,6 +21,7 @@ export default function SuggestedCard({ type }: { type: "user" | "circle" }) {
                 }
                 fill
                 unoptimized
+                loading="eager"
                 alt={"suggested"}
               />
             </div>

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 const optionsObject = [
   {
-    title: "Your account",
+    title: "Account information",
     description:
       "See your account information like your phone number and email address.",
     icon: <User className="size-5" />,

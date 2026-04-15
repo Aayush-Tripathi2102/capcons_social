@@ -84,7 +84,7 @@ export function OptionsCard({
               data-slot="description"
               className={cn(
                 "text-xs text-muted-foreground line-clamp-1",
-                isDanger && "text-red-500/70"
+                isDanger && "text-red-500/80"
               )}>
               {description}
             </p>

@@ -88,6 +88,7 @@ export function ProfileCover() {
           fill
           className="object-cover bg-black"
           sizes="37.5rem"
+          loading="eager"
         />
         {canIChangeCoverImage && (
           <FileUpload

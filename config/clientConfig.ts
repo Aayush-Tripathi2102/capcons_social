@@ -76,3 +76,107 @@ apiRequest.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+function normalizeError(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    return {
+      type: "AXIOS_ERROR",
+      message:
+        error.response?.data?.message || error.message || "Request failed",
+      status: error.response?.status,
+      data: error.response?.data,
+    };
+  }
+
+  return {
+    type: "UNKNOWN_ERROR",
+    message: "Something unexpected happened",
+  };
+}
+
+apiRequest.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
+
+    const status = error.response?.status;
+
+    // =========================
+    // 🔐 401 - Refresh Token Flow
+    // =========================
+    if (status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        await new Promise<void>((resolve, reject) => {
+          enqueueRefresh(async () => {
+            try {
+              await axios.get("/api/auth/refresh", { withCredentials: true });
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          });
+        });
+
+        return apiRequest(originalRequest);
+      } catch (refreshError) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE);
+          localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID);
+          window.location.href = APP_ROUTES.LOGIN;
+        }
+        return Promise.reject(normalizeError(refreshError));
+      }
+    }
+
+    // =========================
+    // 🌐 Network Error
+    // =========================
+    if (!error.response) {
+      return Promise.reject({
+        type: "NETWORK_ERROR",
+        message: "Network error. Please check your connection.",
+      });
+    }
+
+    // =========================
+    // 🚫 403 Forbidden
+    // =========================
+    if (status === 403) {
+      return Promise.reject({
+        type: "FORBIDDEN",
+        message: "You don’t have permission to perform this action.",
+      });
+    }
+
+    // =========================
+    // 🔍 404 Not Found
+    // =========================
+    if (status === 404) {
+      return Promise.reject({
+        type: "NOT_FOUND",
+        message: "Resource not found.",
+      });
+    }
+
+    // =========================
+    // 💥 500+ Server Errors
+    // =========================
+    if (status && status >= 500) {
+      console.error("Server Error:", error.response?.data);
+
+      return Promise.reject({
+        type: "SERVER_ERROR",
+        message: "Something went wrong on the server.",
+      });
+    }
+
+    // =========================
+    // ⚠️ Fallback
+    // =========================
+    return Promise.reject(normalizeError(error));
+  },
+);

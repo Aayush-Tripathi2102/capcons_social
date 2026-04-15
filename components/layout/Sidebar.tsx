@@ -28,30 +28,32 @@ export default function Sidebar() {
   return (
     <div
       className={cn(
-        "hidden lg:flex fixed h-screen pb-2 justify-between border-r! border-border transition-all duration-300 ease-in-out z-50",
+        "hidden lg:flex fixed h-screen pb-2 justify-between border-r! border-border z-50",
+        "transition-[width] duration-300 ease-in-out",
         isChatPage ? "w-20" : "w-60",
       )}
     >
       <div
         className={cn(
-          "fixed bottom-0 top-0 flex flex-col transition-all duration-300 ease-in-out",
+          "fixed bottom-0 top-0 flex flex-col",
+          "transition-[width] duration-300 ease-in-out",
           isChatPage ? "w-20" : "w-60",
         )}
       >
         <div
           className={cn(
-            "px-4 pt-2 transition-all duration-300",
+            "px-4 pt-2 transition-[padding] duration-300 ease-in-out",
             isChatPage ? "pl-4" : "pl-2",
           )}
         >
           <Logo hideText={isChatPage} />
         </div>
 
-        <div className="flex flex-col gap-2 mt-6 px-3 flex-1 overflow-y-auto">
+        <div className="flex flex-col gap-2 mt-6 px-3 flex-1 overflow-y-auto overflow-x-hidden">
           <SidebarItem
             variant="secondary"
             href="/social"
-            icon={<HomeIcon className=" size-5 text-foreground" />}
+            icon={<HomeIcon className=" size-5 text-foreground stroke-2!" />}
             isCompressed={isChatPage}
           >
             Home
@@ -59,7 +61,7 @@ export default function Sidebar() {
           <SidebarItem
             variant="secondary"
             href="/social/profile"
-            icon={<UserIcon className=" size-5 text-foreground" />}
+            icon={<UserIcon className=" size-5 text-foreground stroke-2" />}
             isCompressed={isChatPage}
           >
             Profile
@@ -68,7 +70,7 @@ export default function Sidebar() {
             variant="secondary"
             href="/social/chat"
             icon={
-              <ChatBubbleLeftRightIcon className=" size-5 text-foreground" />
+              <ChatBubbleLeftRightIcon className=" size-5 text-foreground stroke-2" />
             }
             isCompressed={isChatPage}
           >
@@ -77,7 +79,7 @@ export default function Sidebar() {
           <SidebarItem
             variant="secondary"
             href="/social/explore"
-            icon={<GlobeAltIcon className=" size-5 text-foreground" />}
+            icon={<GlobeAltIcon className=" size-5 text-foreground stroke-2" />}
             isCompressed={isChatPage}
           >
             Explore
@@ -85,7 +87,7 @@ export default function Sidebar() {
           <SidebarItem
             variant="secondary"
             href="/social/bookmarks"
-            icon={<BookmarkIcon className=" size-5 text-foreground" />}
+            icon={<BookmarkIcon className=" size-5 text-foreground stroke-2" />}
             isCompressed={isChatPage}
           >
             Bookmarks
@@ -93,7 +95,7 @@ export default function Sidebar() {
           <SidebarItem
             variant="secondary"
             href="/studio"
-            icon={<SparklesIcon className=" size-5 text-foreground" />}
+            icon={<SparklesIcon className=" size-5 text-foreground stroke-2" />}
             isCompressed={isChatPage}
           >
             Creator Studio
@@ -101,7 +103,7 @@ export default function Sidebar() {
           <SidebarItem
             variant="secondary"
             href="/social/settings"
-            icon={<Cog6ToothIcon className=" size-5 text-foreground" />}
+            icon={<Cog6ToothIcon className=" size-5 text-foreground stroke-2" />}
             isCompressed={isChatPage}
           >
             Settings
@@ -110,7 +112,7 @@ export default function Sidebar() {
             variant="secondary"
             href="/social/help"
             icon={
-              <QuestionMarkCircleIcon className=" size-5 text-foreground" />
+              <QuestionMarkCircleIcon className=" size-5 text-foreground stroke-2" />
             }
             isCompressed={isChatPage}
           >
@@ -118,8 +120,19 @@ export default function Sidebar() {
           </SidebarItem>
         </div>
 
-        <div className="px-3 pb-4 mt-auto space-y-2">
-          <LeftSideBarCard />
+        <div className="px-3 pb-4 mt-auto space-y-2 overflow-hidden">
+          <div
+            className={cn(
+              "grid transition-[grid-template-rows,opacity] duration-400 ease-in-out",
+              isChatPage
+                ? "grid-rows-[0fr] opacity-0"
+                : "grid-rows-[1fr] opacity-100",
+            )}
+          >
+            <div className="overflow-hidden">
+              <LeftSideBarCard />
+            </div>
+          </div>
           {!isPending ? (
             <SidebarItem
               variant="default"
