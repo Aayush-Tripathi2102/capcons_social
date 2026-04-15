@@ -34,7 +34,7 @@ function PostBodyHeader({
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
 
-    router.push(profileLink);
+    router.push(profileLink, {scroll: true});
   };
 
   const UserNameComponent = (
@@ -72,6 +72,7 @@ function PostBodyHeader({
             onClick={(event) => {
               event.stopPropagation();
             }}
+            scroll
           >
             <div className="text-sm text-primary truncate hover:underline">
               @{username}

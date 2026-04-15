@@ -99,13 +99,13 @@ export default async function ProfileLayout({
 
   return (
     <>
-      <div className="bg-card md:max-w-150! w-full min-w-0  pb-20 min-h-svh">
+      <div className="bg-card md:max-w-150! w-full min-w-0 pb-20 min-h-svh">
+        <CircleHeader username={userslug} type="user" />
         <Profile
           id={userslug}
           type="user"
           className="flex flex-col gap-0 border-none!"
         >
-          <CircleHeader />
           <ProfileCover />
           <div className="px-4">
             <div className="flex items-end justify-between -mt-20 mb-3">

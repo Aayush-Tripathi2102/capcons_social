@@ -102,10 +102,13 @@ export default function CapconsPost({
         e.stopPropagation();
         const targetId = redirectPostId ?? resolvedData?.id;
         if (isRedirectToPost && targetId) {
-          router.push(`/social/post/${targetId}`);
+          router.push(`/social/post/${targetId}`, { scroll: true });
         }
       }}
-      className={cn("border-t! border-border! bg-card w-full! p-4 cursor-pointer", className)}
+      className={cn(
+        "border-t! border-border! bg-card w-full! p-4 cursor-pointer",
+        className,
+      )}
     >
       <PostMeta
         pinned={pinned}
@@ -115,21 +118,21 @@ export default function CapconsPost({
         showMeta={resolvedSections.meta}
         className={resolvedSlotClassNames.meta}
       />
-        <PostBody
-          isRepostContent={isRepostContent}
-          sections={resolvedSections}
-          engagement={{
-            shouldRender: shouldRenderEngagement,
-            showCounts,
-            showRetweetCount,
-            showBookmarkCount,
-            showCommentsDialog,
-            actions: resolvedActions,
-          }}
-          slotClassNames={resolvedSlotClassNames}
-          data={resolvedData}
-          disableInteractions={disableInteractions}
-        />
+      <PostBody
+        isRepostContent={isRepostContent}
+        sections={resolvedSections}
+        engagement={{
+          shouldRender: shouldRenderEngagement,
+          showCounts,
+          showRetweetCount,
+          showBookmarkCount,
+          showCommentsDialog,
+          actions: resolvedActions,
+        }}
+        slotClassNames={resolvedSlotClassNames}
+        data={resolvedData}
+        disableInteractions={disableInteractions}
+      />
     </div>
   );
 }

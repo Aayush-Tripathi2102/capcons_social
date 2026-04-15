@@ -1,13 +1,15 @@
-"use client"
+"use client";
 import { VerificationBadge } from "@/components/feed/components/VerificationBadge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useProfileContext } from "@/features/profile";
+import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
 import { ArrowLeft } from "lucide-react";
 
-
-function CircleProfileData() {
-  const { data: userData, isLoading } = useProfileContext();
-
+function CircleProfileData({ username,type }: { username: string,type:"circle" | "user" }) {
+  const { data: userData, isLoading } = useGetProfileAccordingToType({
+    id: username,
+    type: type,
+    enabled: !!username,
+  });
 
   if (isLoading) {
     return <Skeleton className="w-full h-37.5 sm:h-50" />;
@@ -24,14 +26,13 @@ function CircleProfileData() {
   );
 }
 
-
-export default function CircleHeader() {
+export default function CircleHeader({ username,type }: { username: string,type:"circle" | "user" }) {
   return (
     <div className="sticky top-0 z-12  border-b  border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 ">
       <div className="flex items-center justify-start border-t h-15 gap-4 px-4 py-3">
         <ArrowLeft className="size-5 cursor-pointer" />
         <div>
-            <CircleProfileData/>
+          <CircleProfileData username={username} type={type} />
         </div>
       </div>
     </div>

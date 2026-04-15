@@ -75,6 +75,7 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
                   onClick={(e) => {
                     e.stopPropagation();
                   }}
+                  scroll
                 >
                   <Avatar className="size-10 cursor-pointer border border-border">
                     <AvatarImage
@@ -160,7 +161,7 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
               </div>
             </div>
             <div>
-              <Link href={profileLink} onClick={(e) => e.stopPropagation()}>
+              <Link href={profileLink} onClick={(e) => e.stopPropagation()} scroll>
                 <Button variant={"link"} className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap">
                   {profileData?.name}
                 </Button>

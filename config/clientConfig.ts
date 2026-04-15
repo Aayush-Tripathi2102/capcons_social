@@ -165,8 +165,8 @@ apiRequest.interceptors.response.use(
     // =========================
     // 💥 500+ Server Errors
     // =========================
-    if (status && status >= 500) {
-      console.error("Server Error:", error.response?.data);
+    if (status && status >= 400) {
+      console.error("Server Error:", error.response);
 
       return Promise.reject({
         type: "SERVER_ERROR",

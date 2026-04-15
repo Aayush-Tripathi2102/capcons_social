@@ -80,8 +80,9 @@ export default function PostEngagement({
     if (!data.id || !data.sourceType) return;
 
     await toggleBookmark({
-      source_id: data.id,
-      isBookmarked,
+      content_id: data.id,
+      content_type: "post",
+      isBookmarked
     });
     setIsBookmarked((current) => !current);
   };

@@ -47,9 +47,7 @@ interface CircleProfileLayoutProps {
   params: Promise<{ circleslug: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: CircleProfileLayoutProps) {
+export async function generateMetadata({ params }: CircleProfileLayoutProps) {
   const { circleslug } = await params;
 
   try {
@@ -89,12 +87,12 @@ export default async function CircleProfileLayout({
   return (
     <>
       <div className="bg-card md:max-w-150! w-full min-w-0 pb-20 min-h-svh">
+        <CircleHeader username={circleslug} type="circle" />
         <Profile
           id={circleslug}
           type="circle"
           className="flex flex-col gap-0 border-none!"
         >
-          <CircleHeader />
           <ProfileCover />
           <div className="px-4">
             <div className="flex items-end justify-between -mt-20 mb-3">

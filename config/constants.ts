@@ -75,7 +75,11 @@ export const API_ENDPOINTS = {
     post: (id?: string) => (id ? `/ugc/post/${id}` : "/ugc/post/"),
     postByCircleId: (id: string, start: number, limit: number) =>
       `/ugc/post/circle/${id}?page=${start}&length=${limit}`,
-    bookmarks: `/ugc/post/bookmarks`,
+    bookmarks: (query: { event: boolean; job: boolean; post: boolean }) =>
+      `/ugc/bookmarks?query=${Object.entries(query)
+        .filter(([, v]) => v)
+        .map(([k]) => k)
+        .join(",")}`,
     postsByAuthorId: (
       id: string,
       start: number,
@@ -87,8 +91,8 @@ export const API_ENDPOINTS = {
   engagement: {
     like: "/engagement/like",
     unlike: "/engagement/unlike",
-    bookmark: (id: string) => `users/bookmark/${id}`,
-    unbookmark: (id: string) => `users/unbookmark/${id}`,
+    bookmark: "/users/bookmark",
+    unbookmark: (id: string) => `/users/bookmark/${id}`,
     getComments: "/engagement/comment/entity",
     comment: "/engagement/comment",
     deleteComment: (id: string) => `/engagement/comment/${id}`,

@@ -51,7 +51,8 @@ export type TLikeFeedDTO = {
 };
 
 export type TBookmarkFeedDTO = {
-  source_id: string;
+  content_id: string;
+  content_type: "event" | "job" | "post";
 };
 
 /* -------------------------------------------------------------------------- */

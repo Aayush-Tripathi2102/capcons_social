@@ -123,7 +123,7 @@ export const fetchPostsByCircleId = async (
 
 export const fetchBookmarks = async (): Promise<TBookmarkResponse> => {
   const { data } = await apiRequest.get<TBookmarkResponse>(
-    API_ENDPOINTS.feed.bookmarks,
+    API_ENDPOINTS.feed.bookmarks({ event: false, job: false, post: true }),
   );
   return data;
 };
@@ -669,7 +669,8 @@ export const bookmarkFeedFn = async (
   payload: TBookmarkFeedDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.post<TApiBaseResponse>(
-    API_ENDPOINTS.engagement.bookmark(payload.source_id),
+    API_ENDPOINTS.engagement.bookmark,
+    payload,
   );
   return data;
 };
@@ -678,7 +679,7 @@ export const unbookmarkFeedFn = async (
   payload: TBookmarkFeedDTO,
 ): Promise<TApiBaseResponse> => {
   const { data } = await apiRequest.delete<TApiBaseResponse>(
-    API_ENDPOINTS.engagement.bookmark(payload.source_id),
+    API_ENDPOINTS.engagement.unbookmark(payload.content_id),
   );
   return data;
 };
@@ -786,7 +787,7 @@ export const useToggleBookmark = () => {
             pages: old.pages.map((page) => ({
               ...page,
               items: page.items.map((item) => {
-                if (item.source_id !== variables.source_id) return item;
+                if (item.source_id !== variables.content_id) return item;
                 return {
                   ...item,
                   is_bookmarked: !variables.isBookmarked,
