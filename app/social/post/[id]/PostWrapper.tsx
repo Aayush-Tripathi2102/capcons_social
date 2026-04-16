@@ -11,7 +11,7 @@ export default function PostWrapper({ id }: { id: string }) {
   const isAuthenticated = Boolean(localStorageService.getActiveUserId());
 
   return (
-    <div className="flex-1 bg-card max-w-150! w-full min-w-0 pb-20 min-h-svh">
+    <div className="flex-1 bg-card max-w-150! w-full min-w-0 min-h-svh">
       <FeedsHeader />
       <PostComments isAuthenticated={isAuthenticated} post={post} postId={id} />
     </div>

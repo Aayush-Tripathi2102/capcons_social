@@ -138,7 +138,7 @@ export function PostComments({
           isLoading={isCommentsPending && mappedComments.length === 0}
           renderComments={(comments) => (
             <InfiniteScroll
-              className="pb-0! space-y-0!"
+              className="pb-0 space-y-0 afdalfasdl [&>div]:space-y-0"
               endMessage={null}
               getItemKey={(comment) => comment.id}
               hasNextPage={Boolean(hasNextPage)}
