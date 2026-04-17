@@ -3,6 +3,11 @@ import SettingHeader from "../_components/SettingHeader";
 import { OptionsCard } from "../_components/OptionsCard";
 import { TbStackPush } from "react-icons/tb";
 import { MdAlternateEmail } from "react-icons/md";
+import {
+  SettingsContainer,
+  SettingsDescription,
+  SettingsList,
+} from "../_components/SettingsSection";
 
 export default function NotificationsSettingsPage() {
   const notificationOptions = [
@@ -30,11 +35,11 @@ export default function NotificationsSettingsPage() {
           { label: "Notifications" },
         ]}
       />
-      <div className="flex-1 md:max-w-150! w-full min-w-0 pb-20 p-4">
-        <p className="text-sm text-muted-foreground">
+      <SettingsContainer>
+        <SettingsDescription>
           Select your preferences by notification type.
-        </p>
-        <div className="flex flex-col gap-2 mt-4">
+        </SettingsDescription>
+        <SettingsList>
           {notificationOptions.map((option, index) => (
             <OptionsCard
               key={index}
@@ -42,11 +47,11 @@ export default function NotificationsSettingsPage() {
               description={option.description}
               icon={option.icon}
               href={option.href}
-              className="py-2"
+              padding="lg"
             />
           ))}
-        </div>
-      </div>
+        </SettingsList>
+      </SettingsContainer>
     </>
   );
 }

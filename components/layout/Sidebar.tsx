@@ -20,7 +20,7 @@ import { LeftSideBarCard } from "./LeftSideBarCard";
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const isChatPage = pathname === "/social/chat";
+  const isChatPage = pathname?.startsWith("/social/chat");
   const { mutate: logout, isPending } = useLogout();
   const handleLogout = async () => {
     logout();

@@ -3,19 +3,13 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
   DialogPanel,
   DialogPopup,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Form } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import React, { ReactNode } from "react";
+import React, { ReactElement } from "react";
 
 function UserDialog({
   children,
@@ -24,7 +18,7 @@ function UserDialog({
   name,
   target,
 }: {
-  children: ReactNode;
+  children: ReactElement;
   image: string;
   username: string;
   name: string;
@@ -32,7 +26,7 @@ function UserDialog({
 }) {
   return (
     <Dialog>
-      <DialogTrigger>{children}</DialogTrigger>
+      <DialogTrigger render={children}/>
       <DialogPopup className="sm:max-w-sm">
         <DialogPanel className="flex flex-col items-center justify-center">
           <Avatar className="ring-1 ring-slate-200 cursor-pointer size-15">

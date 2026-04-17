@@ -1,8 +1,12 @@
 import React from "react";
 import SettingHeader from "../_components/SettingHeader";
-import { SettingsSidebar } from "../_components/SettingsSidebar";
 import { OptionsCard } from "../_components/OptionsCard";
 import { TbAuth2Fa } from "react-icons/tb";
+import {
+  SettingsContainer,
+  SettingsDescription,
+  SettingsList,
+} from "../_components/SettingsSection";
 
 export default function SecuritySettingsPage() {
   const securityOptions = [
@@ -21,12 +25,12 @@ export default function SecuritySettingsPage() {
           { label: "Security" },
         ]}
       />
-      <div className="flex-1 md:max-w-150! w-full min-w-0 pb-20 p-4">
-        <p className="text-sm text-muted-foreground">
+      <SettingsContainer>
+        <SettingsDescription>
           Manage your account’s security and keep track of your account’s usage
           including apps that you have connected to your account.
-        </p>
-        <div className="flex flex-col gap-2 mt-4">
+        </SettingsDescription>
+        <SettingsList>
           {securityOptions.map((option, index) => (
             <OptionsCard
               key={index}
@@ -34,11 +38,11 @@ export default function SecuritySettingsPage() {
               description={option.description}
               icon={option.icon}
               href={option.href}
-              className="py-2"
+              padding="lg"
             />
           ))}
-        </div>
-      </div>
+        </SettingsList>
+      </SettingsContainer>
     </>
   );
 }

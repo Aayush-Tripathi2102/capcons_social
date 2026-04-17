@@ -1,11 +1,15 @@
-"use client"
+"use client";
 import React from "react";
 import SettingHeader from "../_components/SettingHeader";
-import { SettingsSidebar } from "../_components/SettingsSidebar";
 import { Field, FieldItem, FieldLabel } from "@/components/ui/field";
 import { Fieldset, FieldsetLegend } from "@/components/ui/fieldset";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { useTheme } from "next-themes";
+import {
+  SettingsContainer,
+  SettingsDescription,
+  SettingsList,
+} from "../_components/SettingsSection";
 
 
 const items = [
@@ -137,12 +141,12 @@ export default function DisplaySettingsPage() {
           { label: "Display" },
         ]}
       />
-      <div className="flex-1 md:max-w-150! w-full min-w-0 pb-20 p-4">
-        <p className="text-sm text-muted-foreground">
+      <SettingsContainer>
+        <SettingsDescription>
           Choose a display mode that matches your comfort - light, dark, or
           based on your system settings.
-        </p>
-        <div className="mt-4">
+        </SettingsDescription>
+        <SettingsList>
           <Field
             className="gap-4"
             name="theme"
@@ -170,8 +174,8 @@ export default function DisplaySettingsPage() {
               ))}
             </RadioGroup>
           </Field>
-        </div>
-      </div>
+        </SettingsList>
+      </SettingsContainer>
     </>
   );
 }

@@ -9,7 +9,7 @@ interface SocialContainerProps {
 
 export const SocialContainer = ({ children }: SocialContainerProps) => {
   const pathname = usePathname();
-  const isChatPage = pathname === "/social/chat";
+  const isChatPage = pathname?.startsWith("/social/chat");
   return (
     <div
       className={cn(
