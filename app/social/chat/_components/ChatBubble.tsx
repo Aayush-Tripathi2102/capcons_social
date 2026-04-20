@@ -113,7 +113,7 @@ export function ChatBubble({
               })}
             >
               {message.forwardedFrom ? (
-                <p className="mb-1 text-xs font-semibold tracking-[0.12em] opacity-75">
+                <p className="mb-1 text-xs font-semibold opacity-75">
                   Forwarded from{" "}
                   {message.forwardedFrom.handle
                     ? `@${message.forwardedFrom.handle}`
@@ -159,7 +159,7 @@ export function ChatBubble({
                     }
                   }}
                 >
-                  <p className="mb-1 text-xs font-semibold tracking-[0.08em] opacity-70">
+                  <p className="mb-1 text-xs font-semibold opacity-70">
                     Replying to {replyAuthor?.name ?? "Message"}
                   </p>
                   <p className="line-clamp-2 text-xs leading-5 opacity-90">
