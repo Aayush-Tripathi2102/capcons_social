@@ -1,124 +1,120 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { ChatThread } from "@/app/social/chat/_data/chatData";
+import { EnhancedImage } from "@/components/ehnanceImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { cn, formatDateDistanceToNow } from "@/lib/utils";
+import { cva } from "class-variance-authority";
+import { differenceInDays } from "date-fns";
 import { BellOff, Flag, MoreVerticalIcon, Pin, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React from "react";
 
-import { differenceInDays } from "date-fns";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
-import { EnhancedImage } from "@/components/ehnanceImage";
+const chatListCardVariants = cva(
+  "flex items-center gap-3 rounded-xl px-2 py-2 transition-colors",
+  {
+    variants: {
+      active: {
+        true: "bg-accent/70",
+        false: "hover:bg-accent/40",
+      },
+      unread: {
+        true: "",
+        false: "",
+      },
+    },
+  },
+);
 
-export function ChatListCard({
-  isRead,
-  date,
-  id,
-  type,
-}: {
-  isRead: boolean;
-  date: string;
-  id: number;
-  type: "user" | "circle";
-}) {
+export function ChatListCard({ thread }: { thread: ChatThread }) {
   const typeMap = {
     user: "p",
     circle: "c",
-  };
-  const recentDate = formatDateDistanceToNow(date);
-  const isRecent = differenceInDays(new Date(), new Date(date)) < 3;
+  } as const;
+  const recentDate = formatDateDistanceToNow(thread.updatedAt);
+  const isRecent = differenceInDays(new Date(), new Date(thread.updatedAt)) < 3;
   const pathname = usePathname();
-  const isActive = pathname === `/social/chat/${typeMap[type]}/${id}`;
+  const isActive = pathname === `/social/chat/${typeMap[thread.type]}/${thread.id}`;
+  const isUnread = thread.unreadCount > 0;
 
   return (
-    <Link href={`/social/chat/${typeMap[type]}/${id}`} className="block">
-      <div
-        className={cn(
-          "flex gap-3 items-center py-1 cursor-pointer",
-          isActive && "bg-amber",
-        )}
-      >
-        <div className="w-fit h-fit relative">
-          <Avatar className={"size-10"}>
-            <EnhancedImage
-              alt="User"
-              src="https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=128&h=128&dpr=2&q=80"
-              className={"size-10!"}
-              width={40}
-              height={40}
-            />
-            {/* <AvatarFallback className="size-10! bg-amber-200!">LT</AvatarFallback> */}
-          </Avatar>
-          {isRead && (
+    <Link href={`/social/chat/${typeMap[thread.type]}/${thread.id}`} className="block">
+      <div className={chatListCardVariants({ active: isActive, unread: isUnread })}>
+        <div className="relative h-fit w-fit shrink-0">
+          <EnhancedImage
+            alt={thread.title}
+            src={thread.avatarUrl}
+            className="size-11 rounded-full object-cover"
+            width={44}
+            height={44}
+          />
+          {isUnread ? (
             <Badge
               className="absolute -end-1 -bottom-1 rounded-full outline-2 outline-background outline-solid"
               size="sm"
             >
-              6
+              {thread.unreadCount}
             </Badge>
-          )}
+          ) : null}
         </div>
-        <div className="flex flex-col flex-1 min-w-0">
-          <div className="gap-1 leading-none flex items-center w-full min-w-0">
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 items-center gap-1 leading-none">
             <span
               className={cn(
-                "text-sm font-medium select-none cursor-pointer shrink-0",
-                isRead && "text-foreground font-semibold",
+                "truncate text-sm font-medium",
+                isUnread && "text-foreground font-semibold",
               )}
             >
-              Vipin Bhati
+              {thread.title}
             </span>
-            <span className="text-muted-foreground text-xs shrink-0">
-              &bull;
-            </span>
+            <span className="shrink-0 text-muted-foreground text-xs">&bull;</span>
             <span
               className={cn(
-                "text-primary text-xs font-medium select-none cursor-pointer truncate",
-                isRead && "font-semibold",
+                "truncate text-xs text-primary",
+                isUnread && "font-semibold",
               )}
             >
-              @Redhair
+              @{thread.handle}
             </span>
-            {isRecent && isRead && (
+            {isRecent ? (
               <>
-                <span className="text-muted-foreground text-xs shrink-0">
-                  &bull;
-                </span>
-                <span className="font-medium text-xs shrink-0">
+                <span className="shrink-0 text-muted-foreground text-xs">&bull;</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {recentDate}
                 </span>
               </>
-            )}
+            ) : null}
           </div>
+
           <span
             className={cn(
-              "text-xs text-muted-foreground line-clamp-2 mt-1",
-              isRead && "text-foreground font-semibold",
+              "mt-1 line-clamp-2 text-xs text-muted-foreground",
+              isUnread && "text-foreground font-medium",
             )}
           >
-            Hey! Did you finish the Hi-FI wireframes for flora app design? Hey!
-            Did you finish the Hi-FI wireframes for flora app design? Hey! Did
-            you finish the Hi-FI wireframes for flora app design?
+            {thread.preview}
           </span>
         </div>
+
         <div
-          className="self-start ml-auto pl-4 shrink-0"
-          onClick={(e) => e.preventDefault()}
+          className="ml-auto shrink-0 self-start pl-2"
+          onClick={(event) => event.preventDefault()}
         >
           <Menu>
             <MenuTrigger
               render={
                 <Button
-                  size={"icon-xs"}
-                  variant={"ghost"}
+                  size="icon-xs"
+                  variant="ghost"
                   className="justify-center hover:bg-transparent!"
                 />
               }
             >
               <MoreVerticalIcon className="size-4" />
             </MenuTrigger>
-            <MenuPopup align="end" className="w-56 mt-1 data-menu-item:cursor-pointer! ">
+            <MenuPopup align="end" className="mt-1 w-56 data-menu-item:cursor-pointer!">
               <MenuItem>
                 <Flag />
                 Report conversation

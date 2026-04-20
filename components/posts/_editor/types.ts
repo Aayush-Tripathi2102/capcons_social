@@ -77,6 +77,7 @@ export interface PostCreatorProps {
   disabled?: boolean;
   className?: string;
   showOptions?: boolean;
+  showHeader?: boolean;
   submitBtnText?: string;
   quotedPost?: React.ReactNode;
 }

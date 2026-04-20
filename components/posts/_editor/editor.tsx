@@ -5,6 +5,7 @@ import { PostCreatorSubmitData } from "./types";
 
 export function Editor({
   showOptions = true,
+  showHeader = true,
   onSubmit,
   btnText = "Post",
   quotedPost,
@@ -17,6 +18,7 @@ export function Editor({
   quotedPost?: React.ReactNode;
   placeholder?: string;
   className?: string;
+  showHeader?: boolean;
 }) {
   const { data: profileData } = useGetProfile();
 
@@ -36,6 +38,7 @@ export function Editor({
       quotedPost={quotedPost}
       className={className}
       placeholder={placeholder}
+      showHeader={showHeader}
     />
   );
 }

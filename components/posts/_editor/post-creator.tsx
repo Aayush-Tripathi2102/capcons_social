@@ -202,6 +202,7 @@ export function PostCreator({
   disabled = false,
   className,
   showOptions = true,
+  showHeader = true,
   submitBtnText = "Post",
   quotedPost,
 }: PostCreatorProps) {
@@ -425,7 +426,7 @@ export function PostCreator({
           </div>
         </div>
       )}
-      <div className="flex items-center justify-between px-4 pt-3.5 pb-2 border-b border-zinc-100 dark:border-zinc-800/80">
+     {showHeader && <div className="flex items-center justify-between px-4 pt-3.5 pb-2 border-b border-zinc-100 dark:border-zinc-800/80">
         <CreatorAvatar
           src={avatarUrl}
           alt={userName ?? "User"}
@@ -457,7 +458,7 @@ export function PostCreator({
             );
           })}
         </div> */}
-      </div>
+      </div>}
 
       {quotedPost && (
         <div className="px-4 py-3">

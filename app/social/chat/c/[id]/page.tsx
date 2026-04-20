@@ -1,10 +1,5 @@
-import { EmptyChatInbox } from "@/app/social/chat/_components/EmptyChatInbox";
-import React from "react";
+import { ChatThreadDemo } from "@/app/social/chat/_components/ChatThreadDemo";
 
 export default function CircleChatPage() {
-  return (
-    <div className="h-full w-full">
-      <EmptyChatInbox type="circle" mode="window" />
-    </div>
-  );
+  return <ChatThreadDemo threadType="circle" />;
 }

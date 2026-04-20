@@ -1,4 +1,8 @@
 "use client";
+import {
+  demoCircleChatThreads,
+  demoPrivateChatThreads,
+} from "@/app/social/chat/_data/chatData";
 import { Badge } from "@/components/ui/badge";
 import {
   InputGroup,
@@ -14,8 +18,16 @@ import PrivateChatList from "./PrivateChatList";
 import CircleChatList from "./CircleChatList";
 
 export default function ChatSidebar() {
-  const [isPrivateChatEmpty, setIsPrivateChatEmpty] = React.useState(false);
-  const [isCircleChatEmpty, setIsCircleChatEmpty] = React.useState(false);
+  const isPrivateChatEmpty = false;
+  const isCircleChatEmpty = false;
+  const privateUnreadCount = demoPrivateChatThreads.reduce(
+    (count, thread) => count + thread.unreadCount,
+    0,
+  );
+  const circleUnreadCount = demoCircleChatThreads.reduce(
+    (count, thread) => count + thread.unreadCount,
+    0,
+  );
   return (
     <div className="pt-4 px-2.5 flex flex-col h-full gap-4">
       <div className="flex items-center justify-between shrink-0">
@@ -50,7 +62,7 @@ export default function ChatSidebar() {
               className="not-in-data-active:text-muted-foreground"
               variant="outline"
             >
-              8
+              {privateUnreadCount}
             </Badge>
           </TabsTab>
           <TabsTab value="circles">
@@ -59,7 +71,7 @@ export default function ChatSidebar() {
               className="not-in-data-active:text-muted-foreground"
               variant="outline"
             >
-              120
+              {circleUnreadCount}
             </Badge>
           </TabsTab>
         </TabsList>
