@@ -4,17 +4,19 @@ import {
   BufferingIndicator,
   Container,
   ErrorDialog,
+  PlayButton,
   Poster,
   createPlayer,
 } from "@videojs/react";
 import { Video, videoFeatures } from "@videojs/react/video";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Pause, Play } from "lucide-react";
 import { isValidElement } from "react";
 
 import { cn } from "@/lib/utils";
 import type { VideoPlayerProps } from "./VideoPlayer";
 import { VideoPlayerControls } from "./VideoPlayerControls";
 import "./player.css";
+import { Button } from "../ui/button";
 
 const Player = createPlayer({ features: videoFeatures });
 
@@ -38,7 +40,18 @@ export function VideoPlayerShell({
         )}
         style={style}
       >
-        <Video ref={videoRef} src={src} playsInline preload="metadata" {...videoProps} />
+        <Video
+          ref={videoRef}
+          src={src}
+          playsInline
+          preload="metadata"
+          {...videoProps}
+        />
+
+        <PlayButton
+          className="absolute inset-0 z-1 block h-full w-full cursor-pointer bg-transparent outline-none"
+          render={<div role="button" tabIndex={-1} />}
+        />
 
         {poster && (
           <Poster
@@ -87,5 +100,3 @@ export function VideoPlayerShell({
     </Player.Provider>
   );
 }
-
-
