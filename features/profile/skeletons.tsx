@@ -3,22 +3,22 @@
 import { ProfileActionsSkeleton, ProfileAvatarSkeleton, ProfileBioSkeleton, ProfileCoverSkeleton, ProfileIdentitySkeleton, ProfileStatsSkeleton } from "@/app/social/profile/[userslug]/_components/skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// export function ProfileHeaderSkeleton() {
-//   return (
-//     <div className="flex flex-col">
-//       <ProfileCoverSkeleton/>
-//       <div className="px-4">
-//         <div className="flex items-end justify-between -mt-16 mb-3">
-//           <ProfileAvatarSkeleton/>
-//           <ProfileActionsSkeleton/>
-//         </div>
-//         <ProfileIdentitySkeleton/>
-//         <ProfileBioSkeleton/>
-//         <ProfileStatsSkeleton/>
-//       </div>
-//     </div>
-//   );
-// }
+export function ProfileHeaderSkeleton() {
+  return (
+    <div className="flex flex-col">
+      <ProfileCoverSkeleton/>
+      <div className="px-4">
+        <div className="flex items-end justify-between -mt-16 mb-3">
+          <ProfileAvatarSkeleton/>
+          <ProfileActionsSkeleton/>
+        </div>
+        <ProfileIdentitySkeleton/>
+        <ProfileBioSkeleton/>
+        <ProfileStatsSkeleton/>
+      </div>
+    </div>
+  );
+}
 
 export function ProfileFeedSkeleton() {
   return (

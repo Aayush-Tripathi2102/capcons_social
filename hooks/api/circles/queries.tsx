@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/api/circles/queries.tsx
 import {
   useMutation,
@@ -7,6 +8,8 @@ import {
   useQuery,
   UseQueryOptions,
 } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
+import { UserNotExistsError } from "@/lib/errors/notFound";
 
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
@@ -129,6 +132,9 @@ export const useGetProfileAccordingToType = ({
       TCircleProfileBySlugResponse | TProfileResponse
     >,
     enabled,
+    throwOnError: (error) => {
+      throw new UserNotExistsError();
+    },
     select: (data): TProfileAccordingToType => {
       if (type === "circle") {
         const circle = (data as TCircleProfileBySlugResponse).data;

@@ -107,3 +107,10 @@ export class UserNotFoundError extends Error {
     this.name = "UserNotFoundError";
   }
 }
+export class UserNotExistsError extends Error {
+  status = 404;
+  constructor(message = "User not exists") {
+    super(message);
+    this.name = "UserNotExistsError";
+  }
+}

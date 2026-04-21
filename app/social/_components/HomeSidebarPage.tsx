@@ -75,7 +75,7 @@ export default function HomeSidebarPage() {
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: "100%", opacity: 0 }}
       transition={{ type: "spring", damping: 25, stiffness: 200 }}
-      className="flex w-full flex-col pb-2"
+      className="flex w-full flex-col pb-2 gap-4"
     >
       {isChecklistReady ? (
         <OnboardingChecklist

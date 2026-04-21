@@ -182,6 +182,13 @@ export const API_ENDPOINTS = {
     orders: "orders/excelexport",
     products: (circleId: string) => `product/product/excel/${circleId}`,
   },
+
+  // Websocket
+  ws: {
+    connect: (nonce: string) => `/ws/ws?nonce=${nonce}`,
+    nonce: "/ws/nonce",
+    createDM: "/ws/chats/room/dm",
+  },
 } as const;
 
 export const DOMAIN_CONFIG = {

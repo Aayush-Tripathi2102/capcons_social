@@ -1,0 +1,18 @@
+{
+  "name": "@artifacts/realtime-event-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Transport-agnostic realtime event client with typed listeners, batching, queueing, and observer hooks.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/pacer": "^0.21.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

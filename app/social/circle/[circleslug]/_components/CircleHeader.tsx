@@ -3,6 +3,7 @@ import { VerificationBadge } from "@/components/feed/components/VerificationBadg
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
 import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 function CircleProfileData({
   username,
@@ -36,16 +37,24 @@ export default function CircleHeader({
   username,
   type,
 }: {
-  username: string;
+  username?: string;
   type: "circle" | "user";
 }) {
+  const router = useRouter();
+
   return (
     <div className="sticky top-0 z-12  border-b  border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 ">
       <div className="flex items-center justify-start border-t h-12 gap-4 px-4 py-3">
-        <ArrowLeft className="size-5 cursor-pointer" />
-        <div>
-          <CircleProfileData username={username} type={type} />
-        </div>
+        <ArrowLeft
+          className="size-5 cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
+          onClick={() => router.back()}
+        />
+        {username && (
+          <div>
+            <CircleProfileData username={username} type={type} />
+          </div>
+        )}
+        {!username && <div className="text-sm font-medium">Go back</div>}
       </div>
     </div>
   );

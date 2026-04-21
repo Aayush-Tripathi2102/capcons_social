@@ -6,14 +6,17 @@ import { isAxiosError } from "axios";
 import { redirect } from "next/navigation";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
 import Image from "next/image";
-import { NotFoundError } from "@/lib/errors/notFound";
+import { NotFoundError, UserNotExistsError } from "@/lib/errors/notFound";
+import { IoWarningOutline } from "react-icons/io5";
+import { HomeSidebar } from "@/app/social/_components/HomeSidebar";
+import CircleHeader from "@/app/social/circle/[circleslug]/_components/CircleHeader";
+import { FaUserCircle } from "react-icons/fa";
 
 export const QueryErrorBoundary = ({
   children,
@@ -31,7 +34,10 @@ export const QueryErrorBoundary = ({
             if (error?.digest?.startsWith("NEXT_")) {
               throw error;
             }
-            if (error?.message?.includes("NEXT_REDIRECT") || error?.message?.includes("NEXT_NOT_FOUND")) {
+            if (
+              error?.message?.includes("NEXT_REDIRECT") ||
+              error?.message?.includes("NEXT_NOT_FOUND")
+            ) {
               throw error;
             }
 
@@ -57,6 +63,33 @@ export const QueryErrorBoundary = ({
                       <EmptyDescription className="text-xs">
                         The user you&apos;re looking for doesn&apos;t exist in
                         this circle or may have been removed.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
+                </div>
+              );
+            }
+            if (error && error instanceof UserNotExistsError) {
+              return (
+                <div className="md:max-w-150! w-full min-w-0 pb-20 min-h-svh">
+                  <CircleHeader type="user" />
+
+                  <Empty className="h-full flex flex-col items-center justify-center">
+                    <EmptyHeader className="w-full ">
+                      <EmptyMedia
+                        variant="default"
+                        className="relative mb-4 size-8"
+                      >
+                        <FaUserCircle className="size-8"/>
+                      </EmptyMedia>
+
+                      <EmptyTitle className="text-sm ">
+                        User not found
+                      </EmptyTitle>
+
+                      <EmptyDescription className="text-xs">
+                        The user you&apos;re looking for doesn&apos;t exist or
+                        may have been removed.
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>
