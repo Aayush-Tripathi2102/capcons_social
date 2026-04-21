@@ -114,3 +114,10 @@ export class UserNotExistsError extends Error {
     this.name = "UserNotExistsError";
   }
 }
+export class CircleNotExistsError extends Error {
+  status = 404;
+  constructor(message = "Circle not exists") {
+    super(message);
+    this.name = "CircleNotExistsError";
+  }
+}

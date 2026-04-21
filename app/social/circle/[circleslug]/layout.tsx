@@ -12,6 +12,9 @@ import {
   ProfileTabsSkeleton,
 } from "../../profile/[userslug]/_components/skeleton";
 import CircleHeader from "./_components/CircleHeader";
+import QueryBoundaryWrapper from "./QueryBoundaryWrapper";
+import { Suspense } from "react";
+import { ProfileHeaderSkeleton } from "@/features/profile/skeletons";
 
 const ProfileCover = dynamic(
   () => import("@/features/profile").then((m) => m.ProfileCover),
@@ -87,26 +90,30 @@ export default async function CircleProfileLayout({
   return (
     <>
       <div className="bg-card md:max-w-150! w-full min-w-0 pb-20 min-h-svh">
-        <CircleHeader username={circleslug} type="circle" />
-        <Profile
-          id={circleslug}
-          type="circle"
-          className="flex flex-col gap-0 border-none!"
-        >
-          <ProfileCover />
-          <div className="px-4">
-            <div className="flex items-end justify-between -mt-20 mb-3">
-              <ProfileAvatar size="xl" />
-              <ProfileActions />
-            </div>
-            <ProfileIdentity />
-            <ProfileBio />
-            <ProfileStats />
-          </div>
+        <QueryBoundaryWrapper>
+          <Suspense fallback={<ProfileHeaderSkeleton />}>
+            <CircleHeader username={circleslug} type="circle" />
+            <Profile
+              id={circleslug}
+              type="circle"
+              className="flex flex-col gap-0 border-none!"
+            >
+              <ProfileCover />
+              <div className="px-4">
+                <div className="flex items-end justify-between -mt-20 mb-3">
+                  <ProfileAvatar size="xl" />
+                  <ProfileActions />
+                </div>
+                <ProfileIdentity />
+                <ProfileBio />
+                <ProfileStats />
+              </div>
 
-          <ProfileTabs />
-          {children}
-        </Profile>
+              <ProfileTabs />
+              {children}
+            </Profile>
+          </Suspense>
+        </QueryBoundaryWrapper>
       </div>
       <div className="w-90 hidden md:block shrink-0 float-right h-screen">
         <HomeSidebar />

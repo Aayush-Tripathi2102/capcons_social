@@ -9,7 +9,7 @@ import {
   UseQueryOptions,
 } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { UserNotExistsError } from "@/lib/errors/notFound";
+import { CircleNotExistsError, UserNotExistsError } from "@/lib/errors/notFound";
 
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
@@ -133,7 +133,11 @@ export const useGetProfileAccordingToType = ({
     >,
     enabled,
     throwOnError: (error) => {
-      throw new UserNotExistsError();
+      if (type === "user") {
+        throw new UserNotExistsError();
+      }else {
+        throw new CircleNotExistsError();
+      }
     },
     select: (data): TProfileAccordingToType => {
       if (type === "circle") {
