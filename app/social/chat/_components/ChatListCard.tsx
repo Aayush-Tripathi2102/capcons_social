@@ -1,15 +1,15 @@
-import type { ChatThread } from "@/app/social/chat/_data/chatData";
 import { EnhancedImage } from "@/components/ehnanceImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
-import { cn, formatDateDistanceToNow } from "@/lib/utils";
+import { TChatListData } from "@/hooks/api/chat";
+import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
-import { differenceInDays } from "date-fns";
 import { BellOff, Flag, MoreVerticalIcon, Pin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
+import { getChatListHref } from "./useRealtimeChatList";
 
 const chatListCardVariants = cva(
   "flex items-center gap-3 rounded-xl px-2 py-2 transition-colors",
@@ -27,24 +27,28 @@ const chatListCardVariants = cva(
   },
 );
 
-export function ChatListCard({ thread }: { thread: ChatThread }) {
-  const typeMap = {
-    user: "p",
-    circle: "c",
-  } as const;
-  const recentDate = formatDateDistanceToNow(thread.updatedAt);
-  const isRecent = differenceInDays(new Date(), new Date(thread.updatedAt)) < 3;
+export function ChatListCard({ thread }: { thread: TChatListData }) {
   const pathname = usePathname();
-  const isActive = pathname === `/social/chat/${typeMap[thread.type]}/${thread.id}`;
-  const isUnread = thread.unreadCount > 0;
+  const href = getChatListHref(thread);
+  const isActive = pathname === href;
+  const isUnread = thread.unread_count > 0;
+
+  let previewText = thread.latest_message;
+  if (thread.has_delete) {
+    previewText = "This message was deleted";
+  } else if (thread.has_media && !thread.latest_message) {
+    previewText = "Media Attached";
+  }
 
   return (
-    <Link href={`/social/chat/${typeMap[thread.type]}/${thread.id}`} className="block">
-      <div className={chatListCardVariants({ active: isActive, unread: isUnread })}>
+    <Link href={href} className="block">
+      <div
+        className={chatListCardVariants({ active: isActive, unread: isUnread })}
+      >
         <div className="relative h-fit w-fit shrink-0">
           <EnhancedImage
-            alt={thread.title}
-            src={thread.avatarUrl}
+            alt={thread.author_name}
+            src={thread.author_pfp || ""}
             className="size-11 rounded-full object-cover"
             width={44}
             height={44}
@@ -54,38 +58,38 @@ export function ChatListCard({ thread }: { thread: ChatThread }) {
               className="absolute -end-1 -bottom-1 rounded-full outline-2 outline-background outline-solid"
               size="sm"
             >
-              {thread.unreadCount}
+              {thread.unread_count}
             </Badge>
           ) : null}
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-w-0 items-center gap-1 leading-none">
-            <span
+          <div className="flex flex-col min-w-0 items-start gap-0 leading-none">
+            <div
               className={cn(
                 "truncate text-sm font-medium",
                 isUnread && "text-foreground font-semibold",
               )}
             >
-              {thread.title}
-            </span>
-            <span className="shrink-0 text-muted-foreground text-xs">&bull;</span>
+              {thread.author_name}
+            </div>
+            {/* <span className="shrink-0 text-muted-foreground text-xs">&bull;</span> */}
             <span
               className={cn(
                 "truncate text-xs text-primary",
                 isUnread && "font-semibold",
               )}
             >
-              @{thread.handle}
+              @{thread.type}
             </span>
-            {isRecent ? (
+            {/* {isRecent ? (
               <>
                 <span className="shrink-0 text-muted-foreground text-xs">&bull;</span>
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {recentDate}
                 </span>
               </>
-            ) : null}
+            ) : null} */}
           </div>
 
           <span
@@ -94,7 +98,7 @@ export function ChatListCard({ thread }: { thread: ChatThread }) {
               isUnread && "text-foreground font-medium",
             )}
           >
-            {thread.preview}
+            {previewText}
           </span>
         </div>
 
@@ -114,7 +118,10 @@ export function ChatListCard({ thread }: { thread: ChatThread }) {
             >
               <MoreVerticalIcon className="size-4" />
             </MenuTrigger>
-            <MenuPopup align="end" className="mt-1 w-56 data-menu-item:cursor-pointer!">
+            <MenuPopup
+              align="end"
+              className="mt-1 w-56 data-menu-item:cursor-pointer!"
+            >
               <MenuItem>
                 <Flag />
                 Report conversation

@@ -1,5 +1,11 @@
-import { ChatThreadDemo } from "@/app/social/chat/_components/ChatThreadDemo";
+import CircleChatWrapper from "./CircleChatWrapper";
 
-export default function CircleChatPage() {
-  return <ChatThreadDemo threadType="circle" />;
+export default async function CircleChatPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  return <CircleChatWrapper roomId={id} />;
 }

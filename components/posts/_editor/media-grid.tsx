@@ -7,7 +7,7 @@ import Image from "next/image";
 
 interface MediaGridProps {
   media: MediaAttachment[];
-  onRemove: (id: string) => void;
+  onRemove?: (id: string) => void;
 }
 
 export function MediaGrid({ media, onRemove }: MediaGridProps) {
@@ -38,7 +38,7 @@ export function MediaGrid({ media, onRemove }: MediaGridProps) {
 
 interface MediaItemProps {
   attachment: MediaAttachment;
-  onRemove: (id: string) => void;
+  onRemove?: (id: string) => void;
   isLarge?: boolean;
   className?: string;
 }
@@ -99,19 +99,21 @@ function MediaItem({ attachment, onRemove, className }: MediaItemProps) {
         </div>
       )}
 
-      <button
-        onClick={() => onRemove(attachment.id)}
-        className={cn(
-          "absolute top-1.5 right-1.5 size-6 rounded-full z-10",
-          "bg-black/70 hover:bg-black/90 text-white",
-          "flex items-center justify-center transition-all",
-          "opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100",
-          "focus:opacity-100",
-        )}
-        aria-label={`Remove ${attachment.name}`}
-      >
-        <X className="size-3" />
-      </button>
+      {onRemove ? (
+        <button
+          onClick={() => onRemove(attachment.id)}
+          className={cn(
+            "absolute top-1.5 right-1.5 size-6 rounded-full z-10",
+            "bg-black/70 hover:bg-black/90 text-white",
+            "flex items-center justify-center transition-all",
+            "opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100",
+            "focus:opacity-100",
+          )}
+          aria-label={`Remove ${attachment.name}`}
+        >
+          <X className="size-3" />
+        </button>
+      ) : null}
     </div>
   );
 }

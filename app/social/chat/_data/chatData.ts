@@ -1,11 +1,18 @@
 import { MediaLink } from "@/components/posts/_components/type";
+import type { MediaAttachment, MediaType } from "@/components/posts/_editor/types";
 
 
 export const CURRENT_USER_ID = "me";
 export const CHAT_GROUP_GAP_MINUTES = 5;
 
 export type ChatThreadType = "user" | "circle";
-export type ChatMessageStatus = "sent" | "delivered" | "read";
+export type ChatMessageStatus =
+  | "sending"
+  | "sent"
+  | "delivered"
+  | "read"
+  | "failed";
+export type ChatAttachment = MediaAttachment;
 
 export interface ChatParticipant {
   id: string;
@@ -22,11 +29,14 @@ export interface ChatForwardedFrom {
 
 export interface ChatMessage {
   id: string;
+  serverMessageId?: string;
   threadId: string;
   senderId: string;
+  isMe?: boolean;
   text: string;
   createdAt: string;
   status: ChatMessageStatus;
+  attachments?: ChatAttachment[];
   replyToId?: string;
   forwardedFrom?: ChatForwardedFrom;
   deletedForEveryone?: boolean;
@@ -53,6 +63,46 @@ const minutesAgo = (minutes: number) => new Date(baseNow.getTime() - minutes * 6
 const hoursAgo = (hours: number) => new Date(baseNow.getTime() - hours * 60 * 60 * 1000).toISOString();
 const daysAgo = (days: number) => new Date(baseNow.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
 const chatUrlMatcher = /(https?:\/\/[^\s]+)/;
+const videoExtensionMatcher = /\.(mp4|webm|mov|m4v|avi|mkv)(?:\?|#|$)/i;
+const gifExtensionMatcher = /\.gif(?:\?|#|$)/i;
+
+function inferAttachmentType(url: string): MediaType {
+  if (gifExtensionMatcher.test(url)) {
+    return "gif";
+  }
+
+  if (videoExtensionMatcher.test(url)) {
+    return "video";
+  }
+
+  return "image";
+}
+
+function getAttachmentName(url: string, fallbackIndex: number) {
+  try {
+    const parsedUrl = new URL(url);
+    const rawName = parsedUrl.pathname.split("/").filter(Boolean).at(-1);
+    return rawName || `attachment-${fallbackIndex + 1}`;
+  } catch {
+    return `attachment-${fallbackIndex + 1}`;
+  }
+}
+
+export function createChatAttachmentsFromObjectLinks(
+  objectLinks?: string[],
+): ChatAttachment[] {
+  if (!objectLinks?.length) {
+    return [];
+  }
+
+  return objectLinks.map((url, index) => ({
+    id: `${url}-${index}`,
+    type: inferAttachmentType(url),
+    url,
+    previewUrl: url,
+    name: getAttachmentName(url, index),
+  }));
+}
 
 export const chatParticipants: Record<string, ChatParticipant> = {
   [CURRENT_USER_ID]: {

@@ -89,7 +89,18 @@ const client = EventClient.getInstance<RealtimeEventMap>({
 
 client.registerTransport(
   new WebSocketTransportAdapter("ws", {
-    url: "wss://example.com/ws",
+    url: async () => {
+      const nonce = await fetch("/api/ws/nonce", {
+        method: "POST",
+        credentials: "include",
+      }).then((response) => response.json());
+
+      return nonce.ws_url;
+    },
+    reconnect: {
+      enabled: true,
+      maxAttempts: 10,
+    },
   }),
 );
 
@@ -143,3 +154,4 @@ You asked for a transport-agnostic base because future notifications will come f
 - This artifact is browser-focused because the included transport uses native `WebSocket`.
 - `@tanstack/pacer` is required. It is declared in this artifact's `package.json`.
 - `EventClient.getInstance()` is keyed, so you can keep separate singleton channels for chat, notifications, or admin events if needed.
+- `WebSocketTransportAdapter` accepts an async `url` resolver, so nonce-based handshakes can fetch a fresh URL on each connect or reconnect without recreating the `EventClient`.

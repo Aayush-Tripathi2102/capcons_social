@@ -181,6 +181,7 @@ export interface ControlledEditorInputProps
   value?: string;
   onChange?: (text: string, html: string) => void;
   onSubmit?: (text: string, html: string) => void;
+  canSubmit?: boolean;
   placeholder?: string;
   classNames?: {
     root?: string;
@@ -202,6 +203,7 @@ export function ControlledEditorInput({
   value,
   onChange,
   onSubmit,
+  canSubmit,
   placeholder,
   variant,
   size,
@@ -261,13 +263,17 @@ export function ControlledEditorInput({
         e.preventDefault();
         if (editor && onSubmit && !disabled) {
           const text = editor.getText();
-          if (text.trim().length > 0) {
-            onSubmit(text.trim(), editor.getHTML());
+          const normalizedText = text.trim();
+          const isAllowedToSubmit =
+            typeof canSubmit === "boolean" ? canSubmit : normalizedText.length > 0;
+
+          if (isAllowedToSubmit) {
+            onSubmit(normalizedText, editor.getHTML());
           }
         }
       }
     },
-    [disabled, editor, onSubmit]
+    [canSubmit, disabled, editor, onSubmit]
   );
 
   const insertEmoji = useCallback(
@@ -343,94 +349,97 @@ export function ControlledEditorInput({
         )}
       </div>
 
-      {(showToolbar || bottomSection) && (
+      {showToolbar && (
         <div
           className={cn(
             editorToolbarVariants({ size, variant }),
             classNames?.toolbar
           )}
         >
-          {showToolbar && (
-            <>
+          <>
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().toggleBold().run()}
+              className={cn(
+                editorToolbarButtonVariants({
+                  size,
+                  variant,
+                  active: Boolean(editor?.isActive("bold")),
+                })
+              )}
+              title="Bold"
+              aria-pressed={editor?.isActive("bold") ?? false}
+            >
+              <Bold className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().toggleItalic().run()}
+              className={cn(
+                editorToolbarButtonVariants({
+                  size,
+                  variant,
+                  active: Boolean(editor?.isActive("italic")),
+                })
+              )}
+              title="Italic"
+              aria-pressed={editor?.isActive("italic") ?? false}
+            >
+              <Italic className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().toggleStrike().run()}
+              className={cn(
+                editorToolbarButtonVariants({
+                  size,
+                  variant,
+                  active: Boolean(editor?.isActive("strike")),
+                })
+              )}
+              title="Strikethrough"
+              aria-pressed={editor?.isActive("strike") ?? false}
+            >
+              <Strikethrough className="size-4" />
+            </button>
+            <div className="flex-1" />
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => editor?.chain().focus().toggleBold().run()}
+                onClick={() => setIsEmojiOpen((o) => !o)}
                 className={cn(
                   editorToolbarButtonVariants({
                     size,
                     variant,
-                    active: Boolean(editor?.isActive("bold")),
+                    active: Boolean(isEmojiOpen),
                   })
                 )}
-                title="Bold"
-                aria-pressed={editor?.isActive("bold") ?? false}
+                title="Emoji"
+                aria-pressed={isEmojiOpen}
               >
-                <Bold className="size-4" />
+                <Smile className="size-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => editor?.chain().focus().toggleItalic().run()}
-                className={cn(
-                  editorToolbarButtonVariants({
-                    size,
-                    variant,
-                    active: Boolean(editor?.isActive("italic")),
-                  })
-                )}
-                title="Italic"
-                aria-pressed={editor?.isActive("italic") ?? false}
-              >
-                <Italic className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => editor?.chain().focus().toggleStrike().run()}
-                className={cn(
-                  editorToolbarButtonVariants({
-                    size,
-                    variant,
-                    active: Boolean(editor?.isActive("strike")),
-                  })
-                )}
-                title="Strikethrough"
-                aria-pressed={editor?.isActive("strike") ?? false}
-              >
-                <Strikethrough className="size-4" />
-              </button>
-              <div className="flex-1" />
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsEmojiOpen((o) => !o)}
-                  className={cn(
-                    editorToolbarButtonVariants({
-                      size,
-                      variant,
-                      active: Boolean(isEmojiOpen),
-                    })
-                  )}
-                  title="Emoji"
-                  aria-pressed={isEmojiOpen}
-                >
-                  <Smile className="size-4" />
-                </button>
-                {isEmojiOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-30"
-                      onClick={() => setIsEmojiOpen(false)}
-                    />
-                    <div className="absolute bottom-full right-0 mb-2 z-40 shadow-xl rounded-xl border bg-card">
-                      <EmojiPicker onSelect={insertEmoji} />
-                    </div>
-                  </>
-                )}
-              </div>
-            </>
-          )}
-          {bottomSection && bottomSection}
+              {isEmojiOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setIsEmojiOpen(false)}
+                  />
+                  <div className="absolute bottom-full right-0 mb-2 z-40 shadow-xl rounded-xl border bg-card">
+                    <EmojiPicker onSelect={insertEmoji} />
+                  </div>
+                </>
+              )}
+            </div>
+          </>
         </div>
       )}
+
+      {bottomSection ? (
+        <div className="border-t border-border/50 px-3 py-3">
+          {bottomSection}
+        </div>
+      ) : null}
     </div>
   );
 }

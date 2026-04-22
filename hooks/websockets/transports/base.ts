@@ -1,6 +1,13 @@
-import type { EventMapBase, SocketEvent, TransportRuntime, TransportSendResult } from "../types";
+import type {
+  EventMapBase,
+  SocketEvent,
+  TransportRuntime,
+  TransportSendResult,
+} from "../types";
 
-export interface TransportAdapter<TEventMap extends EventMapBase = EventMapBase> {
+export interface TransportAdapter<
+  TEventMap extends EventMapBase = EventMapBase,
+> {
   readonly name: string;
   bind(runtime: TransportRuntime<TEventMap>): void;
   connect(): Promise<void>;

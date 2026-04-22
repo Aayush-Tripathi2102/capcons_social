@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
 import { ArrowLeft, Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { memo } from "react";
 
 function CircleProfileData({
   profile,
@@ -52,7 +53,7 @@ function CircleProfileData({
   );
 }
 
-export default function ChatHeader({
+function ChatHeader({
   profile,
   username,
   type,
@@ -93,3 +94,5 @@ export default function ChatHeader({
     </div>
   );
 }
+
+export default memo(ChatHeader);

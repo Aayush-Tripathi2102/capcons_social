@@ -3,6 +3,7 @@ import React from "react";
 import type { ChatMessage } from "@/app/social/chat/_data/chatData";
 import { useQuery } from "@tanstack/react-query";
 import type { MediaLink } from "@/components/posts/_components/type";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { RiCheckDoubleFill, RiCheckFill, RiCheckLine } from "react-icons/ri";
 import { IoCheckmarkDoneOutline, IoCheckmarkSharp } from "react-icons/io5";
 import { cn } from "@/lib/utils";
@@ -152,12 +153,16 @@ export function getReplyPreviewText(message?: ChatMessage) {
 
 export function getDeliveryLabel(status: ChatMessage["status"]) {
   switch (status) {
+    case "sending":
+      return <Loader2 className="size-3 animate-spin" />;
+    case "failed":
+      return <AlertCircle className="size-3.5 text-destructive" />;
     case "read":
-      return <IoCheckmarkDoneOutline className="size-4"/>;
+      return null;
     case "delivered":
-      return <IoCheckmarkSharp className="size-4"/>;
+      return null;
     default:
-      return <IoCheckmarkSharp className="size-4" />;
+      return null;
   }
 }
 

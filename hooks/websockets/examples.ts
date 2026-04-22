@@ -11,6 +11,7 @@ type BaseMessage = {
 type DMMessage = BaseMessage & {
   type: "dm";
   to: string;
+  room_id: string;
 };
 
 type GroupMessage = BaseMessage & {

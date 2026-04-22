@@ -3,11 +3,13 @@ import { AsyncBatcher, AsyncDebouncer, AsyncQueuer } from "@tanstack/pacer";
 import {
   EVENT_CLIENT_DEFAULTS,
   EVENT_CLIENT_STATUS,
-  EVENT_DIRECTION,
   EVENT_ERROR_CODE,
   EVENT_OPERATION,
 } from "./constants";
-import { EventClientError, toEventClientError } from "./errors";
+import {
+  EventClientError,
+  toEventClientError,
+} from "./errors";
 import type {
   ClientStatus,
   DebouncedEmitterOptions,
@@ -25,7 +27,10 @@ import type {
 } from "./types";
 import type { TransportAdapter } from "./transports/base";
 
-type ListenerHandler<TEventMap extends EventMapBase, TEvent extends EventKey<TEventMap>> = (
+type ListenerHandler<
+  TEventMap extends EventMapBase,
+  TEvent extends EventKey<TEventMap>,
+> = (
   payload: TEventMap[TEvent],
   context: EventCallbackContext<TEventMap, TEvent>,
 ) => Promise<void> | void;
@@ -42,15 +47,26 @@ interface ListenerRecord<
   onEvent: ListenerHandler<TEventMap, TEvent>;
   onSuccess?: ListenerConfig<TEventMap, TEvent>["onSuccess"];
   onError?: ListenerConfig<TEventMap, TEvent>["onError"];
-  debouncer?: AsyncDebouncer<(payload: TEventMap[TEvent], context: EventCallbackContext<TEventMap, TEvent>) => Promise<void>>;
+  debouncer?: AsyncDebouncer<
+    (
+      payload: TEventMap[TEvent],
+      context: EventCallbackContext<TEventMap, TEvent>,
+    ) => Promise<void>
+  >;
 }
 
-export class EventClient<TEventMap extends EventMapBase> implements TransportRuntime<TEventMap> {
+export class EventClient<
+  TEventMap extends EventMapBase,
+> implements TransportRuntime<TEventMap> {
   private static instances = new Map<string, EventClient<any>>();
 
-  static getInstance<TMap extends EventMapBase>(options: EventClientOptions<TMap> = {}): EventClient<TMap> {
+  static getInstance<TMap extends EventMapBase>(
+    options: EventClientOptions<TMap> = {},
+  ): EventClient<TMap> {
     const key = options.singletonKey ?? EVENT_CLIENT_DEFAULTS.singletonKey;
-    const existing = EventClient.instances.get(key) as EventClient<TMap> | undefined;
+    const existing = EventClient.instances.get(key) as
+      | EventClient<TMap>
+      | undefined;
 
     if (existing) {
       return existing;
@@ -61,12 +77,20 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     return instance;
   }
 
-  static clearInstance(singletonKey = EVENT_CLIENT_DEFAULTS.singletonKey): boolean {
+  static clearInstance(
+    singletonKey: string = EVENT_CLIENT_DEFAULTS.singletonKey,
+  ): boolean {
     return EventClient.instances.delete(singletonKey);
   }
 
-  private readonly listeners = new Map<EventKey<TEventMap>, Map<string, ListenerRecord<TEventMap, any>>>();
-  private readonly observers = new Map<string, EventClientObserver<TEventMap>>();
+  private readonly listeners = new Map<
+    EventKey<TEventMap>,
+    Map<string, ListenerRecord<TEventMap, any>>
+  >();
+  private readonly observers = new Map<
+    string,
+    EventClientObserver<TEventMap>
+  >();
   private readonly transports = new Map<string, TransportAdapter<TEventMap>>();
   private readonly debouncedEmitters = new Map<string, unknown>();
   private readonly controlQueue: AsyncQueuer<() => Promise<unknown>>;
@@ -76,61 +100,75 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   private activeTransportName: string | null = null;
   private status: ClientStatus = EVENT_CLIENT_STATUS.idle;
   private lastError: EventClientError | null = null;
+  private connectPromise: Promise<void> | null = null;
 
   private constructor(private readonly options: EventClientOptions<TEventMap>) {
-    this.controlQueue = new AsyncQueuer<() => Promise<unknown>>(async (task) => task(), {
-      concurrency: options.controlQueue?.concurrency ?? EVENT_CLIENT_DEFAULTS.controlQueueConcurrency,
-      wait: options.controlQueue?.wait ?? 0,
-      maxSize: options.controlQueue?.maxSize,
-      throwOnError: options.controlQueue?.throwOnError ?? false,
-      started: true,
-      onError: (error) => {
-        void this.handleError(
-          toEventClientError(error, {
-            code: EVENT_ERROR_CODE.queueRejected,
-            status: "error",
-            message: "Control queue execution failed",
-            transportName: this.activeTransportName ?? undefined,
-          }),
-        );
+    this.controlQueue = new AsyncQueuer<() => Promise<unknown>>(
+      async (task) => task(),
+      {
+        concurrency:
+          options.controlQueue?.concurrency ??
+          EVENT_CLIENT_DEFAULTS.controlQueueConcurrency,
+        wait: options.controlQueue?.wait ?? 0,
+        maxSize: options.controlQueue?.maxSize,
+        throwOnError: options.controlQueue?.throwOnError ?? false,
+        started: true,
+        onError: (error) => {
+          void this.handleError(
+            toEventClientError(error, {
+              code: EVENT_ERROR_CODE.queueRejected,
+              status: "error",
+              message: "Control queue execution failed",
+              transportName: this.activeTransportName ?? undefined,
+            }),
+          );
+        },
       },
-    });
+    );
 
-    this.dispatchQueue = new AsyncQueuer<SocketEvent>(async (envelope) => this.dispatchIncomingEnvelope(envelope), {
-      concurrency: options.dispatchQueue?.concurrency ?? EVENT_CLIENT_DEFAULTS.dispatchConcurrency,
-      wait: options.dispatchQueue?.wait ?? 0,
-      maxSize: options.dispatchQueue?.maxSize,
-      throwOnError: options.dispatchQueue?.throwOnError ?? false,
-      started: true,
-      onError: (error, envelope) => {
-        void this.handleError(
-          toEventClientError(error, {
-            code: EVENT_ERROR_CODE.transportReceiveFailed,
-            status: "error",
-            message: `Incoming event dispatch failed for "${String(envelope.type)}"`,
-            event: String(envelope.type),
-            transportName: this.activeTransportName ?? undefined,
-          }),
-        );
+    this.dispatchQueue = new AsyncQueuer<SocketEvent>(
+      async (envelope) => this.dispatchIncomingEnvelope(envelope),
+      {
+        concurrency:
+          options.dispatchQueue?.concurrency ??
+          EVENT_CLIENT_DEFAULTS.dispatchConcurrency,
+        wait: options.dispatchQueue?.wait ?? 0,
+        maxSize: options.dispatchQueue?.maxSize,
+        throwOnError: options.dispatchQueue?.throwOnError ?? false,
+        started: true,
+        onError: (error, envelope) => {
+          void this.handleError(
+            toEventClientError(error, {
+              code: EVENT_ERROR_CODE.transportReceiveFailed,
+              status: "error",
+              message: `Incoming event dispatch failed for "${String(envelope.type)}"`,
+              event: String(envelope.type),
+              transportName: this.activeTransportName ?? undefined,
+            }),
+          );
+        },
       },
-    });
+    );
 
-    this.outboundBatcher = new AsyncBatcher<SocketEvent>(async (batch) => this.flushBatch(batch), {
-      wait: options.batch?.wait ?? EVENT_CLIENT_DEFAULTS.batchWaitMs,
-      maxSize: options.batch?.maxSize ?? EVENT_CLIENT_DEFAULTS.batchMaxSize,
-      throwOnError: options.batch?.throwOnError ?? false,
-      started: true,
-      onError: (error, batch) => {
-        void this.handleError(
-          toEventClientError(error, {
-            code: EVENT_ERROR_CODE.transportSendFailed,
-            status: "error",
-            message: `Failed to send ${batch.length.toString()} batched event(s)`,
-            transportName: this.activeTransportName ?? undefined,
-          }),
-        );
+    this.outboundBatcher = new AsyncBatcher<SocketEvent>(
+      async (batch) => this.flushBatch(batch),
+      {
+        wait: options.batch?.wait ?? EVENT_CLIENT_DEFAULTS.batchWaitMs,
+        maxSize: options.batch?.maxSize ?? EVENT_CLIENT_DEFAULTS.batchMaxSize,
+        throwOnError: options.batch?.throwOnError ?? false,
+        started: true,
+        onError: (error, batch) => {
+          void this.handleError(
+            toEventClientError(error, {
+              code: EVENT_ERROR_CODE.transportSendFailed,
+              status: "error",
+              message: `Failed to send ${batch.length.toString()} batched event(s)`,
+              transportName: this.activeTransportName ?? undefined,
+            }),
+          );
+        },
       },
-    });
+    );
   }
 
   getStatus(): ClientStatus {
@@ -146,6 +184,16 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   }
 
   registerTransport(adapter: TransportAdapter<TEventMap>): this {
+    const existing = this.transports.get(adapter.name);
+    const isActiveTransport = this.activeTransportName === adapter.name;
+    const isLiveClient =
+      this.status === EVENT_CLIENT_STATUS.connected ||
+      this.status === EVENT_CLIENT_STATUS.connecting;
+
+    if (existing && isActiveTransport && isLiveClient) {
+      return this;
+    }
+
     adapter.bind(this);
     this.transports.set(adapter.name, adapter);
 
@@ -171,7 +219,19 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   }
 
   async connect(): Promise<void> {
-    await this.enqueueControl(async () => {
+    if (this.status === EVENT_CLIENT_STATUS.connected) {
+      return;
+    }
+
+    if (this.connectPromise) {
+      return this.connectPromise;
+    }
+
+    this.connectPromise = this.enqueueControl(async () => {
+      if (this.status === EVENT_CLIENT_STATUS.connected) {
+        return;
+      }
+
       const transport = this.requireActiveTransport();
       this.updateStatus(EVENT_CLIENT_STATUS.connecting);
 
@@ -188,6 +248,12 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
         });
       }
     });
+
+    try {
+      await this.connectPromise;
+    } finally {
+      this.connectPromise = null;
+    }
   }
 
   async disconnect(code?: number, reason?: string): Promise<void> {
@@ -195,7 +261,10 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
       const transport = this.requireActiveTransport();
       this.updateStatus(EVENT_CLIENT_STATUS.disconnecting);
 
-      if (this.options.flushOnDisconnect ?? EVENT_CLIENT_DEFAULTS.flushOnDisconnect) {
+      if (
+        this.options.flushOnDisconnect ??
+        EVENT_CLIENT_DEFAULTS.flushOnDisconnect
+      ) {
         await this.outboundBatcher.flush();
       }
 
@@ -209,26 +278,39 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     onEvent: ListenerHandler<TEventMap, TEvent>,
     config: ListenerConfig<TEventMap, TEvent> = {},
   ): ListenerHandle<TEventMap, TEvent> {
-    const eventListeners = this.listeners.get(event) ?? new Map<string, ListenerRecord<TEventMap, any>>();
-    const listenerId = config.listenerId ?? this.createId(`listener:${String(event)}`);
-    const handlerName = (config.handlerName ?? onEvent.name) || `handle:${String(event)}`;
+    const eventListeners =
+      this.listeners.get(event) ??
+      new Map<string, ListenerRecord<TEventMap, any>>();
+    const listenerId =
+      config.listenerId ?? this.createId(`listener:${String(event)}`);
+    const handlerName =
+      (config.handlerName ?? onEvent.name) || `handle:${String(event)}`;
 
     const record: ListenerRecord<TEventMap, TEvent> = {
       event,
       listenerId,
       handlerName,
       once: config.once ?? false,
-      throwOnError: config.throwOnError ?? this.options.throwOnListenerError ?? EVENT_CLIENT_DEFAULTS.throwOnListenerError,
+      throwOnError:
+        config.throwOnError ??
+        this.options.throwOnListenerError ??
+        EVENT_CLIENT_DEFAULTS.throwOnListenerError,
       onEvent,
       onSuccess: config.onSuccess,
       onError: config.onError,
       debouncer: config.debounceMs
-        ? new AsyncDebouncer(async (payload: TEventMap[TEvent], context: EventCallbackContext<TEventMap, TEvent>) => {
-            await onEvent(payload, context);
-          }, {
-            wait: config.debounceMs,
-            throwOnError: false,
-          })
+        ? new AsyncDebouncer(
+            async (
+              payload: TEventMap[TEvent],
+              context: EventCallbackContext<TEventMap, TEvent>,
+            ) => {
+              await onEvent(payload, context);
+            },
+            {
+              wait: config.debounceMs,
+              throwOnError: false,
+            },
+          )
         : undefined,
     };
 
@@ -242,7 +324,10 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     };
   }
 
-  unsubscribe<TEvent extends EventKey<TEventMap>>(event: TEvent, listenerId: string): boolean {
+  unsubscribe<TEvent extends EventKey<TEventMap>>(
+    event: TEvent,
+    listenerId: string,
+  ): boolean {
     const eventListeners = this.listeners.get(event);
     if (!eventListeners) {
       return false;
@@ -288,7 +373,7 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     options: EmitOptions = {},
   ): Promise<EmitResult<TEventMap, TEvent>> {
     const transport = this.requireActiveTransport();
-    const envelope = this.createEnvelope(event, payload, options);
+    const envelope = this.createEnvelope(event, payload);
 
     await this.notifyObservers("onEmit", envelope);
 
@@ -304,7 +389,9 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   createDebouncedEmitter<TEvent extends EventKey<TEventMap>>(
     event: TEvent,
     options: DebouncedEmitterOptions = {},
-  ): (payload: TEventMap[TEvent]) => Promise<EmitResult<TEventMap, TEvent> | undefined> {
+  ): (
+    payload: TEventMap[TEvent],
+  ) => Promise<EmitResult<TEventMap, TEvent> | undefined> {
     const defaultDebounceWait =
       typeof this.options.debounce?.wait === "number"
         ? this.options.debounce.wait
@@ -312,7 +399,9 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     const debounceWait = options.wait ?? defaultDebounceWait;
     const key = `${String(event)}:${debounceWait}`;
     const existing = this.debouncedEmitters.get(key) as
-      | AsyncDebouncer<(payload: TEventMap[TEvent]) => Promise<EmitResult<TEventMap, TEvent>>>
+      | AsyncDebouncer<
+          (payload: TEventMap[TEvent]) => Promise<EmitResult<TEventMap, TEvent>>
+        >
       | undefined;
 
     if (existing) {
@@ -366,7 +455,9 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     }
   }
 
-  async onTransportError(error: Parameters<TransportRuntime<TEventMap>["onTransportError"]>[0]): Promise<void> {
+  async onTransportError(
+    error: Parameters<TransportRuntime<TEventMap>["onTransportError"]>[0],
+  ): Promise<void> {
     await this.handleError(toEventClientError(error));
   }
 
@@ -406,7 +497,9 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   }
 
   private async dispatchIncomingEnvelope(envelope: SocketEvent): Promise<void> {
-    const eventListeners = this.listeners.get(envelope.type as unknown as EventKey<TEventMap>);
+    const eventListeners = this.listeners.get(
+      envelope.type as unknown as EventKey<TEventMap>,
+    );
     if (!eventListeners?.size) {
       return;
     }
@@ -425,7 +518,10 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
 
         try {
           if (record.debouncer) {
-            const pending = await record.debouncer.maybeExecute(envelope.payload, context);
+            const pending = await record.debouncer.maybeExecute(
+              envelope.payload,
+              context,
+            );
             if (pending) {
               await pending;
             }
@@ -475,7 +571,6 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   private createEnvelope<TEvent extends EventKey<TEventMap>>(
     event: TEvent,
     payload: TEventMap[TEvent],
-    options: EmitOptions,
   ): SocketEvent {
     return {
       type: event,
@@ -486,7 +581,10 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
   private createContext<TEvent extends EventKey<TEventMap>>(
     record: ListenerRecord<TEventMap, TEvent>,
     envelope: SocketEvent,
-    overrides: Omit<EventCallbackContext<TEventMap, TEvent>, "event" | "listenerId" | "envelope">,
+    overrides: Omit<
+      EventCallbackContext<TEventMap, TEvent>,
+      "event" | "listenerId" | "envelope"
+    >,
   ): EventCallbackContext<TEventMap, TEvent> {
     return {
       event: record.event,
@@ -548,7 +646,10 @@ export class EventClient<TEventMap extends EventMapBase> implements TransportRun
     }
   }
 
-  private async notifyObserverBatch(transportName: string, batch: SocketEvent[]): Promise<void> {
+  private async notifyObserverBatch(
+    transportName: string,
+    batch: SocketEvent[],
+  ): Promise<void> {
     for (const observer of this.observers.values()) {
       await observer.onBatch?.(transportName, batch);
     }

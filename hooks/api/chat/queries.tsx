@@ -1,16 +1,23 @@
 // hooks/api/feed/queries.tsx
 import {
-  InfiniteData,
   useMutation,
   useQuery,
-  useQueryClient,
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
 
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
 import type { TApiBaseResponse } from "../shared/types";
-import { TCreateDmPayload, TCreateDmResponse, TGetNonceResponse } from "./types";
+import {
+  TChatHistoryApiMessage,
+  TChatHistoryApiResponse,
+  TChatHistoryRequest,
+  TChatHistoryResponse,
+  TChatListResponse,
+  TCreateDmPayload,
+  TCreateDmResponse,
+  TGetNonceResponse,
+} from "./types";
 
 /* -------------------------------------------------------------------------- */
 /*                             Query Key Setup                                */
@@ -20,82 +27,39 @@ export const feedStandaloneKeys = {
   getNonce: "get-nonce",
   createDM: "create-dm",
   getWebsocketConnectUrl: "get-websocket-connect-url",
+  getChatList: "get-chat-list",
+  getChatHistory: "get-chat-history",
 } as const;
 
 export const feedQueryKeys = {
   getNonce: () => [feedStandaloneKeys.getNonce] as const,
   createDM: () => [feedStandaloneKeys.createDM] as const,
-  getWebsocketConnectUrl: () => [feedStandaloneKeys.getWebsocketConnectUrl] as const,
+  getWebsocketConnectUrl: () =>
+    [feedStandaloneKeys.getWebsocketConnectUrl] as const,
+  getChatList: (tab: "room" | "dm") =>
+    [feedStandaloneKeys.getChatList, tab] as const,
+  getChatHistory: (
+    room_id: string,
+    user_id: string,
+    limit: number,
+    message_id?: string,
+    skip?: number,
+  ) =>
+    [
+      feedStandaloneKeys.getChatHistory,
+      room_id,
+      user_id,
+      limit,
+      message_id,
+      skip,
+    ] as const,
 };
-
-/* -------------------------------------------------------------------------- */
-/*                             Fetch Functions                                */
-/* -------------------------------------------------------------------------- */
-
-// export const fetchFeed = async (
-//   page: number,
-//   limit: number,
-// ): Promise<TFeedResponse> => {
-//   const { data } = await apiRequest.get<TFeedResponse>(
-//     API_ENDPOINTS.feed.list(page, limit),
-//   );
-//   return data;
-// };
-
-// export const fetchCircleFeed = async (
-//   page: number,
-//   limit: number,
-// ): Promise<TCircleFeedResponse> => {
-//   const { data } = await apiRequest.get<TCircleFeedResponse>(
-//     API_ENDPOINTS.feed.circleFeed(page, limit),
-//   );
-//   return data;
-// };
-
-// export const useGetPostsInfiniteForCircle = ({
-//   filters,
-//   circleId,
-// }: {
-//   filters?: TGetFeedDTO;
-//   circleId: string;
-// }) => {
-//   const length = filters?.length ?? 10;
-
-//   return useSuspenseInfiniteQuery({
-//     queryKey: feedQueryKeys.getPostsByCircleId(circleId),
-//     queryFn: ({ pageParam = 0 }) =>
-//       fetchPostsByCircleId(circleId, pageParam as number, length),
-//     initialPageParam: 0,
-//     getNextPageParam: (lastPage, allPages) => {
-//       if (!lastPage || !Array.isArray(lastPage.data)) return undefined;
-
-//       const totalCount = lastPage.total ?? 0;
-//       const fetchedCount = allPages.reduce(
-//         (acc, p) => acc + (p.data?.length ?? 0),
-//         0,
-//       );
-
-//       if (fetchedCount < totalCount) {
-//         return allPages.length + 1;
-//       }
-
-//       return undefined;
-//     },
-//     select: (data) => ({
-//       ...data,
-//       pages: (data?.pages || []).map((page) => ({
-//         ...page,
-//         items: (page?.data || []).map(mapTPostToXPost),
-//       })),
-//     }),
-//   });
-// };
 
 /* -------------------------------------------------------------------------- */
 /*                           Mutation Functions                               */
 /* -------------------------------------------------------------------------- */
 
-export const createPostFn = async (): Promise<TGetNonceResponse> => {
+export const getNonceFn = async (): Promise<TGetNonceResponse> => {
   const { data } = await apiRequest.post<TGetNonceResponse>(
     API_ENDPOINTS.ws.nonce,
   );
@@ -105,8 +69,39 @@ export const createPostFn = async (): Promise<TGetNonceResponse> => {
 export const useGetNonce = () => {
   return useMutation({
     mutationKey: feedQueryKeys.getNonce(),
-    mutationFn: createPostFn,
+    mutationFn: getNonceFn,
   });
+};
+
+export const getUserChatList = async (tab: "room" | "dm") => {
+  const { data } = await apiRequest.get<TChatListResponse>(
+    API_ENDPOINTS.chats.chatList(tab),
+  );
+  return data;
+};
+
+export const getChatHistory = async (payload: TChatHistoryRequest) => {
+  const { data } = await apiRequest.get<TChatHistoryApiResponse>(
+    API_ENDPOINTS.chats.chatHistory(
+      payload.room_id,
+      payload.user_id,
+      payload.skip,
+      payload.limit,
+    ),
+  );
+
+  return {
+    ...data,
+    data: {
+      ...data.data,
+      messages: (data.data.messages || []).map(
+        (message: TChatHistoryApiMessage) => ({
+          ...message,
+          isMe: message.from === payload.user_id,
+        }),
+      ),
+    },
+  } satisfies TChatHistoryResponse;
 };
 
 // Create DM
@@ -142,4 +137,51 @@ export const useGetWebsocketConnectUrl = () => {
     mutationKey: feedQueryKeys.getWebsocketConnectUrl(),
     mutationFn: getWebsocketConnectUrl,
   });
-}
+};
+
+// Get chat list
+export const useGetChatList = (tab: "room" | "dm") => {
+  return useQuery({
+    queryKey: feedQueryKeys.getChatList(tab),
+    queryFn: () => getUserChatList(tab),
+  });
+};
+
+export const useGetChatListUnreadCount = (tab: "room" | "dm") => {
+  let unreadCount = 0;
+  const { data } = useGetChatList(tab);
+  data?.data.forEach((chat) => {
+    if (chat.unread_count > 0) {
+      unreadCount += 1;
+    }
+  });
+  return unreadCount;
+};
+
+export const useGetChatHistory = (
+  payload: Omit<TChatHistoryRequest, "skip">,
+) => {
+  return useSuspenseInfiniteQuery({
+    queryKey: feedQueryKeys.getChatHistory(
+      payload.room_id,
+      payload.user_id,
+      payload.limit,
+      payload.message_id,
+    ),
+    queryFn: ({ pageParam = 1 }) =>
+      getChatHistory({ ...payload, skip: pageParam as number }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      const messagesCount = allPages.reduce(
+        (count, page) => count + (page.data?.messages?.length || 0),
+        0,
+      );
+      const totalMessages = lastPage.data?.total_message || 0;
+
+      if (messagesCount < totalMessages) {
+        return allPages.length;
+      }
+      return undefined;
+    },
+  });
+};

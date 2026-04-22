@@ -2,6 +2,7 @@ import {
   type ChatMessage,
   type ChatParticipant,
 } from "@/app/social/chat/_data/chatData";
+import { MediaGrid } from "@/components/posts/_editor/media-grid";
 import { LinkComponent } from "@/components/posts/_components/LinkComponent";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
@@ -29,10 +30,8 @@ import {
 export type { ChatBubbleClusterPosition };
 function MetadataLinkRenderer({
   linkPreview,
-  isMe,
 }: {
   linkPreview: MediaLink;
-  isMe: boolean;
 }) {
   const { data, isLoading } = useLinkMetadata(linkPreview);
 
@@ -122,10 +121,11 @@ export function ChatBubble({
               ) : null}
 
               {message.replyToId ? (
-                <div
+                <button
+                  type="button"
                   className={cn(
                     chatReplyPreviewVariants({ side }),
-                    "cursor-pointer hover:opacity-80 transition-opacity",
+                    "w-full cursor-pointer hover:opacity-80 transition-opacity",
                   )}
                   onClick={() => {
                     const el = document.getElementById(
@@ -169,27 +169,31 @@ export function ChatBubble({
                     <div className="opacity-80 scale-95 origin-left">
                       <MetadataLinkRenderer
                         linkPreview={replyMessage.linkPreview}
-                        isMe={isMe}
                       />
                     </div>
                   ) : null}
-                </div>
+                </button>
               ) : null}
 
               {message.deletedForEveryone ? (
                 <p className="text-sm italic leading-6">
                   This message was deleted
                 </p>
-              ) : (
+              ) : message.text.trim() ? (
                 <p className="max-w-full whitespace-pre-line text-sm leading-6 wrap-break-word [word-break:normal]">
                   {renderLinkedMessageText(message.text, isMe)}
                 </p>
-              )}
+              ) : null}
+
+              {message.attachments?.length ? (
+                <div className="mt-3 max-w-sm">
+                  <MediaGrid media={message.attachments} />
+                </div>
+              ) : null}
 
               {message?.linkPreview ? (
                 <MetadataLinkRenderer
                   linkPreview={message?.linkPreview}
-                  isMe={isMe}
                 />
               ) : null}
 

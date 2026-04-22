@@ -1,4 +1,4 @@
-import { EVENT_DIRECTION, EVENT_ERROR_CODE } from "../constants";
+import { EVENT_ERROR_CODE } from "../constants";
 import { EventClientError } from "../errors";
 import type {
   EventMapBase,
@@ -9,7 +9,7 @@ import type {
 import type { TransportAdapter } from "./base";
 
 export interface WebSocketTransportOptions {
-  url: string | (() => string);
+  url: string | (() => string | Promise<string>);
   protocols?: string | string[];
   createSocket?: (url: string, protocols?: string | string[]) => WebSocket;
   parse?: (raw: string) => unknown;
@@ -24,6 +24,13 @@ export class WebSocketTransportAdapter<
   private socket: WebSocket | null = null;
   private readonly options: WebSocketTransportOptions;
 
+  private heartbeatInterval?: ReturnType<typeof setInterval>;
+  private lastPong = Date.now();
+
+  // config
+  private readonly PING_INTERVAL = 10000;
+  private readonly PONG_TIMEOUT = 15000;
+
   constructor(name: string, options: WebSocketTransportOptions) {
     this.name = name;
     this.options = options;
@@ -35,13 +42,15 @@ export class WebSocketTransportAdapter<
 
   async connect(): Promise<void> {
     if (this.isConnected()) {
+      console.log("socket already connected");
       return;
     }
 
     const url =
       typeof this.options.url === "function"
-        ? this.options.url()
+        ? await this.options.url()
         : this.options.url;
+
     const factory =
       this.options.createSocket ??
       ((nextUrl: string, protocols?: string | string[]) =>
@@ -50,8 +59,21 @@ export class WebSocketTransportAdapter<
     await new Promise<void>((resolve, reject) => {
       const socket = factory(url, this.options.protocols);
       this.socket = socket;
+      let hasOpened = false;
+      let isSettled = false;
+
+      const rejectOnce = (error: EventClientError) => {
+        if (isSettled) {
+          return;
+        }
+
+        isSettled = true;
+        reject(error);
+      };
 
       socket.onopen = () => {
+        hasOpened = true;
+        isSettled = true;
         void this.runtime?.onTransportConnected(this.name);
         resolve();
       };
@@ -65,17 +87,33 @@ export class WebSocketTransportAdapter<
         });
 
         void this.runtime?.onTransportError(error);
-        reject(error);
+        rejectOnce(error);
       };
 
-      socket.onclose = () => {
+      socket.onclose = (event) => {
+        this.stopHeartbeat();
+        this.socket = null;
         void this.runtime?.onTransportDisconnected(this.name);
+        console.log("Closed", event.code, event.reason);
+
+        if (!hasOpened) {
+          rejectOnce(
+            new EventClientError({
+              code: EVENT_ERROR_CODE.transportConnectFailed,
+              status: "error",
+              message: `WebSocket connection closed before open for transport "${this.name}"`,
+              transportName: this.name,
+            }),
+          );
+        }
       };
 
       socket.onmessage = (event) => {
         void this.handleMessage(event.data);
       };
     });
+
+    console.log("connected");
   }
 
   async disconnect(code?: number, reason?: string): Promise<void> {
@@ -85,15 +123,14 @@ export class WebSocketTransportAdapter<
 
     this.socket.close(code, reason);
     this.socket = null;
+    console.log("socket disconnected");
   }
 
   isConnected(): boolean {
     return this.socket?.readyState === WebSocket.OPEN;
   }
 
-  async send(
-    envelope: SocketEvent,
-  ): Promise<TransportSendResult> {
+  async send(envelope: SocketEvent): Promise<TransportSendResult> {
     if (!this.socket || !this.isConnected()) {
       throw new EventClientError({
         code: EVENT_ERROR_CODE.transportDisconnected,
@@ -136,23 +173,31 @@ export class WebSocketTransportAdapter<
 
     try {
       const normalized = typeof rawData === "string" ? parse(rawData) : rawData;
+      const normalizedEnvelope =
+        normalized && typeof normalized === "object"
+          ? (normalized as { type?: string; payload?: unknown })
+          : null;
 
       const eventMap: Record<string, string> = {
-        msg: "chat.message.send",
-        editmsg: "chat.message.edit",
-        read: "chat.message.read",
-        delmsg: "chat.message.delete",
+        msg: "chat.message.send", // it emit msg event when user send msg
+        dm: "chat.message.send", // it gets dm event when user send msg
+        // room: "chat.message.send",
+        // group: "chat.message.send",
+        editmsg: "chat.message.edit", // it emit editmsg event when user edit msg and save changes
+        read: "chat.message.read", // it emit read event when user read msg of other person
+        rdmsg: "chat.message.read", // it gets rdmsg event when other person read user's msg
+        delmsg: "chat.message.delete", // it emits delmsg event when user delete msg
       };
 
-      const mappedEvent = eventMap[normalized.type];
+      const mappedEvent = normalizedEnvelope?.type
+        ? eventMap[normalizedEnvelope.type]
+        : undefined;
 
       if (!mappedEvent) return;
 
-      console.log(mappedEvent)
-
       const envelope = {
-        ...normalized.payload,
         type: mappedEvent,
+        payload: normalizedEnvelope?.payload,
       } as SocketEvent;
 
       await this.runtime?.receive(envelope);
@@ -166,6 +211,36 @@ export class WebSocketTransportAdapter<
           cause: error,
         }),
       );
+    }
+  }
+
+  private startHeartbeat() {
+    this.stopHeartbeat(); // safety
+
+    this.lastPong = Date.now();
+
+    this.heartbeatInterval = setInterval(() => {
+      if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+
+      // send ping
+      this.socket.send(
+        (this.options.serialize ?? JSON.stringify)({ type: "ping" }),
+      );
+
+      // check if stale
+      if (Date.now() - this.lastPong > this.PONG_TIMEOUT) {
+        console.log("Heartbeat timeout → closing socket");
+
+        this.socket.close();
+        this.stopHeartbeat();
+      }
+    }, this.PING_INTERVAL);
+  }
+
+  private stopHeartbeat() {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = undefined;
     }
   }
 }

@@ -1,12 +1,16 @@
-import { demoCircleChatThreads } from "@/app/social/chat/_data/chatData";
+"use client";
+
 import React, { memo } from "react";
 import { ChatListCard } from "./ChatListCard";
+import { useRealtimeChatList } from "./useRealtimeChatList";
 
 function CircleChatList() {
+  const { threads } = useRealtimeChatList("room");
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-1.5">
-      {demoCircleChatThreads.map((thread) => (
-        <ChatListCard key={thread.id} thread={thread} />
+      {threads.map((thread) => (
+        <ChatListCard key={thread.room_id || thread.target_id} thread={thread} />
       ))}
     </div>
   );

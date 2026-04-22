@@ -9,10 +9,15 @@ export type EventOperation = (typeof EVENT_OPERATION)[keyof typeof EVENT_OPERATI
 export type MaybePromise<T> = T | Promise<T>;
 
 export type BaseMessage = {
+  _id?: string;
   from: string;
   content: string;
-  object_links: string[];
+  object_links?: string[];
   sender_msg_id: string;
+  sent_at?: string;
+  delivered_at?: string;
+  read_at?: string;
+  deleted_by_sender?: boolean;
 };
 
 export type DMMessage = BaseMessage & {
@@ -45,20 +50,24 @@ export type DeletePayload = {
 
 export type SocketEvent =
   | {
-      type: "msg";
+      type: "msg" | "dm" | "room" | "group";
       payload: MsgPayload;
+      server_seq?: number;
     }
   | {
       type: "editmsg";
       payload: EditMsgPayload;
+      server_seq?: number;
     }
   | {
-      type: "read";
+      type: "read" | "rdmsg";
       payload: ReadPayload;
+      server_seq?: number;
     }
   | {
       type: "delmsg";
       payload: DeletePayload;
+      server_seq?: number;
     };
 
 

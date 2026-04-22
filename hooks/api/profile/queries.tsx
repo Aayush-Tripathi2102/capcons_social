@@ -28,22 +28,31 @@ export const profileStandaloneKeys = {
   all: "profile",
   getSelf: "get-profile-self",
   getBySlug: "get-profile-by-slug",
+  getById: "get-profile-by-id",
 } as const;
 
 export const profileQueryKeys = {
   getSelf: (userId: string) => [profileStandaloneKeys.getSelf, userId] as const,
   getBySlug: (slug: string) => [profileStandaloneKeys.getBySlug, slug] as const,
+  getById: (userId: string) => [profileStandaloneKeys.getById, userId] as const,
 };
 
 /* -------------------------------------------------------------------------- */
 /*                             Fetch Functions                                */
 /* -------------------------------------------------------------------------- */
 
-export const fetchSelfProfile = async (
+export const fetchProfileById = async (
   userId: string,
 ): Promise<TProfileResponse> => {
   const { data } = await apiRequest.get<TProfileResponse>(
     API_ENDPOINTS.profile.user(userId),
+  );
+  return data;
+};
+
+export const fetchSelfProfile = async (): Promise<TProfileResponse> => {
+  const { data } = await apiRequest.get<TProfileResponse>(
+    API_ENDPOINTS.profile.self,
   );
   return data;
 };
@@ -86,10 +95,66 @@ export const useGetProfile = (
   return useQuery({
     queryKey: profileQueryKeys.getSelf(userId),
     queryFn: async () => {
-      const result = await fetchSelfProfile(userId);
+      const result = await fetchSelfProfile();
       if (result.data?.userslug) {
         localStorageService.setActiveUserUserslug(result.data.userslug);
       }
+      return result;
+    },
+    enabled: !!userId,
+    select: (res): TProfileUI => {
+      const profile = res.data;
+      return {
+        id: profile._id,
+        name: profile.name,
+        username: profile.userslug,
+        bio: profile.description || "No bio provided",
+        profile_picture: profile.pfp_url,
+        posts_count: 0,
+        followers_count: profile.friend_count,
+        following_count: profile.circle_count,
+        slug: profile.userslug,
+        story: profile.story,
+        category: profile.category,
+        designation: profile.designation,
+        business_url: profile.business_url,
+        youtube: profile.youtube,
+        instagram: profile.instagram,
+        xlink: profile.xlink,
+        education: profile.education,
+        experience: profile.experience,
+        pronouns: profile.pronouns,
+        gender: profile.gender,
+        onboarding_step: profile.onboarding_step,
+        dob: profile.dob,
+        interests: profile.interests,
+        color_card_id: profile.color_card_id,
+        is_profile_private: profile.is_profile_private,
+        post_count: profile.post_count,
+        invitation_count: profile.invitation_count,
+        conn_status: profile.conn_status,
+        circle_count: profile.circle_count,
+      };
+    },
+    ...options,
+  });
+};
+export const useGetProfileById = (
+  userId: string,
+  options: Omit<
+    UseQueryOptions<
+      TProfileResponse,
+      Error,
+      TProfileUI,
+      ReturnType<typeof profileQueryKeys.getById>
+    >,
+    "queryKey" | "queryFn"
+  > = {},
+) => {
+  return useQuery({
+    queryKey: profileQueryKeys.getById(userId),
+    queryFn: async () => {
+      const result = await fetchProfileById(userId);
       return result;
     },
     enabled: !!userId,

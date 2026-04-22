@@ -30,6 +30,14 @@ export interface TUserCirclesList extends TApiBaseResponse {
   roles: TUserCircleRole[];
 }
 
-export interface TUserAccountConfig extends TServerConfig {}
-export interface TUserAccountConfigResponse extends TServerConfigResponse {}
-export interface TUserCirclesResponse extends TUserCirclesList {}
+export type TUserAccountConfig = TServerConfig;
+export type TUserAccountConfigResponse = TServerConfigResponse;
+export type TUserCirclesResponse = TUserCirclesList;
+
+export interface TFriendListRequest {
+  user_id: string;
+}  
+
+export interface TFriendListResponse  {
+  users: string[];
+}

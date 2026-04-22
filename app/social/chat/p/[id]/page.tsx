@@ -1,5 +1,11 @@
-import { ChatThreadDemo } from "@/app/social/chat/_components/ChatThreadDemo";
+import PrivateChatWrapper from "./PrivateChatWrapper";
 
-export default function PrivateChatPage() {
-  return <ChatThreadDemo threadType="user" />;
+export default async function PrivateChatPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  return <PrivateChatWrapper userId={id} />;
 }

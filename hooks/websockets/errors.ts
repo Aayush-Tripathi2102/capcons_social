@@ -23,7 +23,10 @@ export class EventClientError extends Error implements EventClientErrorShape {
   }
 }
 
-export function toEventClientError(input: unknown, fallback: Partial<EventClientErrorShape> = {}): EventClientError {
+export function toEventClientError(
+  input: unknown,
+  fallback: Partial<EventClientErrorShape> = {},
+): EventClientError {
   if (input instanceof EventClientError) {
     return input;
   }

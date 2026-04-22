@@ -47,7 +47,7 @@ export const API_ENDPOINTS = {
     userDetails: "/auth/user-details",
   },
   profile: {
-    self: "/users/profile",
+    self: "/users/profile/self",
     user: (userId: string) => `/users/profile/${userId}`,
     userBySlug: (slug: string) => `/users/user/${slug}`,
     update: "/users/profile",
@@ -110,6 +110,7 @@ export const API_ENDPOINTS = {
   users: {
     taggable: "/users/taggable",
     interests: "/users/profile/interest",
+    friendList: (userId: string) => `/users/friendlist/${userId}`,
   },
 
   // E-COMMERCE & ORDERS
@@ -181,6 +182,16 @@ export const API_ENDPOINTS = {
   exports: {
     orders: "orders/excelexport",
     products: (circleId: string) => `product/product/excel/${circleId}`,
+  },
+  chats: {
+    chatList: (tab: "room" | "dm") => `/ws/chats/chat-list?tab=${tab}`,
+    chatHistory: (
+      roomId: string,
+      userId: string,
+      skip: number,
+      limit: number,
+    ) =>
+      `/ws/chats/history?room_id=${roomId}&user_id=${userId}&skip=${skip}&limit=${limit}`,
   },
 
   // Websocket
