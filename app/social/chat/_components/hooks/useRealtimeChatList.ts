@@ -177,20 +177,32 @@ export function applyDeleteToChatList(
 ) {
   const deletedIds = new Set(payload.message_ids);
 
-  return threads.map((thread) =>
-    deletedIds.has(thread.latest_message_id)
+  return threads.map((thread) => {
+    if (payload.room_id) {
+      return thread.room_id === payload.room_id
+        ? {
+            ...thread,
+            latest_message: "",
+            has_delete: true,
+            has_media: false,
+          }
+        : thread;
+    }
+
+    return deletedIds.has(thread.latest_message_id)
       ? {
           ...thread,
           latest_message: "",
           has_delete: true,
           has_media: false,
         }
-      : thread,
-  );
+      : thread;
+  });
 }
 
 export function useRealtimeChatList(tab: ChatListTab) {
   const { data: chatList } = useGetChatList(tab);
+  console.log("chat list", chatList);
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const activeUserId = useMemo(
@@ -320,13 +332,15 @@ export function useRealtimeChatList(tab: ChatListTab) {
     });
 
     const offDelete = listenDeletes(client, (payload: DeletePayload) => {
+      console.log("delete payload", payload);
       setThreads((previousThreads) => {
         const sourceThreads = clearActiveThreadUnread(
           previousThreads.length ? previousThreads : baseThreads,
           pathname,
         );
+        console.log("source threads", sourceThreads);
         const nextThreads = applyDeleteToChatList(sourceThreads, payload);
-
+        console.log("next threads", nextThreads);
         if (nextThreads !== sourceThreads) {
           queryClient.setQueryData<TChatListResponse>(
             feedQueryKeys.getChatList(tab),

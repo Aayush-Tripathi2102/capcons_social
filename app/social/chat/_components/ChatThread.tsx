@@ -64,6 +64,7 @@ export function ChatThread({
       };
     }
 
+    console.log(`circle thread id`, threadId);
     if (threadType === "circle" && threadId) {
       return getChatParticipantById(threadId);
     }

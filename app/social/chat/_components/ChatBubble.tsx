@@ -28,11 +28,7 @@ import {
 } from "./utils";
 
 export type { ChatBubbleClusterPosition };
-function MetadataLinkRenderer({
-  linkPreview,
-}: {
-  linkPreview: MediaLink;
-}) {
+function MetadataLinkRenderer({ linkPreview }: { linkPreview: MediaLink }) {
   const { data, isLoading } = useLinkMetadata(linkPreview);
 
   if (isLoading) {
@@ -87,6 +83,7 @@ export function ChatBubble({
   showAuthor?: boolean;
 }) {
   const side = isMe ? "me" : "other";
+  console.log("message", message);
 
   return (
     <div
@@ -192,9 +189,7 @@ export function ChatBubble({
               ) : null}
 
               {message?.linkPreview ? (
-                <MetadataLinkRenderer
-                  linkPreview={message?.linkPreview}
-                />
+                <MetadataLinkRenderer linkPreview={message?.linkPreview} />
               ) : null}
 
               <div
@@ -209,7 +204,7 @@ export function ChatBubble({
             </div>
           </div>
 
-          <div className={chatBubbleActionVariants({ side })}>
+         { !message.deletedForEveryone && <div className={chatBubbleActionVariants({ side })}>
             <Menu>
               <MenuTrigger
                 render={
@@ -226,30 +221,34 @@ export function ChatBubble({
                 align="end"
                 className="w-44 data-menu-item:cursor-pointer!"
               >
-                <MenuItem
-                  disabled={message.deletedForEveryone}
-                  onClick={() => onReply(message)}
-                >
-                  <CornerUpLeft />
-                  Reply
-                </MenuItem>
-                <MenuItem
-                  disabled={message.deletedForEveryone}
-                  onClick={() => onForward(message)}
-                >
-                  <Forward />
-                  Forward
-                </MenuItem>
-                <MenuItem
-                  variant="destructive"
-                  onClick={() => onDelete(message)}
-                >
-                  <Trash2 />
-                  Delete
-                </MenuItem>
+                <>
+                  <MenuItem
+                    disabled={message.deletedForEveryone}
+                    onClick={() => onReply(message)}
+                  >
+                    <CornerUpLeft />
+                    Reply
+                  </MenuItem>
+                  <MenuItem
+                    disabled={message.deletedForEveryone}
+                    onClick={() => onForward(message)}
+                  >
+                    <Forward />
+                    Forward
+                  </MenuItem>
+                </>
+                {isMe && !message.deletedForEveryone && (
+                  <MenuItem
+                    variant="destructive"
+                    onClick={() => onDelete(message)}
+                  >
+                    <Trash2 />
+                    Delete
+                  </MenuItem>
+                )}
               </MenuPopup>
             </Menu>
-          </div>
+          </div>}
         </div>
       </div>
     </div>

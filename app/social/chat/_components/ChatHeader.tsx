@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
-import { ArrowLeft, Bell } from "lucide-react";
+import { ArrowLeft, Bell, Info } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { memo } from "react";
 
@@ -67,7 +67,10 @@ function ChatHeader({
   return (
     <div className="sticky top-0 z-12  border-b  border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 ">
       <div className="flex items-center justify-start h-12.5 gap-4 px-4 py-3">
-        <ArrowLeft className="size-5 cursor-pointer" onClick={() => router.back()} />
+        <ArrowLeft
+          className="size-5 cursor-pointer"
+          onClick={() => router.back()}
+        />
         <div className="flex gap-2 items-center">
           <Avatar className={"size-8"}>
             <EnhancedImage
@@ -82,10 +85,17 @@ function ChatHeader({
             />
             {/* <AvatarFallback className="size-10! bg-amber-200!">LT</AvatarFallback> */}
           </Avatar>
-          <CircleProfileData profile={profile} username={username} type={type} />
+          <CircleProfileData
+            profile={profile}
+            username={username}
+            type={type}
+          />
         </div>
-        <div className="ml-auto flex gap-2 items-center">
-          <ModeToggle />
+        <div className="ml-auto flex gap-0 items-center">
+          {/* <ModeToggle /> */}
+          <Button variant="ghost" className="rounded-full" size="icon">
+            <Info className="size-4" />
+          </Button>
           <Button variant="ghost" className="rounded-full" size="icon">
             <Bell className="size-4" />
           </Button>

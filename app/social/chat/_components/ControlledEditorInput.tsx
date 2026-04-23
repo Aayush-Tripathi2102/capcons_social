@@ -12,14 +12,14 @@ import { Bold, Italic, Strikethrough, Smile } from "lucide-react";
 import { EmojiPicker } from "@/components/posts/_editor/emoji-picker";
 
 export const editorContainerVariants = cva(
-  "group relative flex w-full flex-col overflow-hidden border transition-[background-color,border-color,box-shadow] duration-200",
+  "group relative flex w-full flex-col overflow-hidden border transition-[background-color,border-color,box-shadow] duration-200 bg-transparent!",
   {
     variants: {
       variant: {
         default:
-          "border-border bg-card shadow-xs focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/10",
+          "border-border bg-transparent shadow-xs focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/10",
         subtle:
-          "border-border/60 bg-muted/35 shadow-[inset_0_1px_0_hsl(var(--background))] focus-within:border-primary/35 focus-within:bg-background focus-within:ring-4 focus-within:ring-primary/8",
+          "border-border/60 bg-transparent! backdrop-blur-xs focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/8",
         elevated:
           "border-border/70 bg-background shadow-md shadow-black/5 focus-within:border-primary/35 focus-within:shadow-lg focus-within:shadow-primary/10",
         ghost:
@@ -30,7 +30,7 @@ export const editorContainerVariants = cva(
           "border-border/70 bg-background shadow-sm focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/10",
       },
       size: {
-        sm: "rounded-xl",
+        sm: "rounded-full",
         md: "rounded-[1.35rem]",
         lg: "rounded-[1.7rem]",
       },
@@ -39,10 +39,10 @@ export const editorContainerVariants = cva(
       variant: "default",
       size: "md",
     },
-  }
+  },
 );
 
-const editorMainRowVariants = cva("flex w-full items-end", {
+const editorMainRowVariants = cva("flex w-full items-end bg-transparent!", {
   variants: {
     size: {
       sm: "gap-2",
@@ -56,7 +56,7 @@ const editorMainRowVariants = cva("flex w-full items-end", {
 });
 
 const editorWrapperVariants = cva(
-  "relative min-w-0 grow cursor-text overflow-hidden",
+  "relative min-w-0 grow cursor-text overflow-hidden bg-transparent! backdrop-blur-xs!",
   {
     variants: {
       size: {
@@ -68,7 +68,7 @@ const editorWrapperVariants = cva(
     defaultVariants: {
       size: "md",
     },
-  }
+  },
 );
 
 const editorContentVariants = cva(
@@ -91,11 +91,11 @@ const editorContentVariants = cva(
     defaultVariants: {
       size: "md",
     },
-  }
+  },
 );
 
 const editorPlaceholderVariants = cva(
-  "pointer-events-none absolute truncate text-muted-foreground/70 transition-opacity duration-200",
+  "pointer-events-none absolute truncate text-muted-foreground/70 transition-opacity duration-200 bg-transparent!",
   {
     variants: {
       size: {
@@ -107,10 +107,10 @@ const editorPlaceholderVariants = cva(
     defaultVariants: {
       size: "md",
     },
-  }
+  },
 );
 
-const editorRightSectionVariants = cva("shrink-0 self-end", {
+const editorRightSectionVariants = cva("shrink-0 self-end bg-transparent!", {
   variants: {
     size: {
       sm: "pb-2 pr-2",
@@ -126,12 +126,12 @@ const editorRightSectionVariants = cva("shrink-0 self-end", {
 const editorToolbarVariants = cva("flex items-center border-t", {
   variants: {
     variant: {
-      default: "border-border/60 bg-muted/20",
-      subtle: "border-border/50 bg-background/70",
-      elevated: "border-border/60 bg-muted/10",
-      ghost: "border-transparent bg-transparent",
-      bubble: "border-border/50 bg-muted/15",
-      bordered: "border-border/60 bg-muted/10",
+      default: "border-border/60",
+      subtle: "border-border/50",
+      elevated: "border-border/60",
+      ghost: "border-transparent",
+      bubble: "border-border/50",
+      bordered: "border-border/60",
     },
     size: {
       sm: "gap-1 px-2 py-1.5",
@@ -172,11 +172,12 @@ const editorToolbarButtonVariants = cva(
       size: "md",
       active: false,
     },
-  }
+  },
 );
 
 export interface ControlledEditorInputProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "onSubmit">,
+  extends
+    Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "onSubmit">,
     VariantProps<typeof editorContainerVariants> {
   value?: string;
   onChange?: (text: string, html: string) => void;
@@ -258,14 +259,15 @@ export function ControlledEditorInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      // Enter without Shift = Submit
       if (e.key === "Enter" && !e.shiftKey && editor?.isFocused) {
         e.preventDefault();
         if (editor && onSubmit && !disabled) {
           const text = editor.getText();
           const normalizedText = text.trim();
           const isAllowedToSubmit =
-            typeof canSubmit === "boolean" ? canSubmit : normalizedText.length > 0;
+            typeof canSubmit === "boolean"
+              ? canSubmit
+              : normalizedText.length > 0;
 
           if (isAllowedToSubmit) {
             onSubmit(normalizedText, editor.getHTML());
@@ -273,7 +275,7 @@ export function ControlledEditorInput({
         }
       }
     },
-    [canSubmit, disabled, editor, onSubmit]
+    [canSubmit, disabled, editor, onSubmit],
   );
 
   const insertEmoji = useCallback(
@@ -281,7 +283,7 @@ export function ControlledEditorInput({
       editor?.chain().focus().insertContent(emoji).run();
       setIsEmojiOpen(false);
     },
-    [editor]
+    [editor],
   );
 
   return (
@@ -290,21 +292,16 @@ export function ControlledEditorInput({
         editorContainerVariants({ variant, size }),
         disabled && "pointer-events-none cursor-not-allowed opacity-70",
         className,
-        classNames?.root
+        classNames?.root,
       )}
       onKeyDown={handleKeyDown}
       {...props}
     >
-      <div
-        className={cn(
-          editorMainRowVariants({ size }),
-          classNames?.mainRow
-        )}
-      >
+      <div className={cn(editorMainRowVariants({ size }), classNames?.mainRow)}>
         <div
           className={cn(
             editorWrapperVariants({ size }),
-            classNames?.editorWrapper
+            classNames?.editorWrapper,
           )}
           onFocusCapture={() => setIsFocused(true)}
           onBlurCapture={() => setIsFocused(false)}
@@ -318,7 +315,7 @@ export function ControlledEditorInput({
             <div
               className={cn(
                 editorPlaceholderVariants({ size }),
-                classNames?.placeholder
+                classNames?.placeholder,
               )}
             >
               {placeholder || "Type a message..."}
@@ -329,11 +326,13 @@ export function ControlledEditorInput({
               editor={editor}
               className={cn(
                 editorContentVariants({ size }),
-                classNames?.editor
+                classNames?.editor,
               )}
             />
           ) : (
-            <div className={cn(POST_EDITOR_CONTENT_CLASSNAME, "hidden opacity-0")} />
+            <div
+              className={cn(POST_EDITOR_CONTENT_CLASSNAME, "hidden opacity-0")}
+            />
           )}
         </div>
 
@@ -341,7 +340,7 @@ export function ControlledEditorInput({
           <div
             className={cn(
               editorRightSectionVariants({ size }),
-              classNames?.rightSection
+              classNames?.rightSection,
             )}
           >
             {rightSection}
@@ -353,7 +352,7 @@ export function ControlledEditorInput({
         <div
           className={cn(
             editorToolbarVariants({ size, variant }),
-            classNames?.toolbar
+            classNames?.toolbar,
           )}
         >
           <>
@@ -365,7 +364,7 @@ export function ControlledEditorInput({
                   size,
                   variant,
                   active: Boolean(editor?.isActive("bold")),
-                })
+                }),
               )}
               title="Bold"
               aria-pressed={editor?.isActive("bold") ?? false}
@@ -380,7 +379,7 @@ export function ControlledEditorInput({
                   size,
                   variant,
                   active: Boolean(editor?.isActive("italic")),
-                })
+                }),
               )}
               title="Italic"
               aria-pressed={editor?.isActive("italic") ?? false}
@@ -395,7 +394,7 @@ export function ControlledEditorInput({
                   size,
                   variant,
                   active: Boolean(editor?.isActive("strike")),
-                })
+                }),
               )}
               title="Strikethrough"
               aria-pressed={editor?.isActive("strike") ?? false}
@@ -412,7 +411,7 @@ export function ControlledEditorInput({
                     size,
                     variant,
                     active: Boolean(isEmojiOpen),
-                  })
+                  }),
                 )}
                 title="Emoji"
                 aria-pressed={isEmojiOpen}
@@ -425,7 +424,7 @@ export function ControlledEditorInput({
                     className="fixed inset-0 z-30"
                     onClick={() => setIsEmojiOpen(false)}
                   />
-                  <div className="absolute bottom-full right-0 mb-2 z-40 shadow-xl rounded-xl border bg-card">
+                  <div className="absolute bottom-full right-0 mb-2 z-40 shadow-xl rounded-xl border bg-card backdrop-blur-md">
                     <EmojiPicker onSelect={insertEmoji} />
                   </div>
                 </>

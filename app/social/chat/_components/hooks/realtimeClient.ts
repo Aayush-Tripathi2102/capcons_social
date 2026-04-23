@@ -202,6 +202,7 @@ export function listenMessages(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.send">,
 ) {
+  console.log("listening to messages");
   return subscribe("chat.message.send", currentClient, handler);
 }
 
@@ -209,6 +210,7 @@ export function listenReads(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.read">,
 ) {
+  console.log("listening to reads");
   return subscribe("chat.message.read", currentClient, handler);
 }
 
@@ -216,6 +218,7 @@ export function listenEdits(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.edit">,
 ) {
+  console.log("listening to edits");
   return subscribe("chat.message.edit", currentClient, handler);
 }
 
@@ -223,19 +226,10 @@ export function listenDeletes(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.delete">,
 ) {
+  console.log("listening to deletes");
   return subscribe("chat.message.delete", currentClient, handler);
 }
 
-export async function retryConnectionWithDifferentNonce(
-  currentClient: EventClient<AppRealtimeEventMap>,
-) {
-  clearReconnectTimer();
-  shouldAutoReconnect = false;
-  pendingWsUrl = await generateNonce();
-  await currentClient.disconnect();
-  shouldAutoReconnect = true;
-  return initializeRealtimeClient();
-}
 
 export function createChatSender(
   currentClient: EventClient<AppRealtimeEventMap>,

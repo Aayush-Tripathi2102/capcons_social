@@ -181,12 +181,11 @@ export class WebSocketTransportAdapter<
       const eventMap: Record<string, string> = {
         msg: "chat.message.send", // it emit msg event when user send msg
         dm: "chat.message.send", // it gets dm event when user send msg
-        // room: "chat.message.send",
-        // group: "chat.message.send",
         editmsg: "chat.message.edit", // it emit editmsg event when user edit msg and save changes
         read: "chat.message.read", // it emit read event when user read msg of other person
         rdmsg: "chat.message.read", // it gets rdmsg event when other person read user's msg
-        delmsg: "chat.message.delete", // it emits delmsg event when user delete msg
+        delmsg: "chat.message.delete", // self-echo: sender receives this after deleting
+        dcmsg: "chat.message.delete", // recipient receives this when other user deletes
       };
 
       const mappedEvent = normalizedEnvelope?.type

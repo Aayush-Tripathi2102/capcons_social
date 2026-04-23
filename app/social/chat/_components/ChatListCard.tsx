@@ -8,8 +8,8 @@ import { cva } from "class-variance-authority";
 import { BellOff, Flag, MoreVerticalIcon, Pin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
-import { getChatListHref } from "./useRealtimeChatList";
+import React, { memo } from "react";
+import { getChatListHref } from "./hooks/useRealtimeChatList";
 
 const chatListCardVariants = cva(
   "flex items-center gap-3 rounded-xl px-2 py-2 transition-colors",
@@ -27,7 +27,7 @@ const chatListCardVariants = cva(
   },
 );
 
-export function ChatListCard({ thread }: { thread: TChatListData }) {
+function ChatListCardComp({ thread }: { thread: TChatListData }) {
   const pathname = usePathname();
   const href = getChatListHref(thread);
   const isActive = pathname === href;
@@ -145,3 +145,5 @@ export function ChatListCard({ thread }: { thread: TChatListData }) {
     </Link>
   );
 }
+
+export const ChatListCard = memo(ChatListCardComp);

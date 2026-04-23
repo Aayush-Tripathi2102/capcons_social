@@ -19,13 +19,14 @@ import { cn, generateUUID } from "@/lib/utils";
 
 import {
   createChatSender,
+  deleteMessages,
   getRealtimeClient,
   listenDeletes,
   listenEdits,
   listenMessages,
   listenReads,
   markRead,
-} from "./realtimeClient";
+} from "./hooks/realtimeClient";
 
 import type {
   ChatAttachment,
@@ -68,13 +69,14 @@ function getHistoryMessageStatus(
 
 function mapHistoryMessage(message: TChatHistoryMessage): ChatMessage {
   return {
-    id: message.sender_msg_id || message._id,
+    id: message._id,
     serverMessageId: message._id,
     threadId: message.room_id,
     senderId: message.from,
     isMe: message.isMe,
     text: message.content,
     createdAt: message.sent_at,
+    deletedForEveryone: message.deleted_by_sender,
     status: getHistoryMessageStatus(message),
     attachments: createChatAttachmentsFromObjectLinks(message.object_links),
     linkPreview: createChatLinkPreviewFromText(message.content),
@@ -275,6 +277,9 @@ export function ResolvedChatThread({
   const { mutateAsync: uploadFile } = useUploadFileMulti("useruploaded/posts");
 
   const [localMessages, setLocalMessages] = useState<ChatMessage[]>([]);
+  const [deletedMessageIds, setDeletedMessageIds] = useState<Set<string>>(
+    new Set(),
+  );
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
@@ -306,12 +311,32 @@ export function ResolvedChatThread({
       );
     }
 
+    // Apply deletions that came in via dcmsg/delmsg events.
+    // This covers messages that live only in apiMessages (history) and were
+    // never added to localMessages, so a simple .map() on localMessages
+    // would silently skip them.
+    for (const [, message] of map) {
+      if (
+        deletedMessageIds.has(message.id) ||
+        (message.serverMessageId &&
+          deletedMessageIds.has(message.serverMessageId))
+      ) {
+        map.set(message.id, {
+          ...message,
+          text: "",
+          attachments: [],
+          deletedForEveryone: true,
+          linkPreview: undefined,
+        });
+      }
+    }
+
     return Array.from(map.values()).sort(
       (firstMessage, secondMessage) =>
         new Date(firstMessage.createdAt).getTime() -
         new Date(secondMessage.createdAt).getTime(),
     );
-  }, [apiMessages, localMessages]);
+  }, [apiMessages, localMessages, deletedMessageIds]);
 
   const renderedMessages = useMemo(
     () =>
@@ -464,8 +489,15 @@ export function ResolvedChatThread({
     });
 
     const offDelete = listenDeletes(client, (payload) => {
-      const deletedIds = new Set(payload.message_ids);
+      // Add all incoming deleted IDs to the set — this ensures API messages
+      // (which are never in localMessages) also get marked as deleted.
+      setDeletedMessageIds(
+        (prev) => new Set([...prev, ...payload.message_ids]),
+      );
 
+      // Also update localMessages so WS-received messages in this session
+      // get the full deleted shape immediately.
+      const deletedIds = new Set(payload.message_ids);
       setLocalMessages((previousMessages) =>
         previousMessages.map((message) =>
           deletedIds.has(message.id) ||
@@ -658,7 +690,43 @@ export function ResolvedChatThread({
     }
   };
 
-  const handleDelete = () => {};
+  const handleDelete = async (message: ChatMessage) => {
+    const client = getRealtimeClient();
+
+    if (!client || !roomId) {
+      return;
+    }
+
+    // Collect all IDs this message is known by so we can match it
+    // regardless of whether it came from history (id = _id) or
+    // was received live this session (id = sender_msg_id).
+    const allIds = [
+      message.id,
+      ...(message.serverMessageId ? [message.serverMessageId] : []),
+    ];
+
+    // Optimistic: mark deleted in the shared set (covers apiMessages too)
+    setDeletedMessageIds((prev) => new Set([...prev, ...allIds]));
+
+    try {
+      await deleteMessages(client, {
+        message_ids: [message.serverMessageId ?? message.id],
+        type: threadType === "circle" ? "room" : "dm",
+        room_id: roomId,
+        from: currentUser.id,
+        to: otherPersonUserId,
+      });
+    } catch (error) {
+      console.error("Delete failed:", error);
+      // Rollback
+      setDeletedMessageIds((prev) => {
+        const next = new Set(prev);
+        allIds.forEach((id) => next.delete(id));
+        return next;
+      });
+    }
+  };
+
   const handleForward = () => {};
   const handleReply = () => {};
 
@@ -680,7 +748,7 @@ export function ResolvedChatThread({
           void fetchNextPage();
         }}
         getItemKey={(item) => item.message.id}
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4 scrollbar-hidden"
+        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4 scrollbar-hidden pb-16"
         itemClassName="shrink-0"
         endMessage={null}
         renderItem={({ clusterPosition, message, shouldShowDateDivider }) => {
@@ -713,10 +781,10 @@ export function ResolvedChatThread({
           );
         }}
       />
-      <div ref={endRef} className="h-0 shrink-0" />
+      <div ref={endRef} className="h-0 shrink-0 bg-transparent!" />
 
-      <div className="shrink-0 border-t bg-background p-4 pb-18 lg:pb-4">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3">
+      <div className="shrink-0 absolute bottom-18 lg:bottom-2 w-full bg-transparent!">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 bg-transparent!">
           {realtimeError ? (
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               {realtimeError}
@@ -797,6 +865,7 @@ export function ResolvedChatThread({
             }
             classNames={{
               toolbar: "items-start",
+              editor: "bg-transparent! backdrop-blur-xs! ",
             }}
             className={cn(!isRealtimeReady && "opacity-70")}
           />

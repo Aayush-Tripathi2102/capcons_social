@@ -36,6 +36,10 @@ export type ReadPayload = {
 
 export type DeletePayload = {
   message_ids: string[];
+  type: "dm" | "room";
+  room_id: string;
+  from: string;
+  to: string;
 };
 
 export type SocketEvent =

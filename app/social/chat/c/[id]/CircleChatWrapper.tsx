@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ChatThread } from "../../_components/ChatThread";
 import { useGetChatList } from "@/hooks/api/chat/queries";
-import { initializeRealtimeClient } from "../../_components/realtimeClient";
+import { initializeRealtimeClient } from "../../_components/hooks/realtimeClient";
 
 export default function CircleChatWrapper({ roomId }: { roomId: string }) {
   const { data: circleChatList } = useGetChatList("room");
