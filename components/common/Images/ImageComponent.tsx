@@ -110,10 +110,12 @@ export function ImageComponent({
   images,
   isSingle,
   hasMore,
+  variant = "feed",
 }: {
   images: MediaImage[];
   isSingle: boolean;
   hasMore: boolean;
+  variant?: "feed" | "message";
 }) {
   const photoViewOwnerId = useId();
   const gridClass = useMemo(() => getGridClass(images), [images]);
@@ -137,10 +139,12 @@ export function ImageComponent({
     <PhotoProvider onVisibleChange={handleVisibleChange}>
       <div
         data-media-kind="image"
-        onClick={(e) => !isSingle && e.stopPropagation()}
+        onClick={(e) => {
+          if (!isSingle && variant === "feed") e.stopPropagation();
+        }}
         className={`
-          mt-3
-          ${!isSingle ? "overflow-hidden rounded-2xl border border-border" : ""}
+          ${variant === "feed" ? "mt-3" : "mt-1"}
+          ${!isSingle ? "overflow-hidden rounded-2xl border border-border w-[16rem] sm:w-[20rem] max-w-full" : ""}
           ${gridClass}
         `}
         style={{ contentVisibility: "auto", containIntrinsicSize: "300px" }}

@@ -182,6 +182,7 @@ export class WebSocketTransportAdapter<
         msg: "chat.message.send", // it emit msg event when user send msg
         dm: "chat.message.send", // it gets dm event when user send msg
         editmsg: "chat.message.edit", // it emit editmsg event when user edit msg and save changes
+        edmsg: "chat.message.edit", // broadcast edit event after server updates the message
         read: "chat.message.read", // it emit read event when user read msg of other person
         rdmsg: "chat.message.read", // it gets rdmsg event when other person read user's msg
         delmsg: "chat.message.delete", // self-echo: sender receives this after deleting
@@ -194,9 +195,36 @@ export class WebSocketTransportAdapter<
 
       if (!mappedEvent) return;
 
+      const normalizedPayload =
+        normalizedEnvelope?.type === "edmsg" &&
+        normalizedEnvelope.payload &&
+        typeof normalizedEnvelope.payload === "object"
+          ? {
+              message_id:
+                (
+                  normalizedEnvelope.payload as {
+                    _id?: string;
+                    sender_msg_id?: string;
+                  }
+                )._id ??
+                (
+                  normalizedEnvelope.payload as {
+                    _id?: string;
+                    sender_msg_id?: string;
+                  }
+                ).sender_msg_id ??
+                "",
+              content: (
+                normalizedEnvelope.payload as {
+                  content?: string;
+                }
+              ).content ?? "",
+            }
+          : normalizedEnvelope?.payload;
+
       const envelope = {
         type: mappedEvent,
-        payload: normalizedEnvelope?.payload,
+        payload: normalizedPayload,
       } as SocketEvent;
 
       await this.runtime?.receive(envelope);

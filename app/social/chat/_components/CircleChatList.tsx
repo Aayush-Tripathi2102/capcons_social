@@ -6,8 +6,6 @@ import { useRealtimeChatList } from "./hooks/useRealtimeChatList";
 
 function CircleChatList() {
   const { threads } = useRealtimeChatList("room");
-
-  console.log("circle threads", threads);
   return (
     <div className="flex h-full min-h-0 flex-col gap-1.5">
       {threads.map((thread) => (

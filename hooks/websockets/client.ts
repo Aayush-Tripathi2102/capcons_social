@@ -373,7 +373,7 @@ export class EventClient<
     options: EmitOptions = {},
   ): Promise<EmitResult<TEventMap, TEvent>> {
     const transport = this.requireActiveTransport();
-    const envelope = this.createEnvelope(event, payload);
+    const envelope = this.createEnvelope(event, payload, options);
 
     await this.notifyObservers("onEmit", envelope);
 
@@ -571,10 +571,12 @@ export class EventClient<
   private createEnvelope<TEvent extends EventKey<TEventMap>>(
     event: TEvent,
     payload: TEventMap[TEvent],
+    options?: EmitOptions,
   ): SocketEvent {
     return {
       type: event,
       payload,
+      client_ref: options?.client_ref,
     } as unknown as SocketEvent;
   }
 

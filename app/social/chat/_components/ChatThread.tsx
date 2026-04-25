@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react";
 import {
-  getChatParticipantById,
   type ChatParticipant,
   type ChatThreadType,
 } from "@/app/social/chat/_data/chatData";
@@ -64,9 +63,13 @@ export function ChatThread({
       };
     }
 
-    console.log(`circle thread id`, threadId);
     if (threadType === "circle" && threadId) {
-      return getChatParticipantById(threadId);
+      return {
+        id: threadId,
+        name: "Circle",
+        handle: "circle",
+        avatarUrl: "",
+      };
     }
 
     return undefined;

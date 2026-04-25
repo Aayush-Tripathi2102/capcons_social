@@ -30,7 +30,7 @@ export const editorContainerVariants = cva(
           "border-border/70 bg-background shadow-sm focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/10",
       },
       size: {
-        sm: "rounded-full",
+        sm: "rounded-3xl",
         md: "rounded-[1.35rem]",
         lg: "rounded-[1.7rem]",
       },
@@ -74,11 +74,12 @@ const editorWrapperVariants = cva(
 const editorContentVariants = cva(
   [
     "w-full",
-    "[&_.ProseMirror]:max-h-[18rem]",
+    "[&_.ProseMirror]:max-h-[8rem]",
     "[&_.ProseMirror]:overflow-y-auto",
     "[&_.ProseMirror]:focus:outline-none",
     "[&_.ProseMirror]:break-words",
     "[&_.ProseMirror]:whitespace-pre-wrap",
+    "scrollbar-thin",
   ],
   {
     variants: {
@@ -197,6 +198,7 @@ export interface ControlledEditorInputProps
   charLimit?: number;
   showToolbar?: boolean;
   rightSection?: React.ReactNode;
+  topSection?: React.ReactNode;
   bottomSection?: React.ReactNode;
 }
 
@@ -214,6 +216,7 @@ export function ControlledEditorInput({
   charLimit = 2000,
   showToolbar = false,
   rightSection,
+  topSection,
   bottomSection,
   ...props
 }: ControlledEditorInputProps) {
@@ -230,7 +233,30 @@ export function ControlledEditorInput({
 
   const isEditorReady = Boolean(editor);
   const [isFocused, setIsFocused] = useState(false);
-  const isEmpty = editor?.isEmpty ?? true;
+  const [prevEditor, setPrevEditor] = useState<Editor | null>(null);
+  const [isEmpty, setIsEmpty] = useState(true);
+
+  // Sync internal Tiptap state -> external onChange & internal isEmpty
+  if (editor !== prevEditor) {
+    setPrevEditor(editor);
+    setIsEmpty(editor?.isEmpty ?? true);
+  }
+
+  useEffect(() => {
+    if (!editor) return;
+
+    const handleUpdate = () => {
+      setIsEmpty(editor.isEmpty);
+      if (onChange) {
+        onChange(editor.getText(), editor.getHTML());
+      }
+    };
+    
+    editor.on("update", handleUpdate);
+    return () => {
+      editor.off("update", handleUpdate);
+    };
+  }, [editor, onChange]);
 
   // Sync external value -> internal Tiptap state
   useEffect(() => {
@@ -238,24 +264,12 @@ export function ControlledEditorInput({
     const currentText = editor.getText();
     if (value !== currentText) {
       if (value === "") {
-        editor.commands.clearContent();
+        editor.commands.clearContent(true);
       } else {
-        editor.commands.setContent(value);
+        editor.commands.setContent(value, { emitUpdate: true });
       }
     }
   }, [value, editor]);
-
-  // Sync internal Tiptap state -> external onChange
-  useEffect(() => {
-    if (!editor || !onChange) return;
-    const handleUpdate = () => {
-      onChange(editor.getText(), editor.getHTML());
-    };
-    editor.on("update", handleUpdate);
-    return () => {
-      editor.off("update", handleUpdate);
-    };
-  }, [editor, onChange]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -297,6 +311,7 @@ export function ControlledEditorInput({
       onKeyDown={handleKeyDown}
       {...props}
     >
+      {topSection}
       <div className={cn(editorMainRowVariants({ size }), classNames?.mainRow)}>
         <div
           className={cn(

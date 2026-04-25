@@ -1,4 +1,5 @@
 import React from "react";
+import { ChatRealtimeBridge } from "./_components/ChatRealtimeBridge";
 import ChatSidebar from "./_components/ChatSidebar";
 
 export default function SettingsLayout({
@@ -8,6 +9,7 @@ export default function SettingsLayout({
 }) {
   return (
     <>
+      <ChatRealtimeBridge />
       <div className="max-w-90 w-full lg:w-90 hidden md:block shrink-0 float-right border-r sticky top-0 h-screen overflow-hidden">
         <ChatSidebar />
       </div>

@@ -16,7 +16,13 @@ import { VideoPostVisibilityState, getGridClass } from "./utils";
 import { useVideoAutoPlay } from "./hooks/useVideoAutoPlay";
 import { VideoItem } from "./components/VideoItem";
 
-export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
+export function VideoComponent({
+  videos,
+  variant = "feed",
+}: {
+  videos: MediaVideo[];
+  variant?: "feed" | "message";
+}) {
   const photoViewOwnerId = useId();
   const [state, dispatch] = useReducer(
     videoComponentReducer,
@@ -99,8 +105,8 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
       <div
         ref={isSingle ? setSingleVideoRef : undefined}
         className={`
-          w-full mt-3
-          ${!isSingle ? "overflow-hidden bg-background [&>div]:bg-black dark:[&>div]:bg-muted  rounded-2xl border border-border" : ""}
+          ${variant === "feed" ? "mt-3 w-full" : "mt-1"}
+          ${!isSingle ? "overflow-hidden bg-background [&>div]:bg-black dark:[&>div]:bg-muted rounded-2xl border border-border w-[16rem] sm:w-[20rem] max-w-full" : "w-full"}
           ${gridClass}
         `}
       >
@@ -117,6 +123,7 @@ export function VideoComponent({ videos }: { videos: MediaVideo[] }) {
             state={state}
             dispatch={dispatch}
             singleVisibilityState={getSingleVisibilityState()}
+            variant={variant}
           />
         ))}
       </div>

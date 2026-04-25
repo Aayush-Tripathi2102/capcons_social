@@ -12,7 +12,7 @@ import type {
   ReadPayload,
 } from "@/hooks/api/chat/types";
 import { generateUUID } from "@/lib/utils";
-import { getNonceFn } from "@/hooks/api/chat/queries";
+import { getNonceFn } from "@/hooks/api/chat/realtime";
 
 export interface AppRealtimeEventMap {
   "chat.message.send": MsgPayload;
@@ -202,7 +202,6 @@ export function listenMessages(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.send">,
 ) {
-  console.log("listening to messages");
   return subscribe("chat.message.send", currentClient, handler);
 }
 
@@ -210,7 +209,6 @@ export function listenReads(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.read">,
 ) {
-  console.log("listening to reads");
   return subscribe("chat.message.read", currentClient, handler);
 }
 
@@ -218,7 +216,6 @@ export function listenEdits(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.edit">,
 ) {
-  console.log("listening to edits");
   return subscribe("chat.message.edit", currentClient, handler);
 }
 
@@ -226,10 +223,8 @@ export function listenDeletes(
   currentClient: EventClient<AppRealtimeEventMap>,
   handler: EventHandler<"chat.message.delete">,
 ) {
-  console.log("listening to deletes");
   return subscribe("chat.message.delete", currentClient, handler);
 }
-
 
 export function createChatSender(
   currentClient: EventClient<AppRealtimeEventMap>,
@@ -276,6 +271,7 @@ export function createChatSender(
 
     return currentClient.emit("chat.message.send", payload, {
       immediate: true,
+      client_ref: payload.sender_msg_id,
     });
   };
 }

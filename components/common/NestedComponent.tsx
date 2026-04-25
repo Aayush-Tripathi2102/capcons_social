@@ -45,6 +45,7 @@ export function NestedMedia({
   votedOptionId,
   options,
   totalVotes,
+  variant = "feed",
 }: {
   media: NonNullable<PostProps["data"]["media"]>;
   mediaType?: PostMediaType;
@@ -53,6 +54,7 @@ export function NestedMedia({
   options?: PollOption[];
   votedOptionId?: string | null;
   totalVotes?: number;
+  variant?: "feed" | "message";
 }) {
   if (!media) return null;
 
@@ -65,9 +67,10 @@ export function NestedMedia({
           isSingle={media.images.length === 1}
           hasMore={media.images.length > 4}
           images={media.images}
+          variant={variant}
         />
       );
-    if (media.videos?.length) return <VideoComponent videos={media.videos} />;
+    if (media.videos?.length) return <VideoComponent videos={media.videos} variant={variant} />;
     if (media.audio) return <AudioComponent audio={media.audio} />;
     if (media.doc) return <DocComponent doc={media.doc} />;
     if (media.link) return <LinkComponent link={media.link} />;
@@ -92,17 +95,22 @@ export function NestedMedia({
   const content = renderContent();
   if (!content) return null;
 
+  const isMessage = variant === "message";
   const isVideo = !!media.videos?.length;
 
   return (
     <div
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        if (!isMessage) e.stopPropagation();
+      }}
       className={
-        isSingleImage
+        isMessage
           ? "inline-block max-w-full"
-          : isVideo
-            ? "w-full min-w-75 sm:min-w-100"
-            : "w-full"
+          : isSingleImage
+            ? "inline-block max-w-full"
+            : isVideo
+              ? "w-full min-w-75 sm:min-w-100"
+              : "w-full"
       }
     >
       {content}

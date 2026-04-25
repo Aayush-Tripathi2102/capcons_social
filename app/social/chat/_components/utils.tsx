@@ -148,7 +148,7 @@ export function getReplyPreviewText(message?: ChatMessage) {
     return "This message was deleted";
   }
 
-  return message.text.replace(/\s+/g, " ").trim() || "Message";
+  return message.content.replace(/\s+/g, " ").trim() || "Message";
 }
 
 export function getDeliveryLabel(status: ChatMessage["status"]) {
@@ -157,9 +157,9 @@ export function getDeliveryLabel(status: ChatMessage["status"]) {
       return <Loader2 className="size-3 animate-spin" />;
     case "failed":
       return <AlertCircle className="size-3.5 text-destructive" />;
-    case "read":
-      return null;
+    case "sent":
     case "delivered":
+    case "read":
       return null;
     default:
       return null;

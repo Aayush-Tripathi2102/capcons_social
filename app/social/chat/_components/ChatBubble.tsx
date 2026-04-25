@@ -2,16 +2,16 @@ import {
   type ChatMessage,
   type ChatParticipant,
 } from "@/app/social/chat/_data/chatData";
-import { MediaGrid } from "@/components/posts/_editor/media-grid";
 import { LinkComponent } from "@/components/posts/_components/LinkComponent";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
-import { CornerUpLeft, Forward, MoreVerticalIcon, Trash2 } from "lucide-react";
+import { MoreVerticalIcon, Pencil, Trash2 } from "lucide-react";
 import React from "react";
 import type { MediaLink } from "@/components/posts/_components/type";
 
+import { NestedMedia } from "@/components/common/NestedComponent";
 import {
   chatBubbleActionVariants,
   chatBubbleColumnVariants,
@@ -65,8 +65,7 @@ export function ChatBubble({
   isMe,
   message,
   onDelete,
-  onForward,
-  onReply,
+  onEdit,
   replyAuthor,
   replyMessage,
   showAuthor = false,
@@ -75,15 +74,15 @@ export function ChatBubble({
   clusterPosition: ChatBubbleClusterPosition;
   isMe: boolean;
   message: ChatMessage;
-  onDelete: (message: ChatMessage) => void;
-  onForward: (message: ChatMessage) => void;
-  onReply: (message: ChatMessage) => void;
+  onDelete?: (message: ChatMessage) => void;
+  onForward?: (message: ChatMessage) => void;
+  onReply?: (message: ChatMessage) => void;
+  onEdit?: (message: ChatMessage) => void;
   replyAuthor?: ChatParticipant;
   replyMessage?: ChatMessage;
   showAuthor?: boolean;
 }) {
   const side = isMe ? "me" : "other";
-  console.log("message", message);
 
   return (
     <div
@@ -176,20 +175,27 @@ export function ChatBubble({
                 <p className="text-sm italic leading-6">
                   This message was deleted
                 </p>
-              ) : message.text.trim() ? (
+              ) : message.content.trim() ? (
                 <p className="max-w-full whitespace-pre-line text-sm leading-6 wrap-break-word [word-break:normal]">
-                  {renderLinkedMessageText(message.text, isMe)}
+                  {renderLinkedMessageText(message.content, isMe)}
                 </p>
               ) : null}
 
-              {message.attachments?.length ? (
-                <div className="mt-3 max-w-sm">
-                  <MediaGrid media={message.attachments} />
+              {message.media ? (
+                <div className="overflow-hidden rounded-xl">
+                  <NestedMedia media={message.media} variant="message" />
                 </div>
               ) : null}
 
               {message?.linkPreview ? (
-                <MetadataLinkRenderer linkPreview={message?.linkPreview} />
+                <div
+                  className={cn(
+                    "opacity-80 mb-2",
+                    isMe ? "origin-right" : "origin-left",
+                  )}
+                >
+                  <MetadataLinkRenderer linkPreview={message?.linkPreview} />
+                </div>
               ) : null}
 
               <div
@@ -204,25 +210,25 @@ export function ChatBubble({
             </div>
           </div>
 
-         { !message.deletedForEveryone && <div className={chatBubbleActionVariants({ side })}>
-            <Menu>
-              <MenuTrigger
-                render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    className="justify-center rounded-full"
-                  />
-                }
-              >
-                <MoreVerticalIcon className="size-4" />
-              </MenuTrigger>
-              <MenuPopup
-                align="end"
-                className="w-44 data-menu-item:cursor-pointer!"
-              >
-                <>
-                  <MenuItem
+          {!message.deletedForEveryone ? (
+            <div className={chatBubbleActionVariants({ side })}>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      className="justify-center rounded-full"
+                    />
+                  }
+                >
+                  <MoreVerticalIcon className="size-4" />
+                </MenuTrigger>
+                <MenuPopup
+                  align="end"
+                  className="w-44 data-menu-item:cursor-pointer!"
+                >
+                  {/* <MenuItem
                     disabled={message.deletedForEveryone}
                     onClick={() => onReply(message)}
                   >
@@ -235,20 +241,28 @@ export function ChatBubble({
                   >
                     <Forward />
                     Forward
-                  </MenuItem>
-                </>
-                {isMe && !message.deletedForEveryone && (
-                  <MenuItem
-                    variant="destructive"
-                    onClick={() => onDelete(message)}
-                  >
-                    <Trash2 />
-                    Delete
-                  </MenuItem>
-                )}
-              </MenuPopup>
-            </Menu>
-          </div>}
+                  </MenuItem> */}
+                  {isMe ? (
+                    <>
+                      <MenuItem
+                        onClick={() => onEdit?.(message)}
+                      >
+                        <Pencil />
+                        Edit
+                      </MenuItem>
+                      <MenuItem
+                        variant="destructive"
+                        onClick={() => onDelete?.(message)}
+                      >
+                        <Trash2 />
+                        Delete
+                      </MenuItem>
+                    </>
+                  ) : null}
+                </MenuPopup>
+              </Menu>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

@@ -53,21 +53,25 @@ export type SocketEvent =
       type: "msg" | "dm" | "room" | "group";
       payload: MsgPayload;
       server_seq?: number;
+      client_ref?: string;
     }
   | {
-      type: "editmsg";
+      type: "editmsg" | "edmsg";
       payload: EditMsgPayload;
       server_seq?: number;
+      client_ref?: string;
     }
   | {
       type: "read" | "rdmsg";
       payload: ReadPayload;
       server_seq?: number;
+      client_ref?: string;
     }
   | {
       type: "delmsg";
       payload: DeletePayload;
       server_seq?: number;
+      client_ref?: string;
     };
 
 
@@ -135,6 +139,7 @@ export interface EmitOptions {
   source?: string;
   metadata?: Record<string, unknown>;
   immediate?: boolean;
+  client_ref?: string;
 }
 
 export interface EmitResult<

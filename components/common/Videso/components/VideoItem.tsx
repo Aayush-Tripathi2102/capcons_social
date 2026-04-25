@@ -38,6 +38,7 @@ export const VideoItem = memo(function VideoItem({
   state,
   dispatch,
   singleVisibilityState,
+  variant = "feed",
 }: {
   video: MediaVideo;
   index: number;
@@ -49,6 +50,7 @@ export const VideoItem = memo(function VideoItem({
   state: typeof initialVideoComponentState;
   dispatch: Dispatch<Parameters<typeof videoComponentReducer>[1]>;
   singleVisibilityState: VideoPostVisibilityState;
+  variant?: "feed" | "message";
 }) {
   return (
     <PhotoView
@@ -75,6 +77,7 @@ export const VideoItem = memo(function VideoItem({
         state={state}
         dispatch={dispatch}
         singleVisibilityState={singleVisibilityState}
+        variant={variant}
       />
     </PhotoView>
   );
@@ -92,6 +95,7 @@ const VideoItemFrame = forwardRef<
     dispatch: Dispatch<Parameters<typeof videoComponentReducer>[1]>;
     singleVisibilityState: VideoPostVisibilityState;
     onClick?: React.MouseEventHandler<HTMLElement>;
+    variant?: "feed" | "message";
   }
 >(function VideoItemFrame(
   {
@@ -104,6 +108,7 @@ const VideoItemFrame = forwardRef<
     dispatch,
     singleVisibilityState,
     onClick,
+    variant = "feed",
   },
   ref,
 ) {
@@ -117,24 +122,29 @@ const VideoItemFrame = forwardRef<
     [index, videos],
   );
   const singleVideoMaxHeight = useMemo(
-    () => getSingleVideoMaxHeight(intrinsicAspectRatio),
-    [intrinsicAspectRatio],
+    () => (variant === "message" ? 28 : getSingleVideoMaxHeight(intrinsicAspectRatio)),
+    [intrinsicAspectRatio, variant],
   );
   const style = useMemo(
-    () =>
-      isSingle
+    () => {
+      return isSingle
         ? {
             aspectRatio: intrinsicAspectRatio ?? "4/3",
-            width: intrinsicAspectRatio
-              ? `min(100%, calc(${singleVideoMaxHeight}rem * ${intrinsicAspectRatio}))`
-              : "100%",
+            width: variant === "message"
+              ? intrinsicAspectRatio
+                ? `max(14rem, min(20rem, calc(${singleVideoMaxHeight}rem * ${intrinsicAspectRatio})))`
+                : "20rem"
+              : intrinsicAspectRatio
+                ? `calc(${singleVideoMaxHeight}rem * ${intrinsicAspectRatio})`
+                : "100%",
             maxWidth: "100%",
             maxHeight: `${singleVideoMaxHeight}rem`,
           }
         : {
             aspectRatio,
-          },
-    [aspectRatio, intrinsicAspectRatio, isSingle, singleVideoMaxHeight],
+          };
+    },
+    [aspectRatio, intrinsicAspectRatio, isSingle, singleVideoMaxHeight, variant],
   );
 
   const openLightbox: React.MouseEventHandler<HTMLElement> = (event) => {

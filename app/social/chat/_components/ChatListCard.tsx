@@ -9,7 +9,7 @@ import { BellOff, Flag, MoreVerticalIcon, Pin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { memo } from "react";
-import { getChatListHref } from "./hooks/useRealtimeChatList";
+import { getChatListHref } from "./hooks/chatRoute";
 
 const chatListCardVariants = cva(
   "flex items-center gap-3 rounded-xl px-2 py-2 transition-colors",

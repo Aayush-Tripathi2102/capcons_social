@@ -1,3 +1,5 @@
+import type { ChatMessage } from "@/app/social/chat/_data/chatData";
+
 export type BaseMessage = {
   _id?: string;
   from: string;
@@ -46,22 +48,22 @@ export type SocketEvent =
   | {
       type: "msg" | "dm" | "room" | "group";
       payload: MsgPayload;
-      server_seq?: number;
+      client_ref: string;
     }
   | {
-      type: "editmsg";
+      type: "editmsg" | "edmsg";
       payload: EditMsgPayload;
-      server_seq?: number;
+      client_ref: string;
     }
   | {
       type: "read" | "rdmsg";
       payload: ReadPayload;
-      server_seq?: number;
+      client_ref: string;
     }
   | {
       type: "delmsg";
       payload: DeletePayload;
-      server_seq?: number;
+      client_ref: string;
     };
 
 type AckSuccessPayload = {
@@ -91,6 +93,33 @@ export type TGetNonceResponse = {
 
 export type TCreateDmResponse = {
   room_id: string;
+};
+
+export type TDynamicChatListRequest = {
+  tab: "room" | "dm";
+  search?: string;
+};
+
+export type TSendMsgPayload = {
+  tab: "room" | "dm";
+  room_id: string;
+  to: string;
+  content: string;
+  object_links?: string[];
+  sender_msg_id?: string;
+};
+
+export type TDeleteMessageMutationPayload = {
+  tab: "room" | "dm";
+  room_id: string;
+  message_ids: string[];
+};
+
+export type TEditMessageMutationPayload = {
+  tab: "room" | "dm";
+  room_id: string;
+  message_id: string;
+  content: string;
 };
 
 export interface TChatListData {
@@ -129,7 +158,7 @@ export interface TChatHistoryApiMessage {
   type: "dm" | "room";
   sender_msg_id: string;
   sent_at: string;
-  delivered_at?: string;
+  delivered_at: string;
   read_at?: string;
   deleted_by_sender: boolean;
 }
@@ -151,7 +180,7 @@ export type TChatHistoryApiResponse = {
 
 export type TChatHistoryResponse = {
   data: {
-    messages: TChatHistoryMessage[] | [];
+    messages: ChatMessage[] | [];
     unread_count: number;
     target_name: string;
     target_pfp: string;
