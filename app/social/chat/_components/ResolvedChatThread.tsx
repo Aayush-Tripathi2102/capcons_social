@@ -8,7 +8,6 @@ import { AttachmentCleanupBridge } from "@/app/social/chat/_components/Attachmen
 import { ControlledEditorInput } from "@/app/social/chat/_components/ControlledEditorInput";
 import { PendingChatEditGuard } from "@/app/social/chat/_components/PendingChatEditGuard";
 import ChatHeader from "@/app/social/chat/_components/ChatHeader";
-import { ChatBubble } from "@/app/social/chat/_components/ChatBubble";
 import { MediaGrid } from "@/components/posts/_editor/media-grid";
 import { InfiniteScroll } from "@/components/feed/components/InfiniteScroll";
 import { cn, generateUUID } from "@/lib/utils";
@@ -17,6 +16,7 @@ import type {
   ChatThreadType,
 } from "@/app/social/chat/_data/chatData";
 import { useResolvedChatThread } from "./hooks/useResolvedChatThread";
+import { ChatBubble } from "./ChatBubble";
 
 export function ResolvedChatThread({
   currentUser,
@@ -75,7 +75,6 @@ export function ResolvedChatThread({
       />
       <PendingChatEditGuard when={isEditing} onDiscard={handleCancelEdit} />
       <ChatHeader
-        profile={otherParticipant}
         username={otherPersonUserId}
         type={threadType}
       />
@@ -99,7 +98,6 @@ export function ResolvedChatThread({
           dateDividerLabel,
           isMe,
           message,
-          showAuthor,
         }) => {
           return (
             <React.Fragment key={generateUUID()}>
@@ -120,7 +118,7 @@ export function ResolvedChatThread({
                 onForward={handleForward}
                 onReply={handleReply}
                 onEdit={handleEditStart}
-                showAuthor={showAuthor}
+                showAuthor={false}
               />
             </React.Fragment>
           );
@@ -134,7 +132,7 @@ export function ResolvedChatThread({
         className="h-0 shrink-0 bg-transparent!"
       />
 
-      <div className="shrink-0 absolute bottom-18 lg:bottom-2 w-full bg-transparent!">
+      <div className="shrink-0 absolute bottom-18 lg:bottom-4 w-full bg-transparent!">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 bg-transparent!">
           {realtimeError ? (
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -172,7 +170,7 @@ export function ResolvedChatThread({
             showToolbar={false}
             topSection={
               editingMessage ? (
-                <div className="flex w-full items-center justify-between rounded-t-xl bg-background/5 px-3 py-2 text-xs text-muted-foreground border-b border-border/50">
+                <div className="flex w-full items-center justify-between rounded-t-xl bg-background/5 px-3 py-2 text-xs text-muted-foreground border-b border-primary/30!">
                   <span>Editing message</span>
                   <button
                     type="button"
@@ -232,7 +230,6 @@ export function ResolvedChatThread({
             }
             classNames={{
               toolbar: "items-start",
-              editor: "bg-transparent! backdrop-blur-xs! ",
             }}
             className={cn(!isRealtimeReady && "opacity-70")}
           />

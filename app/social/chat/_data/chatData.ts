@@ -27,7 +27,7 @@ export interface ChatForwardedFrom {
   handle?: string;
 }
 
-export interface ChatMessage {
+export type ChatMessage = {
   id: string;
   serverMessageId?: string;
   roomId: string;
@@ -44,7 +44,10 @@ export interface ChatMessage {
   forwardedFrom?: ChatForwardedFrom;
   deletedForEveryone?: boolean;
   linkPreview?: MediaLink;
-}
+} & (
+  | { chatType: "dm" }
+  | { chatType: "group"; username?: string; pfp?: string; userId?: string }
+);
 
 export interface ChatThread {
   id: string;

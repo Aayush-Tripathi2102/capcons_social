@@ -12,7 +12,7 @@ import type {
   TChatHistoryApiMessage,
 } from "@/hooks/api/chat/types";
 import { generateUUID } from "@/lib/utils";
-
+import { fetchProfileById } from "../../profile/queries";
 
 // This function is used to get the status of the message from the payload
 export function getMessageStatusFromPayload(message: {
@@ -31,6 +31,22 @@ export function getMessageStatusFromPayload(message: {
 }
 
 
+
+export const chatGroupHistoryMessagesMeta = async (
+  from: string,
+): Promise<{
+  username: string;
+  pfp: string;
+  userId: string;
+}> => {
+  const { data: user } = await fetchProfileById(from);
+  return {
+    username: user.name ?? "",
+    pfp: user.pfp_url ?? "",
+    userId: from,
+  };
+};
+
 // This function is used to check if the message matches the id
 // We use this function to check if the message matches the id and serverMessageId
 export function doesChatMessageMatchId(
@@ -44,11 +60,12 @@ export function doesChatMessageMatchId(
 // We use this function to map the data from the API to our ChatMessage interface which is used in the UI
 // TChatHistoryApiMessage is the data from the API
 // ChatMessage is the data that we use in our UI
-export function mapHistoryMessageToChatMessage(
+export async function mapHistoryMessageToChatMessage(
   message: TChatHistoryApiMessage,
   currentUserId: string,
-): ChatMessage {
-  return {
+): Promise<ChatMessage> {
+  const chatType = message.type === "dm" ? "dm" : "group";
+  const base = {
     id: message.sender_msg_id || message._id || generateUUID(),
     serverMessageId: message._id,
     roomId: message.room_id,
@@ -61,13 +78,28 @@ export function mapHistoryMessageToChatMessage(
     media: createChatMediaFromObjectLinks(message.object_links),
     linkPreview: createChatLinkPreviewFromText(message.content),
   };
+
+  if (chatType === "group") {
+    const meta = await chatGroupHistoryMessagesMeta(message.from);
+    return {
+      ...base,
+      chatType: "group",
+      ...meta,
+    } as ChatMessage;
+  }
+
+  return {
+    ...base,
+    chatType: "dm",
+  } as ChatMessage;
 }
 
-export function mapRealtimeMessageToChatMessage(
+export async function mapRealtimeMessageToChatMessage(
   payload: MsgPayload,
   currentUserId: string,
-): ChatMessage {
-  return {
+): Promise<ChatMessage> {
+  const chatType = payload.type === "dm" ? "dm" : "group";
+  const base = {
     id: payload.sender_msg_id || payload._id || generateUUID(),
     serverMessageId: payload._id,
     roomId: payload.room_id,
@@ -80,6 +112,20 @@ export function mapRealtimeMessageToChatMessage(
     media: createChatMediaFromObjectLinks(payload.object_links),
     linkPreview: createChatLinkPreviewFromText(payload.content),
   };
+
+  if (chatType === "group") {
+    const meta = await chatGroupHistoryMessagesMeta(payload.from);
+    return {
+      ...base,
+      chatType: "group",
+      ...meta,
+    } as ChatMessage;
+  }
+
+  return {
+    ...base,
+    chatType: "dm",
+  } as ChatMessage;
 }
 
 function getMergedStatus(
@@ -117,7 +163,10 @@ export function mergeChatMessages(
   baseMessage: ChatMessage,
   overrideMessage: ChatMessage,
 ): ChatMessage {
-  return {
+  const chatType =
+    overrideMessage.chatType ?? baseMessage.chatType ?? "dm";
+
+  const mergedBase = {
     ...baseMessage,
     ...overrideMessage,
     status:
@@ -127,6 +176,26 @@ export function mergeChatMessages(
     media: overrideMessage.media ?? baseMessage.media,
     linkPreview: overrideMessage.linkPreview ?? baseMessage.linkPreview,
   };
+
+  if (chatType === "group") {
+    const overrideGroup =
+      overrideMessage.chatType === "group" ? overrideMessage : undefined;
+    const baseGroup =
+      baseMessage.chatType === "group" ? baseMessage : undefined;
+
+    return {
+      ...mergedBase,
+      chatType: "group",
+      username: overrideGroup?.username ?? baseGroup?.username ?? "",
+      pfp: overrideGroup?.pfp ?? baseGroup?.pfp ?? "",
+      userId: overrideGroup?.userId ?? baseGroup?.userId ?? mergedBase.senderId,
+    } as ChatMessage;
+  }
+
+  return {
+    ...mergedBase,
+    chatType: "dm",
+  } as ChatMessage;
 }
 
 export function upsertChatMessage(

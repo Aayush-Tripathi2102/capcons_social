@@ -10,10 +10,25 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { MessagesSquare } from "lucide-react";
 import React, { useState } from "react";
 import { EmptyChatInbox } from "./EmptyChatInbox";
-import PrivateChatList from "./PrivateChatList";
-import CircleChatList from "./CircleChatList";
 import { useGetChatListUnreadCount } from "@/hooks/api/chat/queries";
+import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
+import ChatListSkeleton from "@/app/social/chat/_skeletons/ChatListSkeleton";
 import FriendsList from "./FriendsList";
+import { Button } from "@/components/ui/button";
+
+const CircleChatList = dynamic(
+  () => import("@/app/social/chat/_components/CircleChatList"),
+  {
+    loading: () => <ChatListSkeleton />,
+  },
+);
+const PrivateChatList = dynamic(
+  () => import("@/app/social/chat/_components/PrivateChatList"),
+  {
+    loading: () => <ChatListSkeleton />,
+  },
+);
 
 export default function ChatSidebar() {
   const privateUnreadCount = useGetChatListUnreadCount("dm");
@@ -21,6 +36,13 @@ export default function ChatSidebar() {
   const isPrivateChatEmpty = false;
   const isCircleChatEmpty = false;
   const [isFriendListOpen, setIsFriendListOpen] = useState(false);
+  const pathname = usePathname();
+  const activeTab =
+    pathname.split("/")[3] === "c"
+      ? "circles"
+      : pathname.split("/")[3] === "p"
+        ? "private"
+        : "private";
 
   const toggleFriendList = () => {
     setIsFriendListOpen((prev) => !prev);
@@ -33,11 +55,10 @@ export default function ChatSidebar() {
       ) : (
         <div className="pt-4 px-2.5 flex flex-col h-full gap-4">
           <div className="flex items-center justify-between shrink-0">
-            <span className="text-sm md:text-base font-medium">Messages</span>
-            <MessagesSquare
-              className="size-4 md:size-5"
-              onClick={toggleFriendList}
-            />
+            <span className="text-sm font-medium">Messages</span>
+            <Button variant="ghost" size={"icon-sm"} onClick={toggleFriendList}>
+              <MessagesSquare />
+            </Button>
           </div>
           <div className="shrink-0">
             <InputGroup>
@@ -55,7 +76,7 @@ export default function ChatSidebar() {
           </div>
 
           <Tabs
-            defaultValue="private"
+            defaultValue={activeTab}
             className="flex flex-col flex-1 min-h-0 gap-2"
           >
             <TabsList

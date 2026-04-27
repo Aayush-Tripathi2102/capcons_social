@@ -4,11 +4,21 @@ import type { ChatMessage } from "@/app/social/chat/_data/chatData";
 import { useQuery } from "@tanstack/react-query";
 import type { MediaLink } from "@/components/posts/_components/type";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { RiCheckDoubleFill, RiCheckFill, RiCheckLine } from "react-icons/ri";
-import { IoCheckmarkDoneOutline, IoCheckmarkSharp } from "react-icons/io5";
 import { cn } from "@/lib/utils";
 
 export type ChatBubbleClusterPosition = "single" | "top" | "middle" | "bottom";
+
+export const chatBubbleAvatarVariants = cva(
+  "flex items-center gap-2 shrink-0 select-none",
+  {
+    variants: {
+      side: {
+        me: "order-last ml-2",
+        other: "order-first mr-2",
+      },
+    },
+  },
+);
 
 export const chatBubbleRowVariants = cva("flex w-full", {
   variants: {
@@ -29,25 +39,37 @@ export const chatBubbleColumnVariants = cva("flex min-w-0 flex-col gap-1", {
 });
 
 export const chatBubbleShellVariants = cva(
-  "group/chat-bubble relative flex min-w-0 max-w-full items-end",
+  "group/chat-bubble relative flex min-w-0 max-w-full",
   {
     variants: {
       side: {
         me: "justify-end",
         other: "justify-start",
       },
+      cluster: {
+        single: "items-end",
+        top: "items-end",
+        middle: "items-start",
+        bottom: "items-start",
+      },
+    },
+    defaultVariants: {
+      cluster: "single",
     },
   },
 );
 
-export const chatBubbleContentVariants = cva("flex min-w-0 max-w-full flex-col", {
-  variants: {
-    side: {
-      me: "items-end",
-      other: "items-start",
+export const chatBubbleContentVariants = cva(
+  "flex min-w-0 max-w-full flex-col",
+  {
+    variants: {
+      side: {
+        me: "items-end",
+        other: "items-start",
+      },
     },
   },
-});
+);
 
 export const chatBubbleActionVariants = cva(
   "absolute bottom-1 opacity-0 transition-opacity group-hover/chat-bubble:opacity-100",
@@ -92,8 +114,16 @@ export const chatBubbleSurfaceVariants = cva(
       { side: "other", cluster: "single", className: "rounded-bl-none" },
       { side: "other", cluster: "middle", className: "rounded-tl-none" },
       { side: "other", cluster: "bottom", className: "rounded-tl-none" },
-      { deleted: true, side: "me", className: "bg-muted text-muted-foreground" },
-      { deleted: true, side: "other", className: "bg-muted text-muted-foreground" },
+      {
+        deleted: true,
+        side: "me",
+        className: "bg-muted text-muted-foreground",
+      },
+      {
+        deleted: true,
+        side: "other",
+        className: "bg-muted text-muted-foreground",
+      },
     ],
   },
 );
@@ -113,7 +143,10 @@ export const chatReplyPreviewVariants = cva(
 export const urlMatcher = /(https?:\/\/[^\s]+)/g;
 export const singleUrlMatcher = /^https?:\/\/[^\s]+$/;
 
-export function renderLinkedMessageText(text: string, isItMe: boolean): React.ReactNode[] {
+export function renderLinkedMessageText(
+  text: string,
+  isItMe: boolean,
+): React.ReactNode[] {
   return text.split(urlMatcher).map((chunk, index) => {
     if (!chunk) {
       return null;
@@ -173,11 +206,11 @@ export function useLinkMetadata(linkPreview: MediaLink) {
     queryKey: ["metadata", url],
     queryFn: async () => {
       if (!url) return linkPreview;
-      
+
       const res = await fetch(`/api/metadata?url=${encodeURIComponent(url)}`);
       if (!res.ok) throw new Error("Fetch failed");
       const data = await res.json();
-      
+
       if (data && !data.error) {
         return {
           url: data.url || url,
@@ -190,6 +223,6 @@ export function useLinkMetadata(linkPreview: MediaLink) {
       return { url, title, description, thumbnail, domain };
     },
     enabled: !!url,
-    staleTime: 1000 * 60 * 60, // 1 hour caching
+    staleTime: 1000 * 60 * 60,
   });
 }

@@ -11,7 +11,7 @@ import { formatNumber } from "@/lib/utils/format";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProfileStats() {
-  const { data: userData, isLoading } = useProfileContext();
+  const { data: userData, isLoading, type } = useProfileContext();
   const user = userData;
 
   if (isLoading) {
@@ -38,9 +38,14 @@ export function ProfileStats() {
       href: `/profile/${user?.slug}/posts`,
     },
     {
-      count: user?.members_count ?? 0,
-      label: "Members",
+      count: user?.friend_count ?? 0,
+      label: type === "circle" ? "Members" : "Friends",
       href: `/profile/${user?.slug}/members`,
+    },
+    {
+      count: user?.follower_count ?? 0,
+      label: "Followers",
+      href: `/profile/${user?.slug}/followers`,
     },
   ] as const;
 

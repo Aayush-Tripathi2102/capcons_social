@@ -12,18 +12,18 @@ import { Bold, Italic, Strikethrough, Smile } from "lucide-react";
 import { EmojiPicker } from "@/components/posts/_editor/emoji-picker";
 
 export const editorContainerVariants = cva(
-  "group relative flex w-full flex-col overflow-hidden border transition-[background-color,border-color,box-shadow] duration-200 bg-transparent!",
+  "group relative flex w-full flex-col overflow-hidden border transition-[background-color,border-color,box-shadow] duration-200 bg-secondary!",
   {
     variants: {
       variant: {
         default:
-          "border-border bg-transparent shadow-xs focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/10",
+          "border-border bg-background shadow-xs focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/10",
         subtle:
-          "border-border/60 bg-transparent! backdrop-blur-xs focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/8",
+          "border-border bg-background! focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/8",
         elevated:
           "border-border/70 bg-background shadow-md shadow-black/5 focus-within:border-primary/35 focus-within:shadow-lg focus-within:shadow-primary/10",
         ghost:
-          "border-transparent bg-transparent shadow-none focus-within:border-border/50 focus-within:bg-muted/25",
+          "border-transparent bg-background shadow-none focus-within:border-border/50 focus-within:bg-muted/25",
         bubble:
           "border-border/60 bg-background/95 shadow-sm focus-within:border-primary/40 focus-within:ring-4 focus-within:ring-primary/10",
         bordered:
@@ -42,7 +42,7 @@ export const editorContainerVariants = cva(
   },
 );
 
-const editorMainRowVariants = cva("flex w-full items-end bg-transparent!", {
+const editorMainRowVariants = cva("flex w-full items-end bg-background!", {
   variants: {
     size: {
       sm: "gap-2",
@@ -56,7 +56,7 @@ const editorMainRowVariants = cva("flex w-full items-end bg-transparent!", {
 });
 
 const editorWrapperVariants = cva(
-  "relative min-w-0 grow cursor-text overflow-hidden bg-transparent! backdrop-blur-xs!",
+  "relative min-w-0 grow cursor-text overflow-hidden bg-background!",
   {
     variants: {
       size: {
@@ -96,7 +96,7 @@ const editorContentVariants = cva(
 );
 
 const editorPlaceholderVariants = cva(
-  "pointer-events-none absolute truncate text-muted-foreground/70 transition-opacity duration-200 bg-transparent!",
+  "pointer-events-none absolute truncate text-muted-foreground/70 transition-opacity duration-200 bg-background!",
   {
     variants: {
       size: {
@@ -111,7 +111,7 @@ const editorPlaceholderVariants = cva(
   },
 );
 
-const editorRightSectionVariants = cva("shrink-0 self-end bg-transparent!", {
+const editorRightSectionVariants = cva("shrink-0 self-end bg-background!", {
   variants: {
     size: {
       sm: "pb-2 pr-2",

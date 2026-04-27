@@ -380,7 +380,7 @@ export function useResolvedChatThread({
 
       await deleteMessages(client, {
         message_ids: [message.serverMessageId ?? message.id],
-        type: threadType === "circle" ? "room" : "dm",
+        type: threadType === "circle" ? "group" : "dm",
         room_id: roomId,
         from: currentUser.id,
         to: otherPersonUserId,
@@ -419,6 +419,8 @@ export function useResolvedChatThread({
     clearComposerAttachments();
   };
 
+  const handleReport = () => {};
+
   return {
     attachmentError,
     attachments,
@@ -436,6 +438,7 @@ export function useResolvedChatThread({
     handleRemoveAttachment,
     handleReply,
     handleSend,
+    handleReport,
     hasNextPage,
     isFetchingNextPage,
     messages,

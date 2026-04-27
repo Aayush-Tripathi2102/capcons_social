@@ -35,7 +35,6 @@ export function ChatThread({
   const { data: targetProfileUI } = useGetProfileById(recipientId, {
     enabled: Boolean(recipientId) && threadType === "user",
   });
-
   const currentUser = useMemo<ChatParticipant | undefined>(() => {
     if (!user?.data) {
       return undefined;
@@ -48,6 +47,11 @@ export function ChatThread({
       avatarUrl: user.data.profile_picture || "",
     };
   }, [user]);
+
+  console.log("userId", userId);
+  console.log("targetIdOverride", targetIdOverride);
+  console.log("threadId", threadId);
+  console.log("recipientId", recipientId);
 
   const otherParticipant = useMemo<ChatParticipant | undefined>(() => {
     if (otherParticipantOverride) {

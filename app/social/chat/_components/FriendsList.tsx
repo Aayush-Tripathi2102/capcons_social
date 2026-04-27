@@ -6,31 +6,14 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { MessagesSquare } from "lucide-react";
 import React from "react";
-import { TProfileUI, useGetFriendListTransformed } from "@/hooks/api";
-import { EnhancedImage } from "@/components/ehnanceImage";
-import Link from "next/link";
+import {  useGetFriendListTransformed } from "@/hooks/api";
+import dynamic from "next/dynamic";
+import ChatListSkeleton from "../_skeletons/ChatListSkeleton";
+import { Button } from "@/components/ui/button";
 
-function FriendCard({ friend }: { friend: TProfileUI }) {
-  return (
-    <Link href={`/social/chat/p/${friend.id}`} className="w-full">
-      <div className="flex items-center justify-start gap-3 rounded-xl hover:bg-muted cursor-pointer px-2 py-2 transition-colors">
-        <div>
-          <EnhancedImage
-            alt={friend.name}
-            src={friend.profile_picture}
-            className="size-11 rounded-full object-cover"
-            width={44}
-            height={44}
-          />
-        </div>
-        <div className="flex flex-col">
-          <span className="text-xs md:text-sm font-medium">{friend.name}</span>
-          <span className="text-xs text-primary">@{friend.username}</span>
-        </div>
-      </div>
-    </Link>
-  );
-}
+const FriendCard = dynamic(() => import("@/app/social/chat/_components/FriendCard").then(module => module.FriendCard), {
+  loading: () => <ChatListSkeleton />,
+});
 
 export default function FriendsList({
   toggleFriendList,
@@ -43,11 +26,10 @@ export default function FriendsList({
   return (
     <div className="pt-4 px-2.5 flex flex-col h-full gap-4">
       <div className="flex items-center justify-between shrink-0">
-        <span className="text-sm md:text-base font-medium">Friends</span>
-        <MessagesSquare
-          className="size-4 md:size-5"
-          onClick={toggleFriendList}
-        />
+        <span className="text-sm font-medium">Friends</span>
+        <Button variant="ghost" size={"icon-sm"} onClick={toggleFriendList}>
+          <MessagesSquare />
+        </Button>
       </div>
       <div className="shrink-0">
         <InputGroup>

@@ -26,11 +26,14 @@ import {
 } from "./utils/chatRealtimeHooks";
 import { getNonceFn } from "./realtime";
 import type {
+  TChatHistoryApiResponse,
   TChatHistoryRequest,
+  TChatHistoryResponse,
   TDeleteMessageMutationPayload,
   TEditMessageMutationPayload,
   TSendMsgPayload,
 } from "./types";
+import { fetchProfileById, useGetProfileById } from "../profile/queries";
 
 export { getNonceFn } from "./realtime";
 export {
@@ -83,6 +86,7 @@ export const useGetChatListUnreadCount = (tab: "room" | "dm") => {
     0,
   );
 };
+
 
 export const useGetChatHistory = (
   payload: Omit<TChatHistoryRequest, "skip">,

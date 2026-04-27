@@ -55,17 +55,16 @@ export default function CircleChatWrapper({ roomId }: { roomId: string }) {
       </div>
     );
   }
-
   return (
     <div className="h-full w-full">
       <ChatThread
         threadType="circle"
         roomId={roomId}
-        targetIdOverride={matchedThread?.target_id}
+        targetIdOverride={matchedThread?.circle_id}
         otherParticipantOverride={
           matchedThread
             ? {
-                id: matchedThread.target_id,
+                id: matchedThread.circle_id ?? '',
                 name: matchedThread.author_name,
                 handle: matchedThread.target_id,
                 avatarUrl: matchedThread.author_pfp,

@@ -56,7 +56,7 @@ export function useChatRealtimeBridge() {
     
     // Listens for new incoming messages and patch the chat list and thread cache.
     const offMessage = listenMessages(client, (payload) => {
-      patchIncomingMessageCache(queryClient, payload, {
+      void patchIncomingMessageCache(queryClient, payload, {
         activeUserId,
         isActiveThread: isActive,
       });

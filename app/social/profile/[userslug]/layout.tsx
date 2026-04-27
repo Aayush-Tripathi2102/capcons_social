@@ -15,7 +15,6 @@ import {
 import CircleHeader from "../../circle/[circleslug]/_components/CircleHeader";
 import QueryBoundaryWrapper from "./QueryBoundaryWrapper";
 import { Suspense } from "react";
-import { LottieLoader } from "@/components/loader";
 import { ProfileHeaderSkeleton } from "@/features/profile/skeletons";
 
 const ProfileCover = dynamic(

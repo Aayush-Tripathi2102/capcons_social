@@ -38,8 +38,10 @@ export const getChatHistory = async (
     // Map history messages to chat messages for current user
     data: {
       ...data.data,
-      messages: (data.data.messages || []).map((message) =>
-        mapHistoryMessageToChatMessage(message, payload.user_id),
+      messages: await Promise.all(
+        (data.data.messages || []).map((message) =>
+          mapHistoryMessageToChatMessage(message, payload.user_id),
+        ),
       ),
     },
   };

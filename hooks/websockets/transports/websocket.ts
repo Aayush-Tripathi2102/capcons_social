@@ -187,6 +187,7 @@ export class WebSocketTransportAdapter<
         rdmsg: "chat.message.read", // it gets rdmsg event when other person read user's msg
         delmsg: "chat.message.delete", // self-echo: sender receives this after deleting
         dcmsg: "chat.message.delete", // recipient receives this when other user deletes
+        gcmsg: "chat.message.send"
       };
 
       const mappedEvent = normalizedEnvelope?.type

@@ -155,6 +155,8 @@ export interface TProfileAccordingToType {
   genre: string | null;
   id: string;
   data: TCircleProfileBySlugResponse | TProfileResponse;
+  friend_count: number | null;
+  follower_count: number | null;
 }
 
 export interface TCircleProfileUI {

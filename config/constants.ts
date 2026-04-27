@@ -60,6 +60,7 @@ export const API_ENDPOINTS = {
     roles: "auth/role-list/user",
     mini: (ids: string) => `circles/circlelist/mini?circles=${ids}`,
     profile: (id: string) => `circles/${id}/profilepage`,
+    circleById: (id: string) => `circles/${id}`,
     profileBySlug: (slug: string) => `circles/circle/profile/${slug}`,
     section: (id: string, section: string) =>
       `circles/${id}/section/${section}`,

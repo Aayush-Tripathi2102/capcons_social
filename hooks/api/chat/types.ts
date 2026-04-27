@@ -38,7 +38,7 @@ export type ReadPayload = {
 
 export type DeletePayload = {
   message_ids: string[];
-  type: "dm" | "room";
+  type: "dm" | "group";
   room_id: string;
   from: string;
   to: string;
@@ -133,6 +133,7 @@ export interface TChatListData {
   author_pfp: string;
   author_name: string;
   room_id: string;
+  circle_id?: string;
 }
 
 export type TChatListResponse = {

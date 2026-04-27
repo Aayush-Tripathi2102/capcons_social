@@ -1,12 +1,18 @@
 import React from "react";
 import { ChatRealtimeBridge } from "./_components/ChatRealtimeBridge";
-import ChatSidebar from "./_components/ChatSidebar";
+import dynamic from "next/dynamic";
+import ChatSidebarSkeleton from "./_skeletons/ChatSidebarSkeleton";
+
+const ChatSidebar = dynamic(() => import("./_components/ChatSidebar"), {
+  loading: () => <ChatSidebarSkeleton />,
+});
 
 export default function SettingsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // return <ChatSidebarSkeleton />
   return (
     <>
       <ChatRealtimeBridge />

@@ -196,7 +196,7 @@ export function updateHistoryMessages(
     : previousData;
 }
 
-export function patchIncomingMessageCache(
+export async function patchIncomingMessageCache(
   queryClient: QueryClient,
   payload: MsgPayload,
   context: {
@@ -205,7 +205,7 @@ export function patchIncomingMessageCache(
   },
 ) {
   const tab: ChatListTab = payload.type === "dm" ? "dm" : "room";
-  const nextMessage = mapRealtimeMessageToChatMessage(
+  const nextMessage = await mapRealtimeMessageToChatMessage(
     payload,
     context.activeUserId,
   );
@@ -391,7 +391,9 @@ export async function applyOptimisticSendMutation(
 
   const senderId = localStorageService.getActiveUserId() ?? "";
   const optimisticMessageId = payload.sender_msg_id ?? `temp-${Date.now()}`;
-  const optimisticMessage: ChatMessage = {
+  const chatType = payload.tab === "dm" ? "dm" : "group";
+
+  const baseOptimistic = {
     id: optimisticMessageId,
     roomId: payload.room_id,
     senderId: senderId,
@@ -403,6 +405,11 @@ export async function applyOptimisticSendMutation(
     media: createChatMediaFromObjectLinks(payload.object_links),
     linkPreview: createChatLinkPreviewFromText(payload.content),
   };
+
+  const optimisticMessage: ChatMessage =
+    chatType === "group"
+      ? ({ ...baseOptimistic, chatType: "group", userId: senderId } as ChatMessage)
+      : ({ ...baseOptimistic, chatType: "dm" } as ChatMessage);
 
   // Add the optimistic message to the chat history
   updateHistoryQueries(

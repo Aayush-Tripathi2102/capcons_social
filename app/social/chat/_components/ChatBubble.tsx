@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
-import { MoreVerticalIcon, Pencil, Trash2 } from "lucide-react";
-import React from "react";
+import { MoreVerticalIcon, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import React, { memo } from "react";
 import type { MediaLink } from "@/components/posts/_components/type";
 
 import { NestedMedia } from "@/components/common/NestedComponent";
 import {
+  chatBubbleAvatarVariants,
   chatBubbleActionVariants,
   chatBubbleColumnVariants,
   chatBubbleContentVariants,
@@ -26,6 +27,8 @@ import {
   useLinkMetadata,
   type ChatBubbleClusterPosition,
 } from "./utils";
+import { EnhancedImage } from "@/components/ehnanceImage";
+import { MdWarning } from "react-icons/md";
 
 export type { ChatBubbleClusterPosition };
 function MetadataLinkRenderer({ linkPreview }: { linkPreview: MediaLink }) {
@@ -59,13 +62,14 @@ function MetadataLinkRenderer({ linkPreview }: { linkPreview: MediaLink }) {
   );
 }
 
-export function ChatBubble({
+function ChatBubbleComp({
   author,
   clusterPosition,
   isMe,
   message,
   onDelete,
   onEdit,
+  onReport,
   replyAuthor,
   replyMessage,
   showAuthor = false,
@@ -77,6 +81,7 @@ export function ChatBubble({
   onDelete?: (message: ChatMessage) => void;
   onForward?: (message: ChatMessage) => void;
   onReply?: (message: ChatMessage) => void;
+  onReport?: (message: ChatMessage) => void;
   onEdit?: (message: ChatMessage) => void;
   replyAuthor?: ChatParticipant;
   replyMessage?: ChatMessage;
@@ -98,7 +103,23 @@ export function ChatBubble({
           </span>
         ) : null}
 
-        <div className={chatBubbleShellVariants({ side })}>
+        <div
+          className={chatBubbleShellVariants({
+            side,
+            cluster: clusterPosition,
+          })}
+        >
+          {message.chatType === "group" && (
+            <div className={chatBubbleAvatarVariants({ side })}>
+              <EnhancedImage
+                alt={message.username || author.name}
+                src={message?.pfp ?? ""}
+                className="rounded-full h-10 w-10!"
+                width={34}
+                height={34}
+              />
+            </div>
+          )}
           <div className={chatBubbleContentVariants({ side })}>
             <div
               className={chatBubbleSurfaceVariants({
@@ -228,25 +249,19 @@ export function ChatBubble({
                   align="end"
                   className="w-44 data-menu-item:cursor-pointer!"
                 >
-                  {/* <MenuItem
-                    disabled={message.deletedForEveryone}
-                    onClick={() => onReply(message)}
-                  >
-                    <CornerUpLeft />
-                    Reply
-                  </MenuItem>
-                  <MenuItem
-                    disabled={message.deletedForEveryone}
-                    onClick={() => onForward(message)}
-                  >
-                    <Forward />
-                    Forward
-                  </MenuItem> */}
+                  {!isMe && (
+                    <MenuItem
+                      disabled={message.deletedForEveryone}
+                      onClick={() => onReport?.(message)}
+                      variant="destructive"
+                    >
+                      <TriangleAlert />
+                      Report
+                    </MenuItem>
+                  )}
                   {isMe ? (
                     <>
-                      <MenuItem
-                        onClick={() => onEdit?.(message)}
-                      >
+                      <MenuItem onClick={() => onEdit?.(message)}>
                         <Pencil />
                         Edit
                       </MenuItem>
@@ -268,3 +283,6 @@ export function ChatBubble({
     </div>
   );
 }
+
+
+export const ChatBubble = memo(ChatBubbleComp)

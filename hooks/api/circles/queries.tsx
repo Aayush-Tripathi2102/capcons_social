@@ -9,7 +9,10 @@ import {
   UseQueryOptions,
 } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { CircleNotExistsError, UserNotExistsError } from "@/lib/errors/notFound";
+import {
+  CircleNotExistsError,
+  UserNotExistsError,
+} from "@/lib/errors/notFound";
 
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
@@ -29,7 +32,7 @@ import {
   TCircleProfileBySlugResponse,
 } from "./types";
 import { profileQueryKeys } from "../profile";
-import { fetchProfileBySlug } from "../profile/queries";
+import { fetchProfileById, fetchProfileBySlug } from "../profile/queries";
 
 export const circleStandaloneKeys = {
   all: "circles",
@@ -76,7 +79,7 @@ export const fetchCircleProfile = async (
   circleId: string,
 ): Promise<TCircleProfileResponse> => {
   const { data } = await apiRequest.get<TCircleProfileResponse>(
-    API_ENDPOINTS.circles.profile(circleId),
+    API_ENDPOINTS.circles.circleById(circleId),
   );
   return data;
 };
@@ -135,7 +138,7 @@ export const useGetProfileAccordingToType = ({
     throwOnError: (error) => {
       if (type === "user") {
         throw new UserNotExistsError();
-      }else {
+      } else {
         throw new CircleNotExistsError();
       }
     },
@@ -153,6 +156,8 @@ export const useGetProfileAccordingToType = ({
           tagline: circle?.tagline,
           genre: circle?.genre,
           data: data,
+          friend_count: null,
+          follower_count: null,
           id: circle?._id,
         };
       }
@@ -169,12 +174,84 @@ export const useGetProfileAccordingToType = ({
         genre: null,
         data: data,
         id: profile?._id,
+        friend_count: profile?.friend_count,
+        follower_count: profile?.follower_count,
+      };
+    },
+  });
+};
+export const useGetProfileAccordingToTypeById = ({
+  type,
+  id,
+  enabled = false,
+}: {
+  type: "circle" | "user";
+  id: string;
+  enabled?: boolean;
+}) => {
+  const queryKey =
+    type === "circle"
+      ? circleQueryKeys.getProfile(id)
+      : profileQueryKeys.getById(id);
+  const queryFn =
+    type === "circle"
+      ? () => fetchCircleProfile(id)
+      : () => fetchProfileById(id);
+
+  return useQuery({
+    queryKey,
+    queryFn: queryFn as () => Promise<
+      TCircleProfileBySlugResponse | TProfileResponse
+    >,
+    enabled,
+    throwOnError: (error) => {
+      if (type === "user") {
+        throw new UserNotExistsError();
+      } else {
+        throw new CircleNotExistsError();
+      }
+    },
+    select: (data): TProfileAccordingToType => {
+      if (type === "circle") {
+        const circle = (data as TCircleProfileBySlugResponse).data;
+        return {
+          pfp_url: circle?.logo_url,
+          cover_url: circle?.cover_image_url,
+          slug: circle?.slug,
+          name: circle?.circle_name,
+          description: circle?.description || "",
+          members_count: circle?.member_count || 0,
+          total_post: circle?.total_posts,
+          tagline: circle?.tagline,
+          genre: circle?.genre,
+          data: data,
+          friend_count: null,
+          follower_count: null,
+          id: circle?._id,
+        };
+      }
+      const profile = (data as TProfileResponse).data;
+      return {
+        pfp_url: profile?.pfp_url,
+        cover_url: profile?.cover_url,
+        slug: profile?.userslug,
+        name: profile?.name,
+        description: profile?.description || "",
+        members_count: profile?.friend_count,
+        total_post: profile?.post_count,
+        tagline: null,
+        genre: null,
+        data: data,
+        friend_count: profile?.friend_count,
+        follower_count: profile?.follower_count,
+        id: profile?._id,
       };
     },
   });
 };
 
 export const useGetCircleProfile = (
+  { id, enabled = true }: { id?: string; enabled?: boolean },
   options: Omit<
     UseSuspenseQueryOptions<
       TCircleProfileResponse,
@@ -185,35 +262,36 @@ export const useGetCircleProfile = (
     "queryKey" | "queryFn"
   > = {},
 ) => {
-  const activeCircleId = localStorageService.getActiveWorkspaceId() ?? "";
+  const activeCircleId = id ?? localStorageService.getActiveWorkspaceId() ?? "";
 
-  return useSuspenseQuery({
+  return useQuery({
     queryKey: circleQueryKeys.getProfile(activeCircleId),
     queryFn: () => fetchCircleProfile(activeCircleId),
+    enabled: enabled,
     select: (res): TCircleProfileUI => {
       const circle = res.data;
       return {
-        id: circle._id,
-        name: circle.circle_name,
-        slug: circle.slug,
-        tagline: circle.profile.tagline || "",
-        description: circle.profile.description || "",
-        profile_picture: circle.profile.logo_url || "",
-        cover_image: circle.profile.cover_image_url || "",
-        cover_video: circle.profile.cover_video_url,
-        circle_type: circle.privacy_level === 0 ? "public" : "private",
-        language: circle.language || "",
-        createdAt: circle.created_at
-          ? new Date(circle.created_at).toLocaleDateString("en-GB")
+        id: circle?._id,
+        name: circle?.circle_name,
+        slug: circle?.slug,
+        tagline: circle?.profile?.tagline || "",
+        description: circle?.profile?.description || "",
+        profile_picture: circle?.profile?.logo_url || "",
+        cover_image: circle?.profile?.cover_image_url || "",
+        cover_video: circle?.profile?.cover_video_url,
+        circle_type: circle?.privacy_level === 0 ? "public" : "private",
+        language: circle?.language || "",
+        createdAt: circle?.created_at
+          ? new Date(circle?.created_at).toLocaleDateString("en-GB")
           : "Unknown",
-        followers_count: circle.members?.length || 0,
+        followers_count: circle?.members?.length || 0,
         posts_count: 0,
-        website: circle.website,
-        color_1_hex: circle.profile.color_1_hex,
-        dark_color_1_hex: circle.profile.dark_color_1_hex,
-        domain_type: circle.profile.domain_type,
-        genre: circle.profile.genre,
-        estimated_community_size: circle.profile.estimated_community_size,
+        website: circle?.website,
+        color_1_hex: circle?.profile?.color_1_hex,
+        dark_color_1_hex: circle?.profile?.dark_color_1_hex,
+        domain_type: circle?.profile?.domain_type,
+        genre: circle?.profile?.genre,
+        estimated_community_size: circle?.profile?.estimated_community_size,
         members: [],
       };
     },
@@ -342,13 +420,20 @@ export const useUpdateCircleProfile = () => {
                   ...oldData.data.profile,
                   tagline: p.tag_line ?? oldData.data.profile.tagline,
                   location: p.location ?? oldData.data.profile.location,
-                  description: p.description ?? oldData.data.profile.description,
-                  color_1_hex: p.brand_color_hex ?? oldData.data.profile.color_1_hex,
-                  dark_color_1_hex: p.dark_brand_color_hex ?? oldData.data.profile.dark_color_1_hex,
+                  description:
+                    p.description ?? oldData.data.profile.description,
+                  color_1_hex:
+                    p.brand_color_hex ?? oldData.data.profile.color_1_hex,
+                  dark_color_1_hex:
+                    p.dark_brand_color_hex ??
+                    oldData.data.profile.dark_color_1_hex,
                   logo_url: p.logo_url ?? oldData.data.profile.logo_url,
-                  dark_logo_url: p.dark_logo_url ?? oldData.data.profile.dark_logo_url,
-                  cover_image_url: p.cover_image_url ?? oldData.data.profile.cover_image_url,
-                  cover_video_url: p.cover_video_url ?? oldData.data.profile.cover_video_url,
+                  dark_logo_url:
+                    p.dark_logo_url ?? oldData.data.profile.dark_logo_url,
+                  cover_image_url:
+                    p.cover_image_url ?? oldData.data.profile.cover_image_url,
+                  cover_video_url:
+                    p.cover_video_url ?? oldData.data.profile.cover_video_url,
                   typography: p.typography ?? oldData.data.profile.typography,
                 },
               },
@@ -375,11 +460,14 @@ export const useUpdateCircleProfile = () => {
                 location: p.location ?? oldData.data.location,
                 description: p.description ?? oldData.data.description,
                 color_1_hex: p.brand_color_hex ?? oldData.data.color_1_hex,
-                dark_color_1_hex: p.dark_brand_color_hex ?? oldData.data.dark_color_1_hex,
+                dark_color_1_hex:
+                  p.dark_brand_color_hex ?? oldData.data.dark_color_1_hex,
                 logo_url: p.logo_url ?? oldData.data.logo_url,
                 dark_logo_url: p.dark_logo_url ?? oldData.data.dark_logo_url,
-                cover_image_url: p.cover_image_url ?? oldData.data.cover_image_url,
-                cover_video_url: p.cover_video_url ?? oldData.data.cover_video_url,
+                cover_image_url:
+                  p.cover_image_url ?? oldData.data.cover_image_url,
+                cover_video_url:
+                  p.cover_video_url ?? oldData.data.cover_video_url,
                 typography: p.typography ?? oldData.data.typography,
               },
             };
