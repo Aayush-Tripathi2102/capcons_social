@@ -6,7 +6,10 @@ import {
   PreviewCardTrigger,
 } from "@/components/ui/preview-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useActionFollowAccordingToType, useFollowUser } from "@/hooks/api";
 import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
+import { TCircleProfileBySlugResponse } from "@/hooks/api/circles/types";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import React, { useState } from "react";
 
@@ -43,11 +46,46 @@ function UserCardSkeleton() {
 
 export function UserCard({ children, slug, authorType }: UserCardProps) {
   const [isOpen, setIsOpen] = useState(false);
+
   const { data: profileData, isPending } = useGetProfileAccordingToType({
     type: authorType,
     id: slug,
     enabled: isOpen && !!slug,
   });
+  const user = profileData;
+  const userslug = user?.slug;
+
+  let isFollowing: boolean | null = null;
+  let requestStatus = 0;
+
+  if (authorType === "circle") {
+    const circleData = profileData?.data
+      ?.data as TCircleProfileBySlugResponse["data"];
+    requestStatus = circleData?.circle_request_status || 0;
+    isFollowing = null;
+  } else {
+    isFollowing = profileData?.is_following as boolean;
+  }
+
+  const { mutateAsync: actionFollow } = useActionFollowAccordingToType(
+    authorType === "user"
+      ? {
+          type: "user",
+          userslug: userslug ?? "",
+          userId: user?.id ?? "",
+          action: isFollowing ? "unfollow" : "follow",
+        }
+      : {
+          type: "circle",
+          circleId: user?.id ?? "",
+          circleSlug: userslug ?? "",
+          action: requestStatus >= 1 ? "leave" : "join",
+        },
+  );
+
+  const handleFollowToggle = async () => {
+    await actionFollow();
+  };
 
   const profileLink =
     authorType === "user"
@@ -157,12 +195,43 @@ export function UserCard({ children, slug, authorType }: UserCardProps) {
                   </svg>
                 </Button>
 
-                <Button size={"xs"} onClick={(e) => e.stopPropagation()}>Follow</Button>
+                <Button
+                  variant={
+                    isFollowing || requestStatus >= 1 ? "outline" : "default"
+                  }
+                  className={cn(
+                    "text-xs! ",
+                    (isFollowing || requestStatus >= 1) &&
+                      "border-primary text-primary",
+                  )}
+                  size={"xs"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleFollowToggle();
+                  }}
+                >
+                  {authorType === "user"
+                    ? isFollowing
+                      ? "Following"
+                      : "Follow"
+                    : requestStatus === 1
+                      ? "Requested"
+                      : requestStatus > 1
+                        ? "Leave"
+                        : "Join"}
+                </Button>
               </div>
             </div>
             <div>
-              <Link href={profileLink} onClick={(e) => e.stopPropagation()} scroll>
-                <Button variant={"link"} className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap">
+              <Link
+                href={profileLink}
+                onClick={(e) => e.stopPropagation()}
+                scroll
+              >
+                <Button
+                  variant={"link"}
+                  className="inline-flex w-fit! text-sm justify-start! text-left! p-0! mx-0! font-bold whitespace-nowrap"
+                >
                   {profileData?.name}
                 </Button>
               </Link>

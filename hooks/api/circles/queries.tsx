@@ -158,6 +158,7 @@ export const useGetProfileAccordingToType = ({
           data: data,
           friend_count: null,
           follower_count: null,
+          is_following: null,
           id: circle?._id,
         };
       }
@@ -176,6 +177,7 @@ export const useGetProfileAccordingToType = ({
         id: profile?._id,
         friend_count: profile?.friend_count,
         follower_count: profile?.follower_count,
+        is_following: profile?.is_following,
       };
     },
   });
@@ -228,6 +230,7 @@ export const useGetProfileAccordingToTypeById = ({
           friend_count: null,
           follower_count: null,
           id: circle?._id,
+          is_following: null,
         };
       }
       const profile = (data as TProfileResponse).data;
@@ -245,6 +248,7 @@ export const useGetProfileAccordingToTypeById = ({
         friend_count: profile?.friend_count,
         follower_count: profile?.follower_count,
         id: profile?._id,
+        is_following: profile?.is_following,
       };
     },
   });

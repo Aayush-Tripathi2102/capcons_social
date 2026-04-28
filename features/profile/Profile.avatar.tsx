@@ -6,21 +6,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn, isItMyCircleCtx, isItMyCtx } from "@/lib/utils";
 import { useProfileContext } from "./Profile.context";
 import { BlobShape } from "./BlobAvatar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import { EnhancedImage } from "@/components/ehnanceImage";
-import { Button } from "@/components/ui/button";
-import { Camera, PencilIcon } from "lucide-react";
 import { FileUpload } from "@/components/common/file-upload";
-import { useUploadFile } from "@/hooks/api";
 import { TCircleProfileBySlugResponse } from "@/hooks/api/circles/types";
-import {
-  useChangeProfileImage,
-  useUpdadeStep2,
-} from "@/hooks/api/profile/queries";
+import { useChangeProfileImage } from "@/hooks/api/profile/queries";
 import { useUpdateCircleProfile } from "@/hooks/api/circles/queries";
 import { ProfileAvatarSkeleton } from "@/app/social/profile/[userslug]/_components/skeleton";
 import { BlobSkeleton } from "./BlobSkeleton";
+import { PencilIcon } from "lucide-react";
+import {
+  FileWithPreview,
+  ImageCropper,
+} from "@/components/ui/imagecrop/image-cropper";
+import { FileWithPath } from "react-dropzone";
 
 const avatarSizeVariants = cva(
   "rounded-full ring-[0.25rem] ring-bg-primary relative shrink-0",
@@ -44,6 +44,11 @@ interface ProfileAvatarProps {
 
 export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
   const { data: profileData, isLoading, type } = useProfileContext();
+  const [selectedImage, setSelectedImage] = useState<FileWithPreview | null>(
+    null,
+  );
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [imgUrl, setImgUrl] = useState("");
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
     "loading",
   );
@@ -53,50 +58,48 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
     mutateAsync: updateImageProfile,
     isPending: isUpdateImageProfilePending,
   } = useChangeProfileImage();
-  const { isPending: isUploadPending, mutateAsync: uploadImage } =
-    useUploadFile();
 
   const user = profileData;
   const canIChangeCoverImage =
     type === "user" ? isItMyCtx(user?.id) : isItMyCircleCtx(user?.id);
 
-  const handleImageUpload = async (file: File): Promise<string | null> => {
-    const result = await uploadImage({
-      contentType: "image",
-      fileOrUrl: file,
+  const handleImageSelect = (file: File) => {
+    const fileWithPreview = Object.assign(file as FileWithPath, {
+      preview: URL.createObjectURL(file),
     });
-
-    if (type === "circle") {
-      const rawData = user?.data?.data as TCircleProfileBySlugResponse["data"];
-
-      await updateProfile({
-        section: "branding",
-        payload: {
-          language: rawData?.language || "en",
-          brand_color_hex: rawData?.color_1_hex,
-          logo_url: result[0].url,
-          dark_logo_url: rawData?.dark_logo_url,
-          typography: rawData?.typography || "inter",
-          cover_image_url: rawData?.cover_image_url,
-        },
-      });
-    }
-    if (type === "user") {
-      if (!canIChangeCoverImage) {
-        return null;
-      }
-      await updateImageProfile({
-        img_url: result[0].url,
-      });
-    }
-
-    return result[0].url;
+    setSelectedImage(fileWithPreview);
+    setIsDialogOpen(true);
   };
 
+  useEffect(() => {
+    if (imgUrl) {
+      if (type === "circle") {
+        const rawData = user?.data?.data as TCircleProfileBySlugResponse["data"];
+
+        updateProfile({
+          section: "branding",
+          payload: {
+            language: rawData?.language || "en",
+            brand_color_hex: rawData?.color_1_hex,
+            logo_url: imgUrl,
+            dark_logo_url: rawData?.dark_logo_url,
+            typography: rawData?.typography || "inter",
+            cover_image_url: rawData?.cover_image_url,
+          },
+        }).then(() => setSelectedImage(null));
+      } else if (type === "user") {
+        if (!canIChangeCoverImage) return;
+
+        updateImageProfile({
+          img_url: imgUrl,
+        }).then(() => setSelectedImage(null));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imgUrl]);
+
   if (isLoading && type === "user") {
-    return (
-      <ProfileAvatarSkeleton/>
-    );
+    return <ProfileAvatarSkeleton />;
   }
   if (isLoading && type === "circle") {
     return (
@@ -111,6 +114,16 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
 
   return (
     <>
+      {selectedImage && (
+        <ImageCropper
+          dialogOpen={isDialogOpen}
+          setDialogOpen={setIsDialogOpen}
+          selectedFile={selectedImage}
+          setSelectedFile={setSelectedImage}
+          setImgUrl={setImgUrl}
+          triggerImageCrop={<div className="hidden" />}
+        />
+      )}
       {type === "user" ? (
         <div
           className={cn(
@@ -152,9 +165,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
               showHoverOverlay={false}
               clickToUpload
               accessibilityLabel="Upload profile photo"
-              onChange={({ file }) => {
-                handleImageUpload(file);
-              }}
+              onChange={({ file }) => handleImageSelect(file)}
               customContent={
                 <div className="flex items-center justify-center w-full h-full text-text-primary">
                   <PencilIcon className="size-2 sm:size-3" />
@@ -196,9 +207,7 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
               showHoverOverlay={false}
               clickToUpload
               accessibilityLabel="Upload profile photo"
-              onChange={({ file }) => {
-                handleImageUpload(file);
-              }}
+              onChange={({ file }) => handleImageSelect(file)}
               customContent={
                 <div className="flex items-center justify-center w-full h-full text-text-primary">
                   <PencilIcon className="size-2 sm:size-3" />

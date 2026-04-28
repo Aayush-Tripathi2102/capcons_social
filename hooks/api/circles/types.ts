@@ -135,7 +135,7 @@ export interface TCircleProfileBySlugResponse {
       },
     ];
     total_posts: number;
-    circle_request_status: number;
+    circle_request_status?: 0 | 1 | 2 | 3;
     owner_name: string;
     created_at: string;
     is_store: boolean;
@@ -157,6 +157,7 @@ export interface TProfileAccordingToType {
   data: TCircleProfileBySlugResponse | TProfileResponse;
   friend_count: number | null;
   follower_count: number | null;
+  is_following?: boolean | null;
 }
 
 export interface TCircleProfileUI {

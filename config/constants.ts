@@ -55,6 +55,10 @@ export const API_ENDPOINTS = {
     interests: "/users/profile/interest",
     username: "/users/profile/onboarding-1",
     changeCoverImage: "/users/profile/coverimg",
+    followers: (userId: string) => `users/${userId}/followedBy`,
+    following: (userId: string) => `users/friendlist/${userId}`,
+    followToggle: (userId: string, action: string) =>
+      `users/follow/${userId}/toggle?action=${action}`,
   },
   circles: {
     roles: "auth/role-list/user",
@@ -67,6 +71,7 @@ export const API_ENDPOINTS = {
     create: () => "circles/circle",
     genres: () => "utils/genres",
     members: (id: string) => `circles/${id}/member-details`,
+    join: (id: string) => `circles/circle/join/${id}`,
   },
   feed: {
     list: (start: number, limit: number) =>

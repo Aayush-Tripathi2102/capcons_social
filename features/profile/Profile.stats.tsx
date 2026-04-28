@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function ProfileStats() {
   const { data: userData, isLoading, type } = useProfileContext();
   const user = userData;
-
+  console.log(userData)
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3 py-3">
@@ -35,23 +35,25 @@ export function ProfileStats() {
     {
       count: user?.total_post ?? 0,
       label: "Posts",
-      href: `/profile/${user?.slug}/posts`,
+      href: `/social/profile/${user?.slug}`,
     },
     {
-      count: user?.friend_count ?? 0,
+      count: type === "circle" ? user?.members_count ?? 0 : user?.friend_count ?? 0,
       label: type === "circle" ? "Members" : "Friends",
-      href: `/profile/${user?.slug}/members`,
+      href: `/social/profile/${user?.slug}/${type === "circle" ? "members" : "friends"}`,
     },
     {
       count: user?.follower_count ?? 0,
       label: "Followers",
-      href: `/profile/${user?.slug}/followers`,
+      href: `/social/profile/${user?.slug}/followers`,
     },
   ] as const;
 
   return (
     <div className="flex gap-5 mt-3">
-      {stats.map(({ count, label, href }) => (
+      {stats.map(({ count, label, href }) => {
+        console.log(count, href, label)
+        return (
         <PreviewCard key={label}>
           <PreviewCardTrigger
             render={<Link href={href} />}
@@ -70,7 +72,7 @@ export function ProfileStats() {
             </div>
           </PreviewCardPopup>
         </PreviewCard>
-      ))}
+      )})}
     </div>
   );
 }

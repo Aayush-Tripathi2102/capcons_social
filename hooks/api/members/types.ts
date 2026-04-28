@@ -22,6 +22,11 @@ export type TMembersResponse = TApiBaseResponse & {
   total: number;
 };
 
+export type TFollwingResponse = {
+  users: string[];
+  message: string;
+};
+
 export interface TInviteMemberDTO {
   role_id: string;
   email: string;

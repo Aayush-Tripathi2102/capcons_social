@@ -9,12 +9,27 @@ import {
 import { apiRequest } from "@/config/clientConfig";
 import { API_ENDPOINTS } from "@/config/constants";
 import { createNotification } from "@/components/notifications/notifications";
-import type { TMembersResponse, TInviteMemberDTO } from "./types";
+import type {
+  TMembersResponse,
+  TInviteMemberDTO,
+  TFollwingResponse,
+} from "./types";
 import type { TApiBaseResponse } from "../shared/types";
+import { profileQueryKeys, type TProfileResponse } from "../profile";
+import { circleQueryKeys } from "../circles";
+import { TCircleProfileBySlugResponse } from "../circles/types";
+
+export const membersStandaloneKeys = {
+  list: "circle-member-list",
+  followersList: "followers-list",
+  followingList: "following-list",
+} as const;
 
 export const membersQueryKeys = {
   list: (circleId: string, page: number, length: number) =>
     ["members", circleId, page, length] as const,
+  followersList: (userId: string) =>
+    [membersStandaloneKeys.followersList, userId] as const,
 };
 
 export const fetchMembers = async (
@@ -28,6 +43,31 @@ export const fetchMembers = async (
     )}&length=${String(length)}&excludeRole=6820a3722de8352cd46746ef`,
   );
   return data;
+};
+
+export const fetchFollowersList = async (
+  userId: string,
+): Promise<TFollwingResponse> => {
+  const { data } = await apiRequest.get<TFollwingResponse>(
+    `${API_ENDPOINTS.profile.following(userId)}`,
+  );
+  return data;
+};
+
+export const followUserFn = async ({
+  userId,
+  action,
+}: {
+  userId: string;
+  action: string;
+}) => {
+  return await apiRequest.post(
+    API_ENDPOINTS.profile.followToggle(userId, action),
+  );
+};
+
+export const joinCircleFn = async (circleId: string) => {
+  return await apiRequest.post(API_ENDPOINTS.circles.join(circleId));
 };
 
 export const inviteMemberFn = async (payload: {
@@ -68,6 +108,249 @@ export const useInviteMember = () => {
         title: "Member Invited",
         text: "Invitation sent successfully.",
       });
+    },
+  });
+};
+
+export const useFollowersList = (
+  userId: string,
+  options: Omit<
+    UseQueryOptions<TFollwingResponse, Error, TFollwingResponse>,
+    "queryKey" | "queryFn"
+  > = {},
+) => {
+  return useQuery({
+    queryKey: membersQueryKeys.followersList(userId),
+    queryFn: () => fetchFollowersList(userId),
+    enabled: !!userId,
+    ...options,
+  });
+};
+
+export const useFollowUser = ({ userslug }: { userslug: string }) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: followUserFn,
+    onMutate: async ({ action }) => {
+      await queryClient.cancelQueries({
+        queryKey: profileQueryKeys.getBySlug(userslug),
+      });
+
+      const previousProfile = queryClient.getQueryData<TProfileResponse>(
+        profileQueryKeys.getBySlug(userslug),
+      );
+
+      if (previousProfile) {
+        queryClient.setQueryData<TProfileResponse>(
+          profileQueryKeys.getBySlug(userslug),
+          {
+            ...previousProfile,
+            data: {
+              ...previousProfile.data,
+              is_following: action === "follow",
+              follower_count:
+                action === "follow"
+                  ? (previousProfile.data.follower_count || 0) + 1
+                  : Math.max(0, (previousProfile.data.follower_count || 0) - 1),
+            },
+          },
+        );
+      }
+
+      return { previousProfile };
+    },
+    onError: (err, newProfile, context) => {
+      if (context?.previousProfile) {
+        queryClient.setQueryData(
+          profileQueryKeys.getBySlug(userslug),
+          context.previousProfile,
+        );
+      }
+      createNotification({
+        type: "error",
+        title: "Error",
+        text: "Failed to update follow status.",
+      });
+    },
+    onSuccess: (data, variables) => {
+      createNotification({
+        type: "success",
+        title:
+          variables.action === "follow" ? "User Followed" : "User Unfollowed",
+        text:
+          variables.action === "follow"
+            ? "User followed successfully."
+            : "User unfollowed successfully.",
+      });
+    },
+  });
+};
+
+export const useJoinCircle = ({ circleId }: { circleId: string }) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => joinCircleFn(circleId),
+    onMutate: async () => {
+      const queryKey = circleQueryKeys.getProfileBySlug(circleId);
+      await queryClient.cancelQueries({ queryKey });
+
+      const previousProfile =
+        queryClient.getQueryData<TCircleProfileBySlugResponse>(queryKey);
+
+      if (previousProfile) {
+        queryClient.setQueryData<TCircleProfileBySlugResponse>(queryKey, {
+          ...previousProfile,
+          data: {
+            ...previousProfile.data,
+            circle_request_status: 1, // StatusRequested
+          },
+        });
+      }
+
+      return { previousProfile };
+    },
+    onError: (err, _vars, context) => {
+      if (context?.previousProfile) {
+        queryClient.setQueryData(
+          circleQueryKeys.getProfileBySlug(circleId),
+          context.previousProfile,
+        );
+      }
+      createNotification({
+        type: "error",
+        title: "Error",
+        text: "Failed to join circle.",
+      });
+    },
+    onSuccess: () => {
+      createNotification({
+        type: "success",
+        title: "Circle Joined",
+        text: "You have joined the circle successfully.",
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: circleQueryKeys.getProfileBySlug(circleId),
+      });
+    },
+  });
+};
+
+
+export const useActionFollowAccordingToType = (
+  params:
+    | {
+        type: "user";
+        userslug: string;
+        userId: string;
+        action: "follow" | "unfollow";
+      }
+    | {
+        type: "circle";
+        circleId: string;
+        circleSlug: string;
+        action: "join" | "leave";
+      },
+) => {
+  const { type, action } = params;
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => {
+      if (type === "user") {
+        return followUserFn({
+          userId: params.userId,
+          action,
+        });
+      } else {
+        return joinCircleFn(params.circleId);
+      }
+    },
+    onMutate: async () => {
+      if (type === "user") {
+        const userQueryKey = profileQueryKeys.getBySlug(params.userslug);
+        await queryClient.cancelQueries({ queryKey: userQueryKey });
+
+        const previousUserProfile =
+          queryClient.getQueryData<TProfileResponse>(userQueryKey);
+
+        if (previousUserProfile) {
+          queryClient.setQueryData<TProfileResponse>(userQueryKey, {
+            ...previousUserProfile,
+            data: {
+              ...previousUserProfile.data,
+              is_following: action === "follow",
+              follower_count:
+                action === "follow"
+                  ? (previousUserProfile.data.follower_count || 0) + 1
+                  : Math.max(0, (previousUserProfile.data.follower_count || 0) - 1),
+            },
+          });
+        }
+
+        return { previousUserProfile, previousCircleProfile: undefined };
+      } else {
+        const circleQueryKey = circleQueryKeys.getProfileBySlug(params.circleSlug);
+        await queryClient.cancelQueries({ queryKey: circleQueryKey });
+
+        const previousCircleProfile =
+          queryClient.getQueryData<TCircleProfileBySlugResponse>(circleQueryKey);
+
+        if (previousCircleProfile) {
+          queryClient.setQueryData<TCircleProfileBySlugResponse>(circleQueryKey, {
+            ...previousCircleProfile,
+            data: {
+              ...previousCircleProfile.data,
+              circle_request_status: action === "join" ? 1 : 0,
+            },
+          });
+        }
+
+        return { previousUserProfile: undefined, previousCircleProfile };
+      }
+    },
+    onError: (_err, _vars, context) => {
+      if (type === "user" && context?.previousUserProfile) {
+        queryClient.setQueryData(
+          profileQueryKeys.getBySlug(params.userslug),
+          context.previousUserProfile,
+        );
+      } else if (type === "circle" && context?.previousCircleProfile) {
+        queryClient.setQueryData(
+          circleQueryKeys.getProfileBySlug(params.circleSlug),
+          context.previousCircleProfile,
+        );
+      }
+      createNotification({
+        type: "error",
+        title: "Error",
+        text: "Failed to perform action.",
+      });
+    },
+    onSuccess: () => {
+      createNotification({
+        type: "success",
+        title: action === "follow" || action === "join" ? "Success" : "Left",
+        text:
+          action === "follow"
+            ? "User followed successfully."
+            : action === "unfollow"
+              ? "User unfollowed successfully."
+              : action === "join"
+                ? "Circle join request sent."
+                : "Left the circle successfully.",
+      });
+    },
+    onSettled: () => {
+      if (type === "user") {
+        queryClient.invalidateQueries({
+          queryKey: profileQueryKeys.getBySlug(params.userslug),
+        });
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: circleQueryKeys.getProfileBySlug(params.circleSlug),
+        });
+      }
     },
   });
 };

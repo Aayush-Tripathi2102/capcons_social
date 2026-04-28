@@ -1,22 +1,51 @@
 "use client";
 
-import { MoreHorizontal, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Menu,
-  MenuTrigger,
-  MenuPopup,
-  MenuItem,
-  MenuSeparator,
-} from "@/components/ui/menu";
 import { useProfileContext } from "./Profile.context";
-import { useProfileStore } from "@/stores/profile.store";
-import { useFollowMutation } from "@/hooks/useProfileMutations";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn, isItMyCtx } from "@/lib/utils";
+import {
+  useActionFollowAccordingToType,
+  useFollowUser,
+} from "@/hooks/api/members/queries";
+import { TCircleProfileBySlugResponse } from "@/hooks/api/circles/types";
 
 export function ProfileActions() {
   const { data: userData, type, isLoading } = useProfileContext();
   const user = userData;
+  const userslug = userData?.slug;
+
+  let isFollowing: boolean | null = null;
+  let requestStatus = 0;
+
+  if (type === "circle") {
+    const circleData = userData?.data
+      ?.data as TCircleProfileBySlugResponse["data"];
+    requestStatus = circleData?.circle_request_status || 0;
+    isFollowing = null;
+  } else {
+    isFollowing = userData?.is_following as boolean;
+  }
+
+  const { mutateAsync: actionFollow } = useActionFollowAccordingToType(
+    type === "user"
+      ? {
+          type: "user",
+          userslug: userslug ?? "",
+          userId: user?.id ?? "",
+          action: isFollowing ? "unfollow" : "follow",
+        }
+      : {
+          type: "circle",
+          circleId: user?.id ?? "",
+          circleSlug: userslug ?? "",
+          action: requestStatus >= 1 ? "leave" : "join",
+        },
+  );
+
+  const handleFollowToggle = async () => {
+    await actionFollow();
+  };
 
   if (isLoading) {
     return (
@@ -52,16 +81,76 @@ export function ProfileActions() {
   return (
     <div className="flex items-center gap-2">
       {/* More options menu */}
-     {type === "circle" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! ">
-        Manage Store
-      </Button>}
-     {type === "user" && <Button variant="outline" size="xs" aria-label="manage-store" className="text-xs! ">
-        Share Profile
-      </Button>}
-      <Button variant="default" size="xs" aria-label="edit-profile" className="text-xs! text-white ">
-        Edit Profile
-      </Button>
-        
+      {type === "circle" && (
+        <>
+          {/* <Button
+            variant="outline"
+            size="xs"
+            aria-label="manage-store"
+            className="text-xs! "
+          >
+            Manage Store
+          </Button> */}
+          <Button
+            onClick={handleFollowToggle}
+            size="xs"
+            aria-label="manage-store"
+            className={cn("text-xs! ", requestStatus >= 1 && "text-primary border-primary")}
+            variant={requestStatus >= 1 ? "outline" : "default"}
+          >
+            {requestStatus > 1
+              ? "Leave Circle"
+              : requestStatus === 1
+              ? "Requested"
+              : "Join Circle"}
+          </Button>
+        </>
+      )}
+      {type === "user" &&
+        (isItMyCtx(user.id) ? (
+          <>
+            <Button
+              variant="outline"
+              size="xs"
+              aria-label="manage-store"
+              className="text-xs! "
+            >
+              Share Profile
+            </Button>{" "}
+            <Button
+              variant="default"
+              size="xs"
+              aria-label="edit-profile"
+              className="text-xs! text-white "
+            >
+              Edit Profile
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="outline"
+              size="xs"
+              aria-label="manage-store"
+              className="text-xs! "
+            >
+              Message
+            </Button>
+            <Button
+              size="xs"
+              variant={isFollowing ? "ghost" : "default"}
+              aria-label="follow"
+              className={cn(
+                "text-xs! ",
+                isFollowing && "border-primary text-primary",
+              )}
+              onClick={handleFollowToggle}
+            >
+              {isFollowing ? "Following" : "Follow"}
+            </Button>
+          </>
+        ))}
+
       {/* <Menu>
         <MenuTrigger
         className="before:shadow-none!"

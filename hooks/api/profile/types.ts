@@ -93,6 +93,7 @@ export type TProfile = {
   conn_status: number;
   onboarding_step: 0 | 1 | 2 | 3 | 4;
   follower_count: number;
+  is_following: boolean;
 };
 
 export type TProfileResponse = TApiBaseResponse & {

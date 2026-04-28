@@ -19,6 +19,7 @@ import {
   DashboardPermissionsSubjects,
 } from "@/context/OrgPermissionContext/types";
 import { localStorageService } from "./localStorage";
+import { fetchFollowersList } from "@/hooks/api";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -40,10 +41,9 @@ export function getChartType(change: number): "up" | "down" | "neutral" {
   return "neutral";
 }
 
-
 export const generateFallback = (
   name: string,
-  type: "initials" | "identicon" = "initials"
+  type: "initials" | "identicon" = "initials",
 ) => {
   const seed = encodeURIComponent(name || "User");
 
@@ -83,7 +83,7 @@ export function formatMoney(amount: number, locale: string = "en-US"): string {
 export function formatNumber(
   value: number,
   locale: string = "en-US",
-  options: Intl.NumberFormatOptions = {}
+  options: Intl.NumberFormatOptions = {},
 ): string {
   return new Intl.NumberFormat(locale, {
     maximumFractionDigits: 2,
@@ -158,7 +158,6 @@ export function formatDate(
 export function formatDateDistanceToNow(dateString: string) {
   return formatDistance(parseISO(dateString), new Date(), { addSuffix: true });
 }
-
 
 export const formatWeight = (weight: number, unit: string) => {
   return `${weight} ${unit}`;
@@ -247,11 +246,10 @@ export function getOrderStatusLabel(statusCode: OrderStatusCode): string {
 
 export function getStatusKey(description: string): OrderStatusCode | null {
   const entry = Object.entries(orderStatusLabelMap).find(
-    ([, value]) => value === description
+    ([, value]) => value === description,
   );
   return entry ? (entry[0] as OrderStatusCode) : null;
 }
-
 
 const actionMeta: Record<
   DashboardPermissionsActions,
@@ -281,16 +279,15 @@ const actionMeta: Record<
 
 export const buildPermissionKey = (
   subject: DashboardPermissionsSubjects,
-  action: DashboardPermissionsActions
+  action: DashboardPermissionsActions,
 ) => `${subject}.${action}`;
 
 const ACTIONS = Object.values(DashboardPermissionsActions);
 const SUBJECTS = Object.values(DashboardPermissionsSubjects);
 
 export const buildPermissionGroups = () => {
-  return SUBJECTS
-    .filter((s) => s !== DashboardPermissionsSubjects.All)
-    .map((subject) => {
+  return SUBJECTS.filter((s) => s !== DashboardPermissionsSubjects.All).map(
+    (subject) => {
       const subjectLabel = subject.toLowerCase();
 
       const children = [
@@ -314,9 +311,9 @@ export const buildPermissionGroups = () => {
         },
         children,
       };
-    });
+    },
+  );
 };
-
 
 export const generateAllPermissions = (activePermissions: string[]) => {
   const groups = buildPermissionGroups();
@@ -325,8 +322,7 @@ export const generateAllPermissions = (activePermissions: string[]) => {
   return groups.map((g) => {
     const childIds = g.children.map((c) => c.id);
 
-    const hasManage =
-      isStar || activePermissions.includes(g.parent.id);
+    const hasManage = isStar || activePermissions.includes(g.parent.id);
 
     return {
       ...g,
@@ -337,7 +333,6 @@ export const generateAllPermissions = (activePermissions: string[]) => {
     };
   });
 };
-
 
 export type BadgeVariant =
   | "info"
@@ -352,7 +347,7 @@ export type BadgeVariant =
   | "lightWarning";
 
 export const getRoleBadgeProps = (
-  hierarchy: number
+  hierarchy: number,
 ): { varient: BadgeVariant; groupName: string } => {
   if (hierarchy <= 2) {
     return { varient: "info", groupName: "Executive Leadership" };
@@ -376,7 +371,6 @@ export const getRoleBadgeProps = (
     return { varient: "error" as const, groupName: "Other Roles" };
   }
 };
-
 
 export function isItMyCtx(id: string) {
   const autherId = localStorageService.getActiveUserId() ?? "";
