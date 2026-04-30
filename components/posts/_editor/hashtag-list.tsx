@@ -27,7 +27,7 @@ export const HashtagList = forwardRef<HashtagListRef, HashtagListProps>(
     const selectItem = useCallback(
       (index: number) => {
         const item = items[index];
-        if (item) command(item);
+        if (item) command({ ...item, id: item.tags, label: item.tags });
       },
       [command, items],
     );
@@ -62,7 +62,7 @@ export const HashtagList = forwardRef<HashtagListRef, HashtagListProps>(
       <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-xl overflow-hidden py-1 min-w-40">
         {items.map((item, index) => (
           <button
-            key={item.id}
+            key={item.tags}
             onClick={() => selectItem(index)}
             className={cn(
               "flex items-center gap-3 w-full px-3 py-2 text-left transition-colors",
@@ -76,13 +76,13 @@ export const HashtagList = forwardRef<HashtagListRef, HashtagListProps>(
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                #{item.label}
+                #{item.tags}
               </p>
-              {item.count !== undefined && (
+              {item.total !== undefined && (
                 <div className="flex items-center gap-1">
                   <TrendingUp className="size-2.5 text-zinc-400" />
                   <p className="text-xs text-zinc-400">
-                    {formatCount(item.count)} posts
+                    {formatCount(item.total)} posts
                   </p>
                 </div>
               )}

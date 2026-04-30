@@ -75,6 +75,7 @@ const Socail = () => {
                 content: data.content,
                 links: media,
                 tags: data.hashtags,
+                // mentions: data.mentions,
                 is_poll: isPoll,
               });
             } else {

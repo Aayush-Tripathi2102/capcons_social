@@ -34,9 +34,12 @@ export interface MentionItem {
 }
 
 export interface HashtagItem {
-  id: string;
-  label: string;
-  count?: number;
+  tags: string;
+  total?: number;
+  /** Mapped from `tags` for tiptap node attrs */
+  id?: string;
+  /** Mapped from `tags` for tiptap node attrs */
+  label?: string;
 }
 
 export interface PostCreatorState {

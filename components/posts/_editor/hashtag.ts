@@ -1,5 +1,4 @@
 import { mergeAttributes, Node } from "@tiptap/core";
-import { ReactNodeViewRenderer } from "@tiptap/react";
 import Suggestion, { type SuggestionOptions } from "@tiptap/suggestion";
 import type { HashtagItem } from "./types";
 
@@ -26,7 +25,7 @@ export const HashtagExtension = Node.create({
       "span",
       mergeAttributes(
         { "data-type": this.name, class: "hashtag" },
-        HTMLAttributes
+        HTMLAttributes,
       ),
       `#${node.attrs.label}`,
     ];
@@ -52,7 +51,7 @@ export const HashtagExtension = Node.create({
               tr.insertText(
                 this.options.suggestion.char || "",
                 pos,
-                pos + node.nodeSize
+                pos + node.nodeSize,
               );
               return false;
             }
@@ -81,7 +80,7 @@ export const HashtagExtension = Node.create({
         .chain()
         .focus()
         .insertContentAt(range, [
-          { type: "hashtag", attrs: props },
+          { type: "hashtag", attrs: { id: props.tags, label: props.tags } },
           { type: "text", text: " " },
         ])
         .run();

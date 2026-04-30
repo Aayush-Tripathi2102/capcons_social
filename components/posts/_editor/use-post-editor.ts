@@ -137,12 +137,12 @@ export function usePostEditor({
       items: async ({ query }: { query: string }) => {
         if (onSearch) return onSearch(query);
         return [
-          { id: "1", label: "nextjs", count: 128_500 },
-          { id: "2", label: "typescript", count: 95_200 },
-          { id: "3", label: "react", count: 210_000 },
-          { id: "4", label: "tailwindcss", count: 74_000 },
-          { id: "5", label: "webdev", count: 340_000 },
-        ].filter((i) => i.label.toLowerCase().includes(query.toLowerCase()));
+          { tags: "nextjs", total: 128_500 },
+          { tags: "typescript", total: 95_200 },
+          { tags: "react", total: 210_000 },
+          { tags: "tailwindcss", total: 74_000 },
+          { tags: "webdev", total: 340_000 },
+        ].filter((i) => i.tags.toLowerCase().includes(query.toLowerCase()));
       },
       render: () => {
         let component: ReactRenderer<HashtagListRef>;
@@ -198,7 +198,7 @@ export function usePostEditor({
       }: {
         editor: any;
         range: any;
-        props: any;
+        props: HashtagItem;
       }) => {
         editor
           .chain()
@@ -206,7 +206,7 @@ export function usePostEditor({
           .insertContentAt(range, [
             {
               type: "hashtag",
-              attrs: props,
+              attrs: { id: props.tags, label: props.tags },
             },
             {
               type: "text",

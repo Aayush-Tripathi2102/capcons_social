@@ -2,8 +2,8 @@
 import type { TApiBaseResponse } from "@/hooks/api/shared/types";
 
 export type THashtag = {
-  tags: string;   // "#firstpost"
-  total: number;  // usage count
+  tags: string;
+  total: number;
 };
 
 export type THashtagResponse = TApiBaseResponse & {
