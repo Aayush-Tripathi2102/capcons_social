@@ -95,14 +95,17 @@ export function ProfileActions() {
             onClick={handleFollowToggle}
             size="xs"
             aria-label="manage-store"
-            className={cn("text-xs! ", requestStatus >= 1 && "text-primary border-primary")}
+            className={cn(
+              "text-xs! ",
+              requestStatus >= 1 && "text-primary border-primary",
+            )}
             variant={requestStatus >= 1 ? "outline" : "default"}
           >
             {requestStatus > 1
               ? "Leave Circle"
               : requestStatus === 1
-              ? "Requested"
-              : "Join Circle"}
+                ? "Requested"
+                : "Join Circle"}
           </Button>
         </>
       )}

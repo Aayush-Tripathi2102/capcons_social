@@ -180,6 +180,7 @@ export interface TCircleProfileUI {
   domain_type: string;
   genre: string;
   estimated_community_size: number;
+  circle_request_status?: 0 | 1 | 2 | 3;
   members: TMemberData[];
 }
 

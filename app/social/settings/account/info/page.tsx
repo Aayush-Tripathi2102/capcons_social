@@ -2,116 +2,73 @@
 import React, { useState } from "react";
 import SettingHeader from "../../_components/SettingHeader";
 import { OptionsCard } from "../../_components/OptionsCard";
-import { User } from "lucide-react";
+import { InfoIcon, User } from "lucide-react";
 import { MdAlternateEmail, MdLocationOn } from "react-icons/md";
 import { HiMiniLanguage } from "react-icons/hi2";
 import { IoMdMale } from "react-icons/io";
 import { FaBirthdayCake } from "react-icons/fa";
-
-import {
-  Dialog,
-  DialogTrigger,
-  DialogPopup,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogPanel,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-
-export function useFormDialog() {
-  const [isOpen, setIsOpen] = useState(false);
-  const openDialog = () => setIsOpen(true);
-  const closeDialog = () => setIsOpen(false);
-  return { isOpen, setIsOpen, openDialog, closeDialog };
-}
-
-function AccountOptionDialog({
-  title,
-  description,
-  triggerChild,
-  children,
-  onSubmit,
-}: {
-  title: string;
-  description: string;
-  triggerChild: React.ReactNode;
-  children: React.ReactNode;
-  onSubmit: (e: React.FormEvent) => void;
-}) {
-  const { isOpen, setIsOpen, closeDialog } = useFormDialog();
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(e);
-    closeDialog();
-  };
-
-  return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger className="w-full text-left outline-none">
-        {triggerChild}
-      </DialogTrigger>
-      <DialogPopup>
-        <form onSubmit={handleSubmit}>
-          <DialogHeader className="gap-0!">
-            <DialogTitle className={"text-sm md:text-base font-medium!"}>
-              Update {title}
-            </DialogTitle>
-            <DialogDescription className={"text-xs md:text-sm text-muted-foreground"}>
-              Modify your {title.toLowerCase()} settings here.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogPanel className="h-full">
-            {children}
-            <DialogFooter className="mt-4 p-0! bg-transparent border-none">
-              <DialogClose render={<Button type="button" size={"xs"} variant="ghost" />}>
-                Cancel
-              </DialogClose>
-              <Button size={"xs"} type="submit" className="text-white">Save Changes</Button>
-            </DialogFooter>
-          </DialogPanel>
-        </form>
-      </DialogPopup>
-    </Dialog>
-  );
-}
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
 
 export default function AccountInfoSettingsPage() {
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editValue, setEditValue] = useState("");
+
   const optionsObject = [
     {
       title: "Username",
       description: "Redhair",
+      helpText: "Your username is unique and visible to others. You can change it once every 30 days.",
       icon: <User className="size-5" />,
     },
     {
       title: "Email",
       description: "vipinbhati347@gmail.com",
+      helpText: "Your email is used for login and notifications. It is kept private and not shown on your profile.",
       icon: <MdAlternateEmail className="size-5" />,
     },
     {
       title: "Country",
+      helpText: "Your country is used to personalise content and recommendations for your region.",
       description: "India",
       icon: <MdLocationOn className="size-5" />,
     },
     {
       title: "Language",
+      helpText: "Choose the language you want to use across the app. This affects the UI and content language.",
       description: "English (US)",
       icon: <HiMiniLanguage className="size-5" />,
     },
     {
       title: "Gender",
+      helpText: "Your gender is used to personalise your experience. You can choose not to disclose it.",
       description: "Male",
       icon: <IoMdMale className="size-5" />,
     },
     {
       title: "Birthday",
+      helpText: "Your date of birth is used to verify your age and is never shared publicly.",
       description: "14 April 2005",
       icon: <FaBirthdayCake className="size-5" />,
     },
   ];
+
+  const handleEdit = (index: number) => {
+    setEditingIndex(index);
+    setEditValue(optionsObject[index].description);
+  };
+
+  const handleCancel = () => {
+    setEditingIndex(null);
+    setEditValue("");
+  };
+
+  const handleSave = (index: number) => {
+    console.log(`Saved ${optionsObject[index].title}:`, editValue);
+    setEditingIndex(null);
+    setEditValue("");
+  };
 
   return (
     <>
@@ -128,34 +85,87 @@ export default function AccountInfoSettingsPage() {
           or learn about your account deactivation options
         </p>
         <div className="flex flex-col gap-2 mt-4">
-          {optionsObject.map((item, index) => (
-            <AccountOptionDialog
-              key={index}
-              title={item.title}
-              description={item.description}
-              triggerChild={
-                <OptionsCard
-                  title={item.title}
-                  description={item.description}
-                  icon={item.icon}
-                  className={"py-2"}
-                />
-              }
-              onSubmit={(e) => {
-                console.log(`Submitted ${item.title} update.`);
-              }}
-            >
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium">{item.title}</label>
-                <input
-                  type="text"
-                  defaultValue={item.description}
-                  className="flex h-9 w-full rounded-lg border border-input bg-background/50 px-3 py-1 text-sm shadow-[0_1px_--theme(--color-black/4%)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50"
-                  required
-                />
+          {optionsObject.map((item, index) => {
+            const isEditing = editingIndex === index;
+            return (
+              <div key={index}>
+                <button
+                  type="button"
+                  className="w-full text-left outline-none"
+                  onClick={() => !isEditing && handleEdit(index)}
+                >
+                  <OptionsCard
+                    title={item.title}
+                    description={item.description}
+                    icon={item.icon}
+                    className="py-2"
+                  />
+                </button>
+
+                {isEditing && (
+                  <form
+                    className="px-1 pt-2 pb-3 flex flex-col gap-3"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSave(index);
+                    }}
+                  >
+                    <div className="flex items-center gap-1 ml-6">
+                      <InputGroup>
+                        <InputGroupInput
+                          autoFocus
+                          type="text"
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          required
+                          className={
+                            "*:[input]:border-primary! outline-none! *:[input]:text-xs!"
+                          }
+                          size={"xs"}
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <Popover>
+                            <PopoverTrigger
+                              openOnHover
+                              render={
+                                <Button
+                                  aria-label="Password requirements"
+                                  size="icon-xs"
+                                  variant="ghost"
+                                />
+                              }
+                            >
+                              <InfoIcon />
+                            </PopoverTrigger>
+                            <PopoverPopup side="top" tooltipStyle>
+                              <p className="text-xs!">{item?.helpText}</p>
+                            </PopoverPopup>
+                          </Popover>
+                        </InputGroupAddon>
+                      </InputGroup>
+
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={handleCancel}
+                        className="text-xs!"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="xs"
+                        className="text-white text-xs!"
+                      >
+                        Save Changes
+                      </Button>
+                    </div>
+                  </form>
+                )}
               </div>
-            </AccountOptionDialog>
-          ))}
+            );
+          })}
         </div>
       </div>
     </>

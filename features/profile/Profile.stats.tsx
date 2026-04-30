@@ -13,7 +13,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function ProfileStats() {
   const { data: userData, isLoading, type } = useProfileContext();
   const user = userData;
-  console.log(userData)
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3 py-3">
@@ -52,7 +51,6 @@ export function ProfileStats() {
   return (
     <div className="flex gap-5 mt-3">
       {stats.map(({ count, label, href }) => {
-        console.log(count, href, label)
         return (
         <PreviewCard key={label}>
           <PreviewCardTrigger

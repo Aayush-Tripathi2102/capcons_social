@@ -113,7 +113,7 @@ export default async function ProfileLayout({
             >
               <ProfileCover />
               <div className="px-4">
-                <div className="flex items-end justify-between -mt-20 mb-3">
+                <div className="flex items-end justify-between -mt-10 md:-mt-20 mb-3">
                   <ProfileAvatar size="xl" />
                   <ProfileActions />
                 </div>

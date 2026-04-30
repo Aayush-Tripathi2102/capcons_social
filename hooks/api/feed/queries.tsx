@@ -24,6 +24,7 @@ import {
   TPollOption,
   TCircleFeedResponse,
   TCircleFeedItem,
+  TExploreResponse,
 } from "./types";
 import {
   PostProps,
@@ -34,6 +35,8 @@ import {
   MediaDoc,
 } from "@/components/posts/_components/type";
 import { getMediaType } from "./getMediaType";
+import { circleQueryKeys } from "../circles";
+import type { TCircleProfileBySlugResponse } from "../circles/types";
 
 /* -------------------------------------------------------------------------- */
 /*                             Query Key Setup                                */
@@ -62,6 +65,7 @@ export const feedQueryKeys = {
     [feedStandaloneKeys.getPostsByCircleId, { id }] as const,
   getCircleFeed: (filters?: TGetFeedDTO) =>
     [feedStandaloneKeys.getCircleFeed, { ...filters }] as const,
+  getExplore: () => ["explore"] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -124,6 +128,13 @@ export const fetchPostsByCircleId = async (
 export const fetchBookmarks = async (): Promise<TBookmarkResponse> => {
   const { data } = await apiRequest.get<TBookmarkResponse>(
     API_ENDPOINTS.feed.bookmarks({ event: false, job: false, post: true }),
+  );
+  return data;
+};
+
+export const fetchExplore = async (): Promise<TExploreResponse> => {
+  const { data } = await apiRequest.get<TExploreResponse>(
+    API_ENDPOINTS.feed.explore,
   );
   return data;
 };
@@ -628,6 +639,27 @@ export const useGetPostById = ({
       return mapTPostToXPost(item);
     },
     enabled,
+  });
+};
+
+export const useGetExplore = () => {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: feedQueryKeys.getExplore(),
+    queryFn: () => fetchExplore(),
+    select: (response: TExploreResponse) => ({
+      trending_hashtags: response.data.trending_hashtags,
+      popular_circles: response.data.popular_circles,
+      trending_posts: response.data.trending_posts.map((item) =>
+        mapTPostToXPost({
+          ...item.content,
+          author_id: item.author_id,
+          author_type: item.author_type,
+          created_at: item.created_at,
+        }),
+      ),
+    }),
   });
 };
 

@@ -35,6 +35,7 @@ interface ImageCropperProps {
   setSelectedFile: React.Dispatch<React.SetStateAction<FileWithPreview | null>>;
   setImgUrl: React.Dispatch<React.SetStateAction<string>>;
   triggerImageCrop?: React.ReactNode;
+  isDialogTriggerDisabled?: boolean;
 }
 
 export function ImageCropper({
@@ -44,6 +45,7 @@ export function ImageCropper({
   setSelectedFile,
   setImgUrl,
   triggerImageCrop,
+  isDialogTriggerDisabled = false,
 }: ImageCropperProps) {
   const aspect = 1;
 
@@ -144,20 +146,22 @@ export function ImageCropper({
 
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogTrigger>
-        {triggerImageCrop ? (
-          triggerImageCrop
-        ) : (
-          <Avatar className="size-20 cursor-pointer ring-offset-0 ring-2 ring-slate-200">
-            <AvatarImage
-              src={croppedImage ? croppedImage : selectedFile?.preview}
-              alt="@shadcn"
-              className={"object-cover"}
-            />
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
-        )}
-      </DialogTrigger>
+      {!isDialogTriggerDisabled && (
+        <DialogTrigger>
+          {triggerImageCrop ? (
+            triggerImageCrop
+          ) : (
+            <Avatar className="size-20 cursor-pointer ring-offset-0 ring-2 ring-slate-200">
+              <AvatarImage
+                src={croppedImage ? croppedImage : selectedFile?.preview}
+                alt="@shadcn"
+                className={"object-cover"}
+              />
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent className="p-0 gap-0 max-h-[80vh]">
         <div className="p-6 size-full">
           <ReactCrop

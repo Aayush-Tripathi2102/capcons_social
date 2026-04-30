@@ -74,7 +74,8 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
   useEffect(() => {
     if (imgUrl) {
       if (type === "circle") {
-        const rawData = user?.data?.data as TCircleProfileBySlugResponse["data"];
+        const rawData = user?.data
+          ?.data as TCircleProfileBySlugResponse["data"];
 
         updateProfile({
           section: "branding",
@@ -121,7 +122,10 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
           selectedFile={selectedImage}
           setSelectedFile={setSelectedImage}
           setImgUrl={setImgUrl}
-          triggerImageCrop={<div className="hidden" />}
+          triggerImageCrop={
+            <div className="absolute top-0 left-0 opacity-0 pointer-events-none" />
+          }
+          isDialogTriggerDisabled={true}
         />
       )}
       {type === "user" ? (
@@ -132,21 +136,30 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
             "border-none! ring-1! ring-border! z-10 relative",
           )}
         >
-          <PhotoProvider className="my-photo-scope cursor-pointer w-full h-full">
+          <PhotoProvider className="my-photo-scope cursor-pointer w-full h-full [&_img]:rounded-full! [&_img]:aspect-square! [&_img]:size-80! [&_img]:max-h-full [&_img]:object-cover!">
             <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
-              <Avatar className="w-full! ring-1 h-full! cursor-pointer">
+              <Avatar
+                className={cn(
+                  avatarSizeVariants({ size }),
+                  "ring-1 cursor-pointer",
+                )}
+              >
                 <AvatarImage
                   src={user?.pfp_url}
                   alt={`${user?.name}'s profile photo`}
                   className={cn(
+                    "object-cover!",
                     "border-none!",
+                    avatarSizeVariants({ size }),
                     status !== "loaded" && "hidden",
                   )}
                   onLoad={() => setStatus("loaded")}
                   onError={() => setStatus("error")}
                 />
                 {status === "loading" && (
-                  <Skeleton className="size-40 rounded-full" />
+                  <Skeleton
+                    className={cn("rounded-full", avatarSizeVariants({ size }))}
+                  />
                 )}
                 {status === "error" && (
                   <AvatarFallback className="text-xl font-bold bg-bg-secondary text-text-primary ">
@@ -184,12 +197,12 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
             border
             borderWidth={2}
           >
-            <PhotoProvider className="cursor-pointer! [&_img]:rounded-full">
+            <PhotoProvider className="my-photo-scope cursor-pointer! [&_img]:rounded-full! [&_img]:aspect-square! [&_img]:size-80! [&_img]:max-h-full [&_img]:object-cover!">
               <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
                 <EnhancedImage
                   alt={`${user?.name}'s profile photo`}
                   src={user?.pfp_url}
-                  className="w-full h-full object-fill!"
+                  className="w-full h-full object-cover!"
                   sizes="7.5rem"
                   width={300}
                   height={300}

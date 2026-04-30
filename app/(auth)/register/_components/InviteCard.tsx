@@ -6,54 +6,61 @@ import {
   InputGroupAddon,
 } from "@/components/ui/input-group";
 import { LinkIcon } from "@heroicons/react/24/outline";
-import { SearchIcon, X } from "lucide-react";
+import { X } from "lucide-react";
 import Image from "next/image";
 import React from "react";
+import { cn } from "@/lib/utils";
 
-export default function InviteCard() {
+interface InviteCardProps {
+  name?: string;
+  username?: string;
+  bio?: string;
+  pfpUrl?: string;
+  coverUrl?: string;
+  inviteLink?: string;
+  className?: string;
+}
+
+export default function InviteCard({
+  name = "Anshika Kaushik",
+  username = "@lifeofanshi",
+  bio = "Crafting digital experiences with passion and precision.",
+  pfpUrl = "/invite/person.png",
+  coverUrl = "/invite/invitebg.png",
+  inviteLink = "https://anshi.com/capcorns/ahad",
+  className,
+}: InviteCardProps) {
   return (
-    <Card className="p-0! gap-0! overflow-hidden!">
+    <Card className={cn("p-0! gap-0! overflow-hidden!", className)}>
       <CardHeader className="flex gap-2 items-center p-0! px-4! mt-2!">
         <X className="size-4" />
-        <p className="text-sm text-foreground">Invite & Earn</p>
+        <p className="text-sm text-foreground">Invite &amp; Earn</p>
       </CardHeader>
       <CardContent className="p-4! pt-2! gap-0! space-y-4">
         <div className="relative h-fit!">
           <div className="relative w-full h-[10rem] overflow-hidden! bg-primary-900 rounded-2xl">
-            <Image
-              src="/invite/invitebg.png"
-              alt="Invite"
-              fill
-              className="object-cover"
-            />
+            <Image src={coverUrl} alt="Invite" fill className="object-cover" />
           </div>
           <div className="size-[5rem] overflow-hidden! bg-primary-900 rounded-full absolute -bottom-10 left-5 border border-white">
-            <Image
-              src="/invite/person.png"
-              alt="Person"
-              fill
-              className="object-cover"
-            />
+            <Image src={pfpUrl} alt="Person" fill className="object-cover" />
           </div>
         </div>
 
         <div className="mt-13 space-y-1">
           <div className="flex items-end">
-            <p className="text-sm font-medium">Anshika Kaushik</p>
-            <p className="text-xs text-muted-foreground">@lifeofanshi</p>
+            <p className="text-sm font-medium">{name}</p>
+            <p className="text-xs text-muted-foreground">{username}</p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Crafting digital experiences with passion and precision.
-          </p>
+          <p className="text-xs text-muted-foreground">{bio}</p>
         </div>
+
         <div className="space-y-2">
           <div>
-            <p className="text-sm font-medium text-foreground">
-              Bring your crew
-            </p>
+            <p className="text-sm font-medium text-foreground">Bring your crew</p>
             <p className="text-xs text-muted-foreground">How it works:</p>
           </div>
           <div className="flex flex-col gap-2">
+            {/* Step 1 – Share */}
             <span className="flex gap-2 items-center">
               <span className="size-8 relative items-center justify-center">
                 <svg
@@ -68,16 +75,11 @@ export default function InviteCard() {
                     fill="white"
                   />
                 </svg>
-                <Image
-                  src="/invite/invitebg.png"
-                  alt="Person"
-                  fill
-                  className="object-cover rounded-full"
-                />
+                <Image src={coverUrl} alt="Step 1" fill className="object-cover rounded-full" />
               </span>
-
               <p className="text-xs text-foreground">Share the link</p>
             </span>
+            {/* Step 2 – Earn */}
             <span className="flex gap-2 items-center">
               <span className="size-8 relative items-center justify-center">
                 <svg
@@ -93,20 +95,14 @@ export default function InviteCard() {
                     fill="white"
                   />
                 </svg>
-
-                <Image
-                  src="/invite/invitebg.png"
-                  alt="Person"
-                  fill
-                  className="object-cover rounded-full"
-                />
+                <Image src={coverUrl} alt="Step 2" fill className="object-cover rounded-full" />
               </span>
-
               <p className="text-xs text-foreground">
                 You earn 50 xp points for each successful sign up
               </p>
             </span>
           </div>
+
           <div className="mt-4 space-y-1">
             <p className="text-xs text-muted-foreground">Your invite link:</p>
             <InputGroup>
@@ -115,7 +111,7 @@ export default function InviteCard() {
                 placeholder="Invite-link"
                 type="text"
                 readOnly
-                value="https://anshi.com/capcorns/ahad"
+                value={inviteLink}
                 className={"*:[input]:text-xs!"}
               />
               <InputGroupAddon align="inline-start" className="p-1 ml-1!">

@@ -106,7 +106,7 @@ export default function CapconsPost({
         }
       }}
       className={cn(
-        "border-t! border-border! bg-card w-full! p-4 cursor-pointer",
+        "border-t border-border! bg-card w-full! p-4 cursor-pointer",
         className,
       )}
     >

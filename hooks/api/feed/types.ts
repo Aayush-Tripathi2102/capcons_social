@@ -274,3 +274,54 @@ export type TCirclePostResponse = {
   count: number;
   message: string;
 };
+
+type TTrendingHashtags = {
+  tags: string;
+  total: number;
+};
+
+type TPopularCircles = {
+  circle_id: string;
+  circle_name: string;
+  logo_url: string;
+  dark_logo_url: string;
+  circle_slug: string;
+  total_member: number;
+};
+
+export type TExplorePost = {
+  source_type: "post";
+  source_id: string;
+  author_id: string;
+  author_type: "user" | "circle";
+  content: {
+    author_name: string;
+    author_pfp: string;
+    author_slug: string;
+    circle_id: string;
+    content: string;
+    is_bookmarked: boolean;
+    is_poll: boolean;
+    is_voted: boolean;
+    likes: number;
+    mentions: string[];
+    object_links: string[];
+    poll?: TPoll;
+    reshare_pid: string;
+    shares: number;
+    tags: string[];
+    vote_option_id: string;
+  };
+  created_at: string;
+  likes_count: number;
+  comment_count: number;
+  is_liked: boolean;
+};
+
+export type TExploreResponse = {
+  data: {
+    trending_hashtags: TTrendingHashtags[];
+    popular_circles: TPopularCircles[];
+    trending_posts: TExplorePost[];
+  };
+};

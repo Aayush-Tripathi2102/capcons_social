@@ -182,6 +182,7 @@ export const useGetProfileAccordingToType = ({
     },
   });
 };
+
 export const useGetProfileAccordingToTypeById = ({
   type,
   id,
@@ -341,6 +342,7 @@ export const useGetCircleProfileBySlug = (
         color_1_hex: circle.color_1_hex,
         dark_color_1_hex: circle.dark_color_1_hex,
         domain_type: circle.domain_type,
+        circle_request_status: circle.circle_request_status,
         genre: circle.genre,
         estimated_community_size: circle.estimated_community_size,
         members: [],

@@ -71,7 +71,8 @@ export const API_ENDPOINTS = {
     create: () => "circles/circle",
     genres: () => "utils/genres",
     members: (id: string) => `circles/${id}/member-details`,
-    join: (id: string) => `circles/circle/join/${id}`,
+    join: (id: string) => `circles/request/join/${id}`,
+    leave: (id: string) => `circles/request/leave/${id}`,
   },
   feed: {
     list: (start: number, limit: number) =>
@@ -93,6 +94,7 @@ export const API_ENDPOINTS = {
       self: boolean,
     ) => `/ugc/post/author/${id}?page=${start}&length=${limit}&self=${self}`,
     votePoll: "/ugc/post/poll/vote",
+    explore: `feed/explore/latest`
   },
   engagement: {
     like: "/engagement/like",

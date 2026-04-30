@@ -70,6 +70,10 @@ export const joinCircleFn = async (circleId: string) => {
   return await apiRequest.post(API_ENDPOINTS.circles.join(circleId));
 };
 
+export const leaveCircleFn = async (circleId: string) => {
+  return await apiRequest.delete(API_ENDPOINTS.circles.leave(circleId));
+};
+
 export const inviteMemberFn = async (payload: {
   role_id: string;
   email: string;
@@ -237,7 +241,6 @@ export const useJoinCircle = ({ circleId }: { circleId: string }) => {
   });
 };
 
-
 export const useActionFollowAccordingToType = (
   params:
     | {
@@ -263,7 +266,11 @@ export const useActionFollowAccordingToType = (
           action,
         });
       } else {
-        return joinCircleFn(params.circleId);
+        if (action === "join") {
+          return joinCircleFn(params.circleId);
+        } else {
+          return leaveCircleFn(params.circleId);
+        }
       }
     },
     onMutate: async () => {
@@ -283,30 +290,41 @@ export const useActionFollowAccordingToType = (
               follower_count:
                 action === "follow"
                   ? (previousUserProfile.data.follower_count || 0) + 1
-                  : Math.max(0, (previousUserProfile.data.follower_count || 0) - 1),
+                  : Math.max(
+                      0,
+                      (previousUserProfile.data.follower_count || 0) - 1,
+                    ),
             },
           });
         }
 
-        return { previousUserProfile, previousCircleProfile: undefined };
+        return { previousUserProfile, previousCircleProfile: undefined, action };
       } else {
-        const circleQueryKey = circleQueryKeys.getProfileBySlug(params.circleSlug);
+        const circleQueryKey = circleQueryKeys.getProfileBySlug(
+          params.circleSlug,
+        );
+        const status = action === "join" ? 1 : action === "leave" ? 0 : 0;
         await queryClient.cancelQueries({ queryKey: circleQueryKey });
 
         const previousCircleProfile =
-          queryClient.getQueryData<TCircleProfileBySlugResponse>(circleQueryKey);
+          queryClient.getQueryData<TCircleProfileBySlugResponse>(
+            circleQueryKey,
+          );
 
         if (previousCircleProfile) {
-          queryClient.setQueryData<TCircleProfileBySlugResponse>(circleQueryKey, {
-            ...previousCircleProfile,
-            data: {
-              ...previousCircleProfile.data,
-              circle_request_status: action === "join" ? 1 : 0,
+          queryClient.setQueryData<TCircleProfileBySlugResponse>(
+            circleQueryKey,
+            {
+              ...previousCircleProfile,
+              data: {
+                ...previousCircleProfile.data,
+                circle_request_status: status,
+              },
             },
-          });
+          );
         }
 
-        return { previousUserProfile: undefined, previousCircleProfile };
+        return { previousUserProfile: undefined, previousCircleProfile, action };
       }
     },
     onError: (_err, _vars, context) => {
@@ -327,30 +345,30 @@ export const useActionFollowAccordingToType = (
         text: "Failed to perform action.",
       });
     },
-    onSuccess: () => {
-      createNotification({
-        type: "success",
-        title: action === "follow" || action === "join" ? "Success" : "Left",
-        text:
-          action === "follow"
-            ? "User followed successfully."
-            : action === "unfollow"
-              ? "User unfollowed successfully."
-              : action === "join"
-                ? "Circle join request sent."
-                : "Left the circle successfully.",
-      });
+    onSuccess: (_data, _vars, context) => {
+      const firedAction = context?.action;
+      const messages: Record<string, { title: string; text: string }> = {
+        follow:   { title: "Success",   text: "User followed successfully." },
+        unfollow: { title: "Unfollowed", text: "User unfollowed successfully." },
+        join:     { title: "Success",   text: "Circle join request sent." },
+        leave:    { title: "Left",      text: "You have left the circle successfully." },
+      };
+      const { title, text } = messages[firedAction ?? ""] ?? {
+        title: "Done",
+        text: "Action performed.",
+      };
+      createNotification({ type: "success", title, text });
     },
-    onSettled: () => {
-      if (type === "user") {
-        queryClient.invalidateQueries({
-          queryKey: profileQueryKeys.getBySlug(params.userslug),
-        });
-      } else {
-        queryClient.invalidateQueries({
-          queryKey: circleQueryKeys.getProfileBySlug(params.circleSlug),
-        });
-      }
-    },
+    // onSettled: () => {
+    //   if (type === "user") {
+    //     queryClient.invalidateQueries({
+    //       queryKey: profileQueryKeys.getBySlug(params.userslug),
+    //     });
+    //   } else {
+    //     queryClient.invalidateQueries({
+    //       queryKey: circleQueryKeys.getProfileBySlug(params.circleSlug),
+    //     });
+    //   }
+    // },
   });
 };

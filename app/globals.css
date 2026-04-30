@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -520,4 +521,11 @@
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+.my-photo-scope .PhotoView__PhotoBox {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: none !important;
 }

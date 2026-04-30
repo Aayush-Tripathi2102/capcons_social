@@ -18,7 +18,7 @@ function PostBodyTags({
         <span
           className={cn(" text-xs text-primary cursor-pointer", labelClassName)}
         >
-          {label}
+          #{label}
         </span>
         </Link>
       ))}

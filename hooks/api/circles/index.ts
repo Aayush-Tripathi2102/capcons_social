@@ -7,6 +7,7 @@ export {
   useCreateCircle,
   circleStandaloneKeys,
   circleQueryKeys,
+  fetchCircleProfileBySlug,
 } from "./queries";
 
 export type {
