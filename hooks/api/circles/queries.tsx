@@ -37,6 +37,7 @@ import { fetchProfileById, fetchProfileBySlug } from "../profile/queries";
 export const circleStandaloneKeys = {
   all: "circles",
   getUserCircleIds: "user-circle-ids",
+  getUserCircles: "user-circles-v4",
   getMiniCircles: "circles-mini",
   getProfile: "circle-profile",
   getProfileBySlug: "circle-profile-by-slug",
@@ -50,6 +51,7 @@ export const circleQueryKeys = {
     [circleStandaloneKeys.getProfile, { circleId }] as const,
   getProfileBySlug: (slug: string) =>
     [circleStandaloneKeys.getProfileBySlug, { slug }] as const,
+  getUserCircles: () => [circleStandaloneKeys.getUserCircles] as const,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -63,6 +65,12 @@ export const fetchUserCircleIds = async () => {
   return (data.roles || [])
     .filter((role) => role.hierarchy === 0)
     .filter(Boolean);
+};
+export const fetchUserCircleIdsTest = async () => {
+  const { data } = await apiRequest.get<TCircleMembershipRoleResponse>(
+    API_ENDPOINTS.circles.roles,
+  );
+  return (data.roles || []).filter(Boolean);
 };
 
 export const fetchMiniCircles = async (
@@ -101,6 +109,40 @@ export const useGetUserCircleIds = () => {
   return useSuspenseQuery({
     queryKey: circleQueryKeys.getUserCircleIds(),
     queryFn: fetchUserCircleIds,
+  });
+};
+
+export const useGetUserCircles = () => {
+  const queryClient = useQueryClient();
+  return useSuspenseQuery({
+    queryKey: circleQueryKeys.getUserCircles(),
+    queryFn: async () => {
+      const roles = await fetchUserCircleIdsTest();
+
+      await Promise.all(
+        roles.map((role) =>
+          queryClient.ensureQueryData({
+            queryKey: circleQueryKeys.getProfile(role.circle_id),
+            queryFn: () => fetchCircleProfile(role.circle_id),
+            staleTime: 1000 * 60 * 5,
+          }),
+        ),
+      );
+
+      return roles;
+    },
+    select: (roles) => {
+      return roles.map((role) => {
+        const circleData = queryClient.getQueryData<TCircleProfileResponse>(
+          circleQueryKeys.getProfile(role.circle_id),
+        );
+
+        return {
+          ...role,
+          circleData: circleData?.data ?? null,
+        };
+      });
+    },
   });
 };
 

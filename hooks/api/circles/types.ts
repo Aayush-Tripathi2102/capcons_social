@@ -199,12 +199,16 @@ export interface TMiniCircleResponse {
 }
 
 export interface TCircleMembershipRole {
-  hierarchy: number;
   circle_id: string;
+  hierarchy: number;
+  permissions: string[];
+  role_name: string;
+  _id: string;
 }
 
 export interface TCircleMembershipRoleResponse {
   roles: TCircleMembershipRole[];
+  message: string;
 }
 
 export interface TCreateCircleDTO {

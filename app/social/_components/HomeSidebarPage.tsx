@@ -34,7 +34,7 @@ const ReferCard = dynamic(
 const STEPS = [
   { id: "photo", href: "/social/profile/photo", label: "Add profile photo" },
   { id: "post", href: "/social", label: "Create your first post" },
-  { id: "circles", href: "/social/circles", label: "Follow 5 circles" },
+  { id: "circles", href: "/social/circle", label: "Follow 5 circles" },
   { id: "email", href: "/verify", label: "Verify your email" },
 ];
 

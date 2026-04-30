@@ -22,7 +22,7 @@ export function FiltersButtons({
       <Button
         size="xs"
         variant="default"
-        className="shrink-0 rounded-md! px-3! py-1!"
+        className="shrink-0 rounded-md! h-auto! px-3! py-1! text-xs! font-normal!"
         onClick={() => onSelect(value)}
       >
         {label}
@@ -38,7 +38,7 @@ export function FiltersButtons({
         background: "linear-gradient(85deg, var(--primary), var(--border))",
       }}
     >
-      <div className="rounded-md! bg-background px-3 py-1 text-xs font-medium text-foreground whitespace-nowrap">
+      <div className="rounded-md! bg-background px-3 py-1 text-xs text-foreground whitespace-nowrap">
         {label}
       </div>
     </div>

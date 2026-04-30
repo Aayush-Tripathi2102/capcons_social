@@ -144,7 +144,8 @@ export function ImageComponent({
         }}
         className={`
           ${variant === "feed" ? "mt-3" : "mt-1"}
-          ${!isSingle ? "overflow-hidden rounded-2xl border border-border w-[16rem] sm:w-[20rem] max-w-full" : ""}
+          ${!isSingle && variant === "message" ? "overflow-hidden rounded-2xl border border-border w-[16rem] sm:w-[20rem] max-w-full" : ""}
+          ${!isSingle && variant === "feed" ? "overflow-hidden rounded-2xl border border-border max-w-full" : ""}
           ${gridClass}
         `}
         style={{ contentVisibility: "auto", containIntrinsicSize: "300px" }}

@@ -106,7 +106,8 @@ export function VideoComponent({
         ref={isSingle ? setSingleVideoRef : undefined}
         className={`
           ${variant === "feed" ? "mt-3 w-full" : "mt-1"}
-          ${!isSingle ? "overflow-hidden bg-background [&>div]:bg-black dark:[&>div]:bg-muted rounded-2xl border border-border w-[16rem] sm:w-[20rem] max-w-full" : "w-full"}
+          ${!isSingle && variant === "message" ? "overflow-hidden bg-background [&>div]:bg-black dark:[&>div]:bg-muted rounded-2xl border border-border w-[16rem] sm:w-[20rem] max-w-full" : ""}
+          ${!isSingle && variant === "feed" ? "overflow-hidden bg-background [&>div]:bg-black dark:[&>div]:bg-muted rounded-2xl border border-border max-w-full" : ""}
           ${gridClass}
         `}
       >
