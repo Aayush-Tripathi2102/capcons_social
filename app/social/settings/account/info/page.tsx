@@ -8,48 +8,72 @@ import { HiMiniLanguage } from "react-icons/hi2";
 import { IoMdMale } from "react-icons/io";
 import { FaBirthdayCake } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
+import { useGetProfile, useGetServerConfig } from "@/hooks/api";
 
 export default function AccountInfoSettingsPage() {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editValue, setEditValue] = useState("");
+  const { data: profile, isLoading, error } = useGetProfile();
+  const { data: serverConfig } = useGetServerConfig();
+
+  const formattedDob = profile?.dob
+    ? new Date(profile.dob).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "14 April 2005";
+
+  console.log("Profile:", profile);
+  console.log("Server Config:", serverConfig);
 
   const optionsObject = [
     {
       title: "Username",
-      description: "Redhair",
-      helpText: "Your username is unique and visible to others. You can change it once every 30 days.",
+      description: profile?.username || "user",
+      helpText:
+        "Your username is unique and visible to others. You can change it once every 30 days.",
       icon: <User className="size-5" />,
     },
     {
       title: "Email",
-      description: "vipinbhati347@gmail.com",
-      helpText: "Your email is used for login and notifications. It is kept private and not shown on your profile.",
+      description: serverConfig?.email || "vipinbhati347@gmail.com",
+      helpText:
+        "Your email is used for login and notifications. It is kept private and not shown on your profile.",
       icon: <MdAlternateEmail className="size-5" />,
     },
     {
       title: "Country",
-      helpText: "Your country is used to personalise content and recommendations for your region.",
-      description: "India",
+      helpText:
+        "Your country is used to personalise content and recommendations for your region.",
+      description: serverConfig?.country_code || "India",
       icon: <MdLocationOn className="size-5" />,
     },
     {
       title: "Language",
-      helpText: "Choose the language you want to use across the app. This affects the UI and content language.",
+      helpText:
+        "Choose the language you want to use across the app. This affects the UI and content language.",
       description: "English (US)",
       icon: <HiMiniLanguage className="size-5" />,
     },
     {
       title: "Gender",
-      helpText: "Your gender is used to personalise your experience. You can choose not to disclose it.",
-      description: "Male",
+      helpText:
+        "Your gender is used to personalise your experience. You can choose not to disclose it.",
+      description: profile?.gender || "Male",
       icon: <IoMdMale className="size-5" />,
     },
     {
       title: "Birthday",
-      helpText: "Your date of birth is used to verify your age and is never shared publicly.",
-      description: "14 April 2005",
+      helpText:
+        "Your date of birth is used to verify your age and is never shared publicly.",
+      description: formattedDob,
       icon: <FaBirthdayCake className="size-5" />,
     },
   ];

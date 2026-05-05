@@ -10,6 +10,7 @@ import tippy, { type Instance as TippyInstance } from "tippy.js";
 import { HashtagExtension } from "./hashtag";
 import { MentionList, type MentionListRef } from "./mention-list";
 import { HashtagList, type HashtagListRef } from "./hashtag-list";
+import { fetchMentions } from "@/hooks/api/mention/queries";
 import type { MentionItem, HashtagItem } from "./types";
 
 interface UsePostEditorProps {
@@ -38,30 +39,22 @@ export function usePostEditor({
     (onSearch?: (q: string) => Promise<MentionItem[]>) => ({
       items: async ({ query }: { query: string }) => {
         if (onSearch) return onSearch(query);
-        return [
-          {
-            id: "1",
-            label: "Alice Johnson",
-            username: "alice",
-            avatar: undefined,
-          },
-          {
-            id: "2",
-            label: "Bob Smith",
-            username: "bsmith",
-            avatar: undefined,
-          },
-          {
-            id: "3",
-            label: "Carol Williams",
-            username: "carolw",
-            avatar: undefined,
-          },
-        ].filter(
-          (i) =>
-            i.label.toLowerCase().includes(query.toLowerCase()) ||
-            i.username.toLowerCase().includes(query.toLowerCase()),
-        );
+        try {
+          const response = await fetchMentions({
+            search: query,
+            page: 1,
+            length: 10,
+          });
+          return response.data.map((user) => ({
+            id: user._id,
+            label: user.name,
+            username: user.userslug,
+            avatar: user.pfp_url,
+          }));
+        } catch (error) {
+          console.error("Failed to fetch mentions:", error);
+          return [];
+        }
       },
       render: () => {
         let component: ReactRenderer<MentionListRef>;
