@@ -1,5 +1,5 @@
 import React from "react";
-import SettingHeader from "../_components/SettingHeader";
+import SettingHeader from "../../_components/SettingHeader";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 
@@ -22,9 +22,15 @@ function CircleSettingsPrivacyPage() {
           <div className="flex flex-col gap-2 mt-4">
             <RadioGroup defaultValue="public">
               <div className="flex items-start gap-2">
-                <Radio id="private" value="private" className="cursor-pointer" />
+                <Radio
+                  id="private"
+                  value="private"
+                  className="cursor-pointer"
+                />
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="private" className="cursor-pointer">Private</Label>
+                  <Label htmlFor="private" className="cursor-pointer">
+                    Private
+                  </Label>
                   <p className="text-muted-foreground text-xs">
                     Only you can see or post in this circle. To join, someone
                     needs an invitation.
@@ -34,7 +40,9 @@ function CircleSettingsPrivacyPage() {
               <div className="flex items-start gap-2">
                 <Radio id="public" value="public" className="cursor-pointer" />
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="public" className="cursor-pointer">Public</Label>
+                  <Label htmlFor="public" className="cursor-pointer">
+                    Public
+                  </Label>
                   <p className="text-muted-foreground text-xs">
                     Anyone can find and join this circle without an invitation.
                   </p>

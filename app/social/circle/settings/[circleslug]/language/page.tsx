@@ -1,5 +1,5 @@
 import { Label } from "@/components/ui/label";
-import SettingHeader from "../_components/SettingHeader";
+import SettingHeader from "../../_components/SettingHeader";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 
 const language = [

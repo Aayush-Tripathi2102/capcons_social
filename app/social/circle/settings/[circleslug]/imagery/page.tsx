@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import SettingHeader from "../_components/SettingHeader";
+import SettingHeader from "../../_components/SettingHeader";
 import {
   SettingsContainer,
   SettingsDescription,
@@ -145,7 +145,9 @@ export default function CircleSettingsImageryPage() {
                           </div>
                         </div>
                         <div className="flex gap-2 flex-col items-center mr-4">
-                          <Button size={"sm"} className="text-xs!">Upload Cover</Button>
+                          <Button size={"sm"} className="text-xs!">
+                            Upload Cover
+                          </Button>
                           <p className="text-xs text-muted-foreground whitespace-nowrap">
                             Min. 1200 × 400 px
                           </p>

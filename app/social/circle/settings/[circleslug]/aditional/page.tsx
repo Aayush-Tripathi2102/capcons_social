@@ -1,11 +1,14 @@
-import { SettingsContainer, SettingsDescription, SettingsList } from '@/app/social/settings/_components/SettingsSection';
-import React from 'react'
-import { OptionsCard } from '../_components/OptionsCard';
-import SettingHeader from '../_components/SettingHeader';
-import { BsFileEarmarkLock, BsFileEarmarkRichtext } from 'react-icons/bs';
-import { IoMdHelpCircleOutline } from 'react-icons/io';
-import { LiaCookieSolid } from 'react-icons/lia';
-
+import {
+  SettingsContainer,
+  SettingsDescription,
+  SettingsList,
+} from "@/app/social/settings/_components/SettingsSection";
+import React from "react";
+import { OptionsCard } from "../../_components/OptionsCard";
+import SettingHeader from "../../_components/SettingHeader";
+import { BsFileEarmarkLock, BsFileEarmarkRichtext } from "react-icons/bs";
+import { IoMdHelpCircleOutline } from "react-icons/io";
+import { LiaCookieSolid } from "react-icons/lia";
 
 const optionsObject = [
   {

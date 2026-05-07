@@ -6,7 +6,7 @@ import {
   SettingsList,
 } from "@/app/social/settings/_components/SettingsSection";
 import React from "react";
-import SettingHeader from "../_components/SettingHeader";
+import SettingHeader from "../../_components/SettingHeader";
 import {
   InputGroup,
   InputGroupInput,
@@ -78,7 +78,9 @@ function CircleSettingsInvitePage() {
                 handleChange(next.map((n) => n.value))
               }
             >
-              <ComboboxChips className={"focus-within:border-primary! focus-within:ring-0!"}>
+              <ComboboxChips
+                className={"focus-within:border-primary! focus-within:ring-0!"}
+              >
                 <ComboboxValue>
                   {(value) => (
                     <>

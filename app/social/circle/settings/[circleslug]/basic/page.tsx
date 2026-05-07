@@ -13,8 +13,8 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
-import SettingHeader from "../_components/SettingHeader";
-import { OptionsCard } from "../_components/OptionsCard";
+import SettingHeader from "../../_components/SettingHeader";
+import { OptionsCard } from "../../_components/OptionsCard";
 
 export default function BasicSettings() {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
