@@ -5,8 +5,9 @@ import { useGetProfileAccordingToType } from "@/hooks/api/circles/queries";
 import { TProfileAccordingToType } from "@/hooks/api/circles/types";
 
 interface ProfileContextValue {
+  /** Resolved entity id when profile is loaded; falls back to route slug/id while loading. */
   id: string;
-  data: TProfileAccordingToType;
+  data?: TProfileAccordingToType;
   isLoading: boolean;
   type: "user" | "circle";
 }
@@ -25,7 +26,14 @@ export function ProfileProvider({
   const { data: profileData, isLoading } = useGetProfileAccordingToType({type, id, enabled: true});
 
   return (
-    <ProfileContext.Provider value={{ id: profileData?.id ?? "", data: profileData!, isLoading, type }}>
+    <ProfileContext.Provider
+      value={{
+        id: profileData?.id ?? id,
+        data: profileData,
+        isLoading,
+        type,
+      }}
+    >
       {children}
     </ProfileContext.Provider>
   );

@@ -60,8 +60,9 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
   } = useChangeProfileImage();
 
   const user = profileData;
+  const entityId = user?.id ?? "";
   const canIChangeCoverImage =
-    type === "user" ? isItMyCtx(user?.id) : isItMyCircleCtx(user?.id);
+    type === "user" ? isItMyCtx(entityId) : isItMyCircleCtx(entityId);
 
   const handleImageSelect = (file: File) => {
     const fileWithPreview = Object.assign(file as FileWithPath, {
@@ -198,10 +199,10 @@ export function ProfileAvatar({ size = "xl", className }: ProfileAvatarProps) {
             borderWidth={2}
           >
             <PhotoProvider className="my-photo-scope cursor-pointer! [&_img]:rounded-full! [&_img]:aspect-square! [&_img]:size-80! [&_img]:max-h-full [&_img]:object-cover!">
-              <PhotoView key={user?.pfp_url} src={user?.pfp_url}>
+              <PhotoView key={user?.pfp_url ?? ""} src={user?.pfp_url ?? ""}>
                 <EnhancedImage
                   alt={`${user?.name}'s profile photo`}
-                  src={user?.pfp_url}
+                  src={user?.pfp_url ?? ""}
                   className="w-full h-full object-cover!"
                   sizes="7.5rem"
                   width={300}

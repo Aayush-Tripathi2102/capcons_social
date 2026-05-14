@@ -32,9 +32,16 @@ const Editor = dynamic(
 );
 
 export function ProfilePinned() {
+  const { isLoading: isProfileLoading, data: profileCtx } = useProfileContext();
+  if (isProfileLoading || !profileCtx?.id) {
+    return <ProfileFeedSkeleton />;
+  }
+  return <ProfilePinnedInner />;
+}
+
+function ProfilePinnedInner() {
   const { id, type } = useProfileContext();
-    const { mutateAsync: createPost } = useCreatePost();
-  
+  const { mutateAsync: createPost } = useCreatePost();
 
   const { data: profile } = useGetProfile();
   const {

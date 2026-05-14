@@ -9,12 +9,14 @@ import {
   useFollowUser,
 } from "@/hooks/api/members/queries";
 import { TCircleProfileBySlugResponse } from "@/hooks/api/circles/types";
+import { Cog6ToothIcon } from "@heroicons/react/24/outline";
+import { useRouter } from "next/navigation";
 
 export function ProfileActions() {
   const { data: userData, type, isLoading } = useProfileContext();
   const user = userData;
   const userslug = userData?.slug;
-
+  const router = useRouter();
   let isFollowing: boolean | null = null;
   let requestStatus = 0;
 
@@ -91,6 +93,17 @@ export function ProfileActions() {
           >
             Manage Store
           </Button> */}
+          <Button
+            variant="outline"
+            size="xs"
+            aria-label="manage-store"
+            className="text-sm! "
+            onClick={() => {
+              router.push(`/social/circle/settings/${userData?.slug}/basic`);
+            }}
+          >
+            <Cog6ToothIcon className=" size-5 text-foreground stroke-2" />
+          </Button>
           <Button
             onClick={handleFollowToggle}
             size="xs"

@@ -26,8 +26,9 @@ export function ProfileCover() {
   } = useUploadFile();
 
   const user = profileData;
+  const entityId = user?.id ?? "";
   const canIChangeCoverImage =
-    type === "user" ? isItMyCtx(user?.id) : isItMyCircleCtx(user?.id);
+    type === "user" ? isItMyCtx(entityId) : isItMyCircleCtx(entityId);
 
   const handleImageUpload = async (file: File): Promise<string | null> => {
     const result = await UploadBannerImageMutateAsync({

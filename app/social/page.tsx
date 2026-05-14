@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback } from "react";
+import React, { Suspense, useCallback } from "react";
 import { FeedsHeader } from "@/components/layout/feedsHeader";
 import { HomeSidebar } from "./_components/HomeSidebar";
 import { withOnboardingGuard } from "../(auth)/register/_components/guard";
@@ -11,6 +11,7 @@ import PostLoader from "./_components/PostLoader";
 import EditorLoader from "./_components/EditorLoader";
 import type { PostData } from "@/components/feed/type";
 import { CreatePostButton } from "./_components/CreatePostButton";
+import { SocialPageLoader } from "./loading";
 
 const Editor = dynamic(
   () => import("@/components/posts/_editor/editor").then((mod) => mod.Editor),
@@ -25,7 +26,7 @@ const CapconsPost = dynamic(() => import("@/components/feed/CapconsPost"), {
   ssr: false,
 });
 
-const Socail = () => {
+function SocialFeed() {
   const {
     data: posts,
     fetchNextPage,
@@ -127,6 +128,12 @@ const Socail = () => {
       </div>
     </>
   );
-};
+}
+
+const Socail = () => (
+  <Suspense fallback={<SocialPageLoader />}>
+    <SocialFeed />
+  </Suspense>
+);
 
 export default withOnboardingGuard(Socail);

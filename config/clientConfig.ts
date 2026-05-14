@@ -34,57 +34,47 @@ apiRequest.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-apiRequest.interceptors.response.use(
-  (response) => response,
-  async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
-
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-
-      try {
-        /**
-         * Wrap the refresh in a Promise so we can await its completion.
-         * resolve/reject live inside the task closure and fire when the
-         * queued item settles — bridging the queue's fire-and-forget
-         * model with the interceptor's async/await flow.
-         */
-        await new Promise<void>((resolve, reject) => {
-          enqueueRefresh(async () => {
-            try {
-              await axios.get("/api/auth/refresh", { withCredentials: true });
-              resolve();
-            } catch (err) {
-              reject(err);
-            }
-          });
-        });
-
-        return apiRequest(originalRequest);
-      } catch (refreshError) {
-        if (typeof window !== "undefined") {
-          localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE);
-          localStorage.removeItem(LocalStorageKey.CURRENT_ACTIVE_CIRCLE_USERID);
-          window.location.href = APP_ROUTES.LOGIN;
-        }
-        return Promise.reject(refreshError);
-      }
+function getMessageFromResponseData(data: unknown): string | undefined {
+  if (data == null) return undefined;
+  if (typeof data === "string") return data;
+  if (typeof data !== "object") return undefined;
+  const d = data as Record<string, unknown>;
+  if (typeof d.message === "string") return d.message;
+  if (typeof d.error === "string") return d.error;
+  if (Array.isArray(d.errors) && d.errors.length > 0) {
+    const first = d.errors[0];
+    if (typeof first === "string") return first;
+    if (first && typeof first === "object" && "message" in first) {
+      const m = (first as { message?: unknown }).message;
+      if (typeof m === "string") return m;
     }
-
-    return Promise.reject(error);
-  },
-);
+  }
+  return undefined;
+}
 
 function normalizeError(error: unknown) {
   if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
+    const data = error.response?.data;
+    const fromBody =
+      getMessageFromResponseData(data) ||
+      (typeof (data as { detail?: unknown })?.detail === "string"
+        ? ((data as { detail: string }).detail as string)
+        : undefined);
     return {
       type: "AXIOS_ERROR",
       message:
-        error.response?.data?.message || error.message || "Request failed",
-      status: error.response?.status,
-      data: error.response?.data,
+        fromBody ||
+        (typeof data === "object" &&
+        data &&
+        "message" in data &&
+        typeof (data as { message: unknown }).message === "string"
+          ? (data as { message: string }).message
+          : undefined) ||
+        error.message ||
+        "Request failed",
+      status,
+      data,
     };
   }
 
@@ -102,6 +92,18 @@ apiRequest.interceptors.response.use(
     };
 
     const status = error.response?.status;
+    const method = (originalRequest.method ?? "get").toUpperCase();
+    const url = originalRequest.url ?? "";
+
+    // =========================
+    // 🌐 Network Error
+    // =========================
+    if (!error.response) {
+      return Promise.reject({
+        type: "NETWORK_ERROR",
+        message: "Network error. Please check your connection.",
+      });
+    }
 
     // =========================
     // 🔐 401 - Refresh Token Flow
@@ -133,16 +135,6 @@ apiRequest.interceptors.response.use(
     }
 
     // =========================
-    // 🌐 Network Error
-    // =========================
-    if (!error.response) {
-      return Promise.reject({
-        type: "NETWORK_ERROR",
-        message: "Network error. Please check your connection.",
-      });
-    }
-
-    // =========================
     // 🚫 403 Forbidden
     // =========================
     if (status === 403) {
@@ -163,14 +155,38 @@ apiRequest.interceptors.response.use(
     }
 
     // =========================
-    // 💥 500+ Server Errors
+    // 400–499 client / validation (and unhandled 4xx)
     // =========================
-    if (status && status >= 400) {
-      console.error("Server Error:", error.response);
+    if (status && status >= 400 && status < 500) {
+      const message =
+        getMessageFromResponseData(error.response.data) ||
+        "Request could not be completed.";
+      if (process.env.NODE_ENV === "development") {
+        console.warn(`[api] ${status} ${method} ${url}`, message);
+      }
+      return Promise.reject({
+        type: "CLIENT_ERROR",
+        status,
+        message,
+        data: error.response.data,
+      });
+    }
 
+    // =========================
+    // 500+ server errors
+    // =========================
+    if (status && status >= 500) {
+      const message =
+        getMessageFromResponseData(error.response.data) ||
+        "Something went wrong on the server.";
+      if (process.env.NODE_ENV === "development") {
+        console.warn(`[api] ${status} ${method} ${url}`, message);
+      }
       return Promise.reject({
         type: "SERVER_ERROR",
-        message: "Something went wrong on the server.",
+        status,
+        message,
+        data: error.response.data,
       });
     }
 

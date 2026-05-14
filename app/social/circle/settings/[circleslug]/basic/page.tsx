@@ -1,24 +1,25 @@
 "use client";
-import React, { useState } from "react";
-import { InfoIcon, MapPin, RemoveFormatting, Trash2, User } from "lucide-react";
-import { MdAlternateEmail, MdLocationOn } from "react-icons/md";
-import { HiMiniGlobeAlt, HiMiniLanguage } from "react-icons/hi2";
-import { IoMdMale } from "react-icons/io";
-import { FaBirthdayCake } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
+
+import React from "react";
+import { useParams, useRouter } from "next/navigation";
+import { MapPin, RemoveFormatting, Trash2, User } from "lucide-react";
+import { MdAlternateEmail } from "react-icons/md";
+import { HiMiniGlobeAlt } from "react-icons/hi2";
 import SettingHeader from "../../_components/SettingHeader";
 import { OptionsCard } from "../../_components/OptionsCard";
 
+function titleToPathSegment(title: string) {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export default function BasicSettings() {
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [editValue, setEditValue] = useState("");
+  const router = useRouter();
+  const params = useParams<{ circleslug: string }>();
+  const circleslug = params?.circleslug ?? "";
 
   const optionsObject = [
     {
@@ -70,20 +71,10 @@ export default function BasicSettings() {
     },
   ];
 
-  const handleEdit = (index: number) => {
-    setEditingIndex(index);
-    setEditValue(optionsObject[index].value!);
-  };
-
-  const handleCancel = () => {
-    setEditingIndex(null);
-    setEditValue("");
-  };
-
-  const handleSave = (index: number) => {
-    console.log(`Saved ${optionsObject[index].title}:`, editValue);
-    setEditingIndex(null);
-    setEditValue("");
+  const goToItem = (title: string) => {
+    const segment = titleToPathSegment(title);
+    if (!circleslug || !segment) return;
+    router.push(`/social/circle/settings/${circleslug}/basic/${segment}`);
   };
 
   return (
@@ -100,88 +91,23 @@ export default function BasicSettings() {
           or learn about your account deactivation options
         </p>
         <div className="flex flex-col gap-2 mt-4">
-          {optionsObject.map((item, index) => {
-            const isEditing = editingIndex === index;
-            return (
-              <div key={index}>
-                <button
-                  type="button"
-                  className="w-full text-left outline-none"
-                  onClick={() => !isEditing && handleEdit(index)}
-                >
-                  <OptionsCard
-                    title={item.title}
-                    description={item.description}
-                    isDanger={item.isDanger}
-                    icon={item.icon}
-                    className="py-2"
-                  />
-                </button>
-
-                {isEditing && (
-                  <form
-                    className="px-1 pt-2 pb-3 flex flex-col gap-3"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSave(index);
-                    }}
-                  >
-                    <div className="flex items-center gap-1 ml-6">
-                      <InputGroup className="border-primary!">
-                        <InputGroupInput
-                          autoFocus
-                          type="text"
-                          value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          required
-                          className={
-                            "border-primary! outline-none! *:[input]:text-xs!"
-                          }
-                          size={"xs"}
-                        />
-                        <InputGroupAddon align="inline-end">
-                          <Popover>
-                            <PopoverTrigger
-                              openOnHover
-                              render={
-                                <Button
-                                  aria-label="Password requirements"
-                                  size="icon-xs"
-                                  variant="ghost"
-                                />
-                              }
-                            >
-                              <InfoIcon />
-                            </PopoverTrigger>
-                            <PopoverPopup side="top" tooltipStyle>
-                              <p className="text-xs!">{item?.helpText}</p>
-                            </PopoverPopup>
-                          </Popover>
-                        </InputGroupAddon>
-                      </InputGroup>
-
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        onClick={handleCancel}
-                        className="text-xs!"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        size="xs"
-                        className="text-white text-xs!"
-                      >
-                        Save Changes
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            );
-          })}
+          {optionsObject.map((item, index) => (
+            <div key={index}>
+              <button
+                type="button"
+                className="w-full text-left outline-none"
+                onClick={() => goToItem(item.title)}
+              >
+                <OptionsCard
+                  title={item.title}
+                  description={item.description}
+                  isDanger={item.isDanger}
+                  icon={item.icon}
+                  className="py-2"
+                />
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </>

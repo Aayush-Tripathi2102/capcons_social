@@ -121,7 +121,7 @@ export default function CircleSettingsImageryPage() {
                     className="w-full aspect-video border-0 ring-1 ring-border"
                     previewClassName="aspect-video object-cover"
                     customContent={
-                      <div className="h-full w-full flex gap-4 p-2 items-center! justify-center! bg-background">
+                      <div className="h-full w-full flex flex-col gap-4 p-2 items-center! justify-center! bg-background">
                         <div className="p-4 h-full w-full group">
                           <div
                             className="
