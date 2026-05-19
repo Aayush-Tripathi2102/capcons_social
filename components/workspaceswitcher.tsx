@@ -22,7 +22,10 @@ import { Spinner } from "./ui/spinner";
 
 import { useRouter } from "next/navigation";
 import { TCircleMembershipRole } from "@/hooks/api";
-import { TUserCircleWithProfile, useGetUserCircles } from "@/hooks/api/circles/queries";
+import {
+  TUserCircleWithProfile,
+  useGetUserCircles,
+} from "@/hooks/api/circles/queries";
 import { useEffect, useState } from "react";
 
 export function WorkspaceSwitcher() {
@@ -36,10 +39,8 @@ export function WorkspaceSwitcher() {
     useLogout();
 
   const active = activeWorkspaceId
-    ? (workspaces as TCircleMembershipRole[])?.find(
-        (w) => w.circle_id === activeWorkspaceId,
-      )
-    : null;
+    ? workspaces?.find((w) => w.circle_id === activeWorkspaceId)
+    : undefined;
   useEffect(() => {
     setActiveCircleId(active);
   }, [active]);

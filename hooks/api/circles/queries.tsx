@@ -105,6 +105,12 @@ export const fetchCircleProfileBySlug = async (
 /*                              Query Hooks                                   */
 /* -------------------------------------------------------------------------- */
 
+export type TUserCircleWithProfile = Awaited<
+  ReturnType<typeof fetchUserCircleIdsTest>
+>[number] & {
+  circleData: TCircleProfileResponse["data"] | null;
+};
+
 export const useGetUserCircleIds = () => {
   return useSuspenseQuery({
     queryKey: circleQueryKeys.getUserCircleIds(),
