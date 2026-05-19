@@ -87,13 +87,14 @@ function normalizeError(error: unknown) {
 apiRequest.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
+    const originalRequest = (error.config ??
+      {}) as InternalAxiosRequestConfig & {
       _retry?: boolean;
     };
 
     const status = error.response?.status;
-    const method = (originalRequest.method ?? "get").toUpperCase();
-    const url = originalRequest.url ?? "";
+    const method = (originalRequest?.method ?? "get").toUpperCase();
+    const url = originalRequest?.url ?? "";
 
     // =========================
     // 🌐 Network Error
@@ -108,7 +109,7 @@ apiRequest.interceptors.response.use(
     // =========================
     // 🔐 401 - Refresh Token Flow
     // =========================
-    if (status === 401 && !originalRequest._retry) {
+    if (status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {

@@ -1,5 +1,6 @@
 "use client";
 
+export const dynamic = "force-dynamic";
 import React, { useMemo, useState } from "react";
 import SettingHeader from "../../_components/SettingHeader";
 import { OptionsCard } from "../../_components/OptionsCard";
