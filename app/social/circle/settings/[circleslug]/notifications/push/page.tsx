@@ -1,12 +1,12 @@
-"use client"
+"use client";
 import React, { useState } from "react";
-import SettingHeader from "../../_components/SettingHeader";
+import SettingHeader from "@/app/social/settings/_components/SettingHeader";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { TbStackPush } from "react-icons/tb";
 
 export default function PushNotificationsSettingsPage() {
-    const [pushEnable ,setPushEnable] =useState<boolean>(false)
+  const [pushEnable, setPushEnable] = useState<boolean>(false);
   const pushObject = [
     {
       title: "Push Notifications",

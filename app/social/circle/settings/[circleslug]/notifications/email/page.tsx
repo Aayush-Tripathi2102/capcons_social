@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import SettingHeader from "../../_components/SettingHeader";
+import SettingHeader from "@/app/social/settings/_components/SettingHeader";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { MdAlternateEmail } from "react-icons/md";
