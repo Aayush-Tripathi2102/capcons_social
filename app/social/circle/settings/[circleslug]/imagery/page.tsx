@@ -84,7 +84,7 @@ export default function CircleSettingsImageryPage() {
                       accept="images"
                       imageSrc={logoLight}
                       onChange={(data) => {
-                        if (data.preview) setLogoLight(data.preview);
+                        if (data.src) setLogoLight(data.src);
                       }}
                       className="w-full aspect-square border-0 ring-1! ring-border"
                       customContent={<LogoUploadContent />}
@@ -116,7 +116,7 @@ export default function CircleSettingsImageryPage() {
                     accept="images"
                     imageSrc={coverImage}
                     onChange={(data) => {
-                      if (data.preview) setCoverImage(data.preview);
+                      if (data.src) setCoverImage(data.src);
                     }}
                     className="w-full aspect-video border-0 ring-1 ring-border"
                     previewClassName="aspect-video object-cover"
