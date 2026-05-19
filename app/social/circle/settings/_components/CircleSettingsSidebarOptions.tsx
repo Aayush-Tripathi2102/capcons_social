@@ -75,7 +75,7 @@ function CircleSettingsSidebarOptions() {
           <React.Fragment key={index}>
             <OptionsCard
               title={item.title}
-              icon={item.icon}
+              // icon={item.icon}
               isActive={isActive}
               href={item.href}
             />

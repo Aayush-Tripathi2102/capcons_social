@@ -43,22 +43,20 @@ export default async function DescriptionPage({
         ]}
       />
       <div className="flex-1 md:max-w-150! w-full min-w-0 pb-20 p-4">
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="text-[12.6px] text-muted-foreground mb-4">
           This is the name associated with your circle account and how others
           see you on CapCons.
         </p>
-        <h1 className="text-lg font-medium">Description</h1>
-        <p className="text-sm text-muted-foreground mb-4">
+        <h1 className="text-[14px] font-medium">Description</h1>
+        <p className="text-[12.6px] text-muted-foreground mb-4">
           Your Circle name is permanent and cannot be changed once created to
           maintain the integrity of connections within.
         </p>
-        <Input
-          type="text"
-          placeholder={displayName}
-          className="w-full"
-        />
+        <Input type="text" placeholder={displayName} className="w-full" />
         <div className="w-full flex items-center justify-center mt-4">
-        <Button variant={"default"} className="text-sm">Save</Button>
+          <Button variant={"default"} className="text-[12.6px]">
+            Save
+          </Button>
         </div>
       </div>
     </>

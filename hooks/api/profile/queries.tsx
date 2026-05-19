@@ -310,10 +310,58 @@ export const useUpdateProfile = () => {
       if ("img_url" in variables) {
         return updatePfpFn(variables);
       }
+
       return updateProfileFn(variables);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [profileStandaloneKeys.all] });
+
+    onSuccess: (data, variables) => {
+      const userId = localStorageService.getActiveUserId();
+      const slug = localStorageService.getActiveUserUserslug();
+
+      // Update self profile cache
+      if (userId) {
+        queryClient.setQueryData(
+          profileQueryKeys.getSelf(userId),
+          (oldData: TProfileResponse | undefined) => {
+            if (!oldData) return oldData;
+
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                ...variables,
+              },
+            };
+          },
+        );
+      }
+
+      // Update slug profile cache
+      if (slug) {
+        queryClient.setQueryData(
+          profileQueryKeys.getBySlug(slug),
+          (oldData: TProfileByUserslugResponse | undefined) => {
+            if (!oldData) return oldData;
+
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                ...variables,
+              },
+            };
+          },
+        );
+      }
+
+      // optional refetch
+      queryClient.invalidateQueries({
+        queryKey: [profileStandaloneKeys.getSelf],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: [profileStandaloneKeys.getBySlug],
+      });
     },
   });
 };
